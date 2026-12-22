@@ -1,0 +1,63 @@
+# Small Business ERP (MVP)
+
+Browser-based ERP application for managing customers, suppliers, products, inventory, purchases, GST sales invoicing, payments, ledgers, expenses, and operational reports.
+
+## Architecture
+- **Frontend (`apps/web`)**: Astro 5 + React 19 + TypeScript + Tailwind CSS
+- **Backend (`apps/api`)**: Node.js + Express + TypeScript + Prisma + PostgreSQL 16 + Argon2id + PDFKit
+- **Shared (`packages/shared`)**: Canonical RBAC permission keys, Zod validation schemas, Indian GST state codes, and shared TypeScript API types
+
+## Local Development Setup
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Start PostgreSQL:**
+   - Via Docker: `docker compose up -d`
+   - Or local Homebrew PostgreSQL 16 on port `5433`
+3. **Configure environment (`apps/api/.env`):**
+   Copy [.env.example](.env.example) to `apps/api/.env` and verify `DATABASE_URL`, `SESSION_SECRET`, and `CORS_ORIGIN`.
+4. **Migrate & seed database:**
+   ```bash
+   npm run build --workspace=@erp/shared
+   npm run prisma:migrate --workspace=@erp/api
+   npm run prisma:seed --workspace=@erp/api
+   ```
+5. **Start local servers:**
+   ```bash
+   npm run dev:api   # http://localhost:4000/api/v1
+   npm run dev:web   # http://localhost:4321
+   ```
+
+### Default Seeded Accounts
+- **Admin:** `admin@erp.local` / `Admin@12345`
+- **Staff:** `staff@erp.local` / `Staff@12345`
+
+## Quality & Testing Commands
+```bash
+npm run typecheck
+npm run build
+npm test        # Vitest unit + Supertest API/DB integration tests (set TEST_DATABASE_URL to a throwaway database)
+npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and dev:web running)
+```
+
+## Production Deployment (HTTPS with Caddy)
+1. Provision a server with Docker & Docker Compose and point your DNS `A` record to it.
+2. Export `ERP_DOMAIN`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and a 32+ char `SESSION_SECRET`.
+3. Launch the production stack:
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+4. First deployment only, create the administrator and the default masters. Export `SEED_ADMIN_EMAIL` and a strong `SEED_ADMIN_PASSWORD` before step 3, then run:
+   ```bash
+   docker compose -f docker-compose.prod.yml exec api npx tsx apps/api/prisma/seed.ts
+   ```
+   Caddy automatically provisions TLS/HTTPS certificates and routes `/api/*` to the Express API and all other traffic to the static Astro web build.
+
+## Database Backup & Restore
+```bash
+chmod +x scripts/backup-db.sh scripts/restore-db.sh
+./scripts/backup-db.sh ./backups
+./scripts/restore-db.sh ./backups/erp_mvp_YYYYMMDD_HHMMSS.dump
+```

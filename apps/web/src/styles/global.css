@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+:root {
+  --olive-950: #2B3A0A;
+  --olive-800: #4D6B17;
+  --olive-600: #7A9F2A;
+  --olive-400: #B4D658;
+  --olive-200: #D9EC9A;
+  --olive-50: #F5FAE6;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #2B3A0A;
+    background-color: #F5FAE6;
+    line-height: 1.5;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid #4D6B17;
+    outline-offset: 2px;
+  }
+}
+
+/* Olive Luxe utility surfaces */
+.olive-card {
+  background-color: #ffffff;
+  border: 1px solid #D9EC9A;
+  box-shadow: 0 1px 2px rgba(43, 58, 10, 0.05), 0 8px 24px -14px rgba(43, 58, 10, 0.14);
+}
+
+.olive-auth-bg {
+  background-color: #F5FAE6;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(180, 214, 88, 0.35) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(122, 159, 42, 0.20) 0%, transparent 46%);
+}
+
+@media (forced-colors: active) {
+  .olive-card {
+    border: 1px solid CanvasText;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  background: #2B3A0A;
+  color: #F5FAE6;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* After-interaction validation */
+.erp-field .error-msg {
+  display: none;
+  color: #b91c1c;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.erp-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.erp-field :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg,
+.erp-field:has(:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback)) > .error-msg {
+  display: block;
+}
+
+.erp-field :is(input, select, textarea):user-valid {
+  border-color: #4D6B17;
+}
+
+.erp-field:has(input:is(:user-invalid, .user-invalid-fallback)) .rules-list {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+/* Native modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(43, 58, 10, 0.45);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive data table wrapper */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+/* Mobile Navigation Drawer (<dialog> + CSS scroll-snap) */
+.Drawer {
+  --drawer-width: min(19rem, 82dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #2B3A0A;
+  opacity: calc(var(--drawer-backdrop) * 0.6);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: '';
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100svh;
+  background: #2B3A0A;
+  color: #F5FAE6;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+}

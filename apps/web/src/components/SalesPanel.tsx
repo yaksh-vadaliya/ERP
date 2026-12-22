@@ -1,0 +1,723 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PERMISSIONS } from '@erp/shared';
+import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
+import { AppShell } from './AppShell.js';
+import { Pager, type PageMeta } from './Pager.js';
+import { localDate } from '../lib/date.js';
+
+const API_BASE_URL = (import.meta.env.PUBLIC_API_URL as string | undefined) || 'http://localhost:4000/api/v1';
+
+interface CustomerOption { id: string; code: string; name: string; stateCode: string; }
+interface ProductOption {
+  id: string; sku: string; name: string; sellingPrice: number; currentStock: number;
+  taxRate: { ratePercent: number };
+  unit: { symbol: string };
+}
+
+interface InvoiceLineRow {
+  id: string;
+  productId: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  discountAmount: number;
+  taxRatePercent: number;
+  cgstAmount: number;
+  sgstAmount: number;
+  igstAmount: number;
+  lineTotal: number;
+  creditedQty?: number;
+  remainingCreditQty?: number;
+  product: { id: string; sku: string; name: string; unit?: { symbol: string } };
+}
+
+interface InvoiceRow {
+  id: string;
+  invoiceNumber: string | null;
+  customerId: string;
+  invoiceDate: string;
+  dueDate: string | null;
+  status: 'DRAFT' | 'ISSUED' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED';
+  isOverdue: boolean;
+  isInterState: boolean;
+  subtotal: number;
+  discountTotal: number;
+  cgstTotal: number;
+  sgstTotal: number;
+  igstTotal: number;
+  roundOff: number;
+  grandTotal: number;
+  paidAmount: number;
+  creditedAmount: number;
+  balanceDue: number;
+  notes: string;
+  cancelledReason?: string;
+  customer: CustomerOption;
+  lines?: InvoiceLineRow[];
+}
+
+interface CreditNoteRow {
+  id: string;
+  creditNoteNumber: string;
+  issueDate: string;
+  reason: string;
+  restockItems: boolean;
+  grandTotal: number;
+  customer: { name: string };
+  salesInvoice: { invoiceNumber: string | null };
+}
+
+const formatInr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
+
+function SalesInner({
+  canManage,
+  canFinalize,
+  canCancel,
+  canCreditNote,
+}: {
+  canManage: boolean;
+  canFinalize: boolean;
+  canCancel: boolean;
+  canCreditNote: boolean;
+}) {
+  const [tab, setTab] = useState<'invoices' | 'credit-notes'>('invoices');
+  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
+  const [creditNotes, setCreditNotes] = useState<CreditNoteRow[]>([]);
+  const [pages, setPages] = useState({ invoices: 1, creditNotes: 1 });
+  const [meta, setMeta] = useState<{ invoices?: PageMeta; creditNotes?: PageMeta }>({});
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [bizStateCode, setBizStateCode] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const builderDialogRef = useRef<HTMLDialogElement>(null);
+  const detailDialogRef = useRef<HTMLDialogElement>(null);
+  const cnDialogRef = useRef<HTMLDialogElement>(null);
+
+  const today = localDate();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    customerId: '',
+    invoiceDate: today,
+    dueDate: '',
+    notes: '',
+    lines: [{ productId: '', quantity: '1', unitPrice: '0', discountAmount: '0', taxRatePercent: '18' }],
+  });
+
+  const [detailInv, setDetailInv] = useState<InvoiceRow | null>(null);
+  const [cnForm, setCnForm] = useState({
+    reason: '',
+    restockItems: true,
+    lines: [] as Array<{ invoiceLineId: string; label: string; maxQty: number; quantity: string }>,
+  });
+  const [saving, setSaving] = useState(false);
+
+  const loadAll = async (q = search, st = statusFilter) => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const invParams = new URLSearchParams({ limit: '50', page: String(pages.invoices) });
+      if (q.trim()) invParams.set('search', q.trim());
+      if (st) invParams.set('status', st);
+
+      const [invRes, cnRes, custRes, prodRes, bizRes] = await Promise.all([
+        apiFetch<InvoiceRow[]>(`/sales/invoices?${invParams.toString()}`),
+        apiFetch<CreditNoteRow[]>(`/sales/credit-notes?limit=50&page=${pages.creditNotes}`),
+        apiFetchAll<CustomerOption>('/customers?status=active'),
+        apiFetchAll<ProductOption>('/products?archived=active&active=true'),
+        apiFetch<{ stateCode: string }>('/settings/business'),
+      ]);
+      setInvoices(invRes.data);
+      setCreditNotes(cnRes.data);
+      setMeta({ invoices: invRes.meta, creditNotes: cnRes.meta });
+      setCustomers(custRes.data);
+      setProducts(prodRes.data);
+      setBizStateCode(bizRes.data.stateCode || '');
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to load sales data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadAll();
+  }, [pages]);
+
+  const selectedCustomer = customers.find((c) => c.id === form.customerId);
+  const isInterStatePreview = Boolean(bizStateCode && selectedCustomer?.stateCode && bizStateCode !== selectedCustomer.stateCode);
+
+  const previewTotals = useMemo(() => {
+    let subtotal = 0;
+    let tax = 0;
+    for (const l of form.lines) {
+      const gross = Number(l.quantity || 0) * Number(l.unitPrice || 0);
+      const disc = Number(l.discountAmount || 0);
+      const taxable = Math.max(0, gross - disc);
+      const lineTax = taxable * (Number(l.taxRatePercent || 0) / 100);
+      subtotal += taxable;
+      tax += lineTax;
+    }
+    return {
+      subtotal: Math.round(subtotal * 100) / 100,
+      tax: Math.round(tax * 100) / 100,
+      grand: Math.round((subtotal + tax) * 100) / 100,
+    };
+  }, [form.lines]);
+
+  const openNewDraft = () => {
+    setEditingId(null);
+    setErrorMsg(null);
+    const p = products[0];
+    setForm({
+      customerId: customers[0]?.id ?? '',
+      invoiceDate: today,
+      dueDate: '',
+      notes: '',
+      lines: p ? [{ productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }] : [],
+    });
+    builderDialogRef.current?.showModal();
+  };
+
+  const openEditDraft = async (inv: InvoiceRow) => {
+    setErrorMsg(null);
+    try {
+      const res = await apiFetch<InvoiceRow>(`/sales/invoices/${inv.id}`);
+      const full = res.data;
+      setEditingId(full.id);
+      setForm({
+        customerId: full.customerId,
+        invoiceDate: full.invoiceDate,
+        dueDate: full.dueDate ?? '',
+        notes: full.notes,
+        lines: (full.lines ?? []).map((l) => ({
+          productId: l.productId,
+          quantity: String(l.quantity),
+          unitPrice: String(l.unitPrice),
+          discountAmount: String(l.discountAmount),
+          taxRatePercent: String(l.taxRatePercent),
+        })),
+      });
+      detailDialogRef.current?.close();
+      builderDialogRef.current?.showModal();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to open invoice');
+    }
+  };
+
+  const handleSaveDraft = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      const payload = {
+        customerId: form.customerId,
+        invoiceDate: form.invoiceDate,
+        dueDate: form.dueDate,
+        notes: form.notes,
+        lines: form.lines.map((l) => ({
+          productId: l.productId,
+          quantity: Number(l.quantity),
+          unitPrice: Number(l.unitPrice),
+          discountAmount: Number(l.discountAmount || 0),
+          taxRatePercent: Number(l.taxRatePercent),
+        })),
+      };
+      if (editingId) {
+        await apiFetch(`/sales/invoices/${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+        setStatusMsg('Draft invoice updated.');
+      } else {
+        await apiFetch('/sales/invoices', { method: 'POST', body: JSON.stringify(payload) });
+        setStatusMsg('Draft invoice created.');
+      }
+      builderDialogRef.current?.close();
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to save draft invoice');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openDetail = async (id: string) => {
+    setErrorMsg(null);
+    try {
+      const res = await apiFetch<InvoiceRow>(`/sales/invoices/${id}`);
+      setDetailInv(res.data);
+      detailDialogRef.current?.showModal();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to open invoice');
+    }
+  };
+
+  const handleFinalize = async (id: string) => {
+    setErrorMsg(null);
+    try {
+      const res = await apiFetch<InvoiceRow>(`/sales/invoices/${id}/finalize`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      });
+      setStatusMsg(`Invoice ${res.data.invoiceNumber} finalized and stock deducted.`);
+      detailDialogRef.current?.close();
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Finalization failed');
+    }
+  };
+
+  const handleCancel = async (id: string) => {
+    const reason = window.prompt('Enter cancellation reason:');
+    if (!reason || reason.trim().length < 3) return;
+    setErrorMsg(null);
+    try {
+      await apiFetch(`/sales/invoices/${id}/cancel`, {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      setStatusMsg('Invoice cancelled.');
+      detailDialogRef.current?.close();
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Cancellation failed');
+    }
+  };
+
+  const openCreditNoteModal = (inv: InvoiceRow) => {
+    setErrorMsg(null);
+    setCnForm({
+      reason: '',
+      restockItems: true,
+      lines: (inv.lines ?? []).map((l) => ({
+        invoiceLineId: l.id,
+        label: `${l.product.sku} — ${l.product.name}`,
+        maxQty: l.remainingCreditQty ?? l.quantity,
+        quantity: '0',
+      })),
+    });
+    detailDialogRef.current?.close();
+    cnDialogRef.current?.showModal();
+  };
+
+  const handleIssueCreditNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailInv) return;
+    const selectedLines = cnForm.lines
+      .filter((l) => Number(l.quantity) > 0)
+      .map((l) => ({ invoiceLineId: l.invoiceLineId, quantity: Number(l.quantity) }));
+    if (selectedLines.length === 0) {
+      setErrorMsg('Enter a positive return quantity for at least one line item.');
+      return;
+    }
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      await apiFetch('/sales/credit-notes', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify({
+          salesInvoiceId: detailInv.id,
+          issueDate: today,
+          reason: cnForm.reason,
+          restockItems: cnForm.restockItems,
+          lines: selectedLines,
+        }),
+      });
+      cnDialogRef.current?.close();
+      setStatusMsg('Credit note issued.');
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to issue credit note');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Sales sections" className="inline-flex flex-wrap rounded-xl bg-[#E5F2BE] border border-[#D9EC9A] p-1 gap-1">
+          <button type="button" role="tab" aria-selected={tab === 'invoices'} onClick={() => setTab('invoices')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'invoices' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+            Sales Invoices ({meta.invoices?.total ?? invoices.length})
+          </button>
+          <button type="button" role="tab" aria-selected={tab === 'credit-notes'} onClick={() => setTab('credit-notes')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'credit-notes' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+            Credit Notes ({meta.creditNotes?.total ?? creditNotes.length})
+          </button>
+        </div>
+
+        {canManage && (
+          <button type="button" onClick={openNewDraft} className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+            + New Invoice
+          </button>
+        )}
+      </div>
+
+      {statusMsg && <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">{statusMsg}</div>}
+      {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
+
+      {tab === 'invoices' && (
+        <section className="olive-card rounded-2xl overflow-hidden">
+          <div className="p-4 border-b border-[#D9EC9A] bg-[#F5FAE6]/50">
+            <search>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setPages((prev) => ({ ...prev, invoices: 1 }));
+                }}
+                className="flex flex-wrap gap-2"
+              >
+                <input type="search" placeholder="Search invoice # or customer..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-10 flex-1 min-w-48 rounded-xl border border-[#7A9F2A]/50 bg-white px-3 py-1.5 text-sm text-[#2B3A0A]" />
+                <select
+                  aria-label="Filter invoice status"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPages((prev) => ({ ...prev, invoices: 1 }));
+                  }}
+                  className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="DRAFT">Draft</option>
+                  <option value="ISSUED">Issued</option>
+                  <option value="PARTIALLY_PAID">Partially Paid</option>
+                  <option value="PAID">Paid</option>
+                  <option value="OVERDUE">Overdue</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+                <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors">Search</button>
+              </form>
+            </search>
+          </div>
+
+          <div tabIndex={0} role="region" aria-labelledby="sales-inv-caption" className="table-wrapper">
+            <table className="w-full text-left text-sm">
+              <caption id="sales-inv-caption" className="visually-hidden">Sales invoices</caption>
+              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+                <tr>
+                  <th scope="col" className="px-4 py-3">Invoice #</th>
+                  <th scope="col" className="px-4 py-3">Date</th>
+                  <th scope="col" className="px-4 py-3">Customer</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3 text-right">Total</th>
+                  <th scope="col" className="px-4 py-3 text-right">Balance Due</th>
+                  <th scope="col" className="px-4 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#D9EC9A]/70">
+                {loading ? (
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">Loading invoices...</td></tr>
+                ) : invoices.length === 0 ? (
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">No invoices found.</td></tr>
+                ) : (
+                  invoices.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold">
+                        <button type="button" onClick={() => void openDetail(inv.id)} className="text-[#4D6B17] hover:text-[#2B3A0A] hover:underline font-semibold">
+                          {inv.invoiceNumber ?? 'DRAFT'}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{inv.invoiceDate}</td>
+                      <td className="px-4 py-3 font-medium text-[#2B3A0A]">{inv.customer.name}</td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${inv.isOverdue ? 'bg-red-100 text-red-800' : inv.status === 'PAID' ? 'bg-[#D9EC9A] text-[#2B3A0A]' : 'bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]'}`}>
+                          {inv.isOverdue ? 'OVERDUE' : inv.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(inv.grandTotal)}</td>
+                      <td className="px-4 py-3 text-right font-medium text-[#4D6B17]">{formatInr(inv.balanceDue)}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void openDetail(inv.id)} className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]">
+                            View
+                          </button>
+                          {inv.status !== 'DRAFT' && (
+                            <a href={`${API_BASE_URL}/sales/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-8 px-2.5 py-1 rounded-lg bg-[#4D6B17] text-[#F5FAE6] hover:bg-[#2B3A0A] text-xs font-semibold transition-colors">
+                              PDF
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pager meta={meta.invoices} onPage={(page) => setPages((prev) => ({ ...prev, invoices: page }))} />
+        </section>
+      )}
+
+      {tab === 'credit-notes' && (
+        <section className="olive-card rounded-2xl overflow-hidden">
+          <div tabIndex={0} role="region" aria-labelledby="cn-caption" className="table-wrapper">
+            <table className="w-full text-left text-sm">
+              <caption id="cn-caption" className="visually-hidden">Credit notes</caption>
+              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+                <tr>
+                  <th scope="col" className="px-4 py-3">Credit Note #</th>
+                  <th scope="col" className="px-4 py-3">Invoice #</th>
+                  <th scope="col" className="px-4 py-3">Date</th>
+                  <th scope="col" className="px-4 py-3">Customer</th>
+                  <th scope="col" className="px-4 py-3">Restocked</th>
+                  <th scope="col" className="px-4 py-3 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#D9EC9A]/70">
+                {creditNotes.length === 0 ? (
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-[#4D6B17]">No credit notes issued yet.</td></tr>
+                ) : (
+                  creditNotes.map((cn) => (
+                    <tr key={cn.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2B3A0A]">{cn.creditNoteNumber}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-[#4D6B17]">{cn.salesInvoice.invoiceNumber ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{cn.issueDate}</td>
+                      <td className="px-4 py-3 font-medium text-[#2B3A0A]">{cn.customer.name}</td>
+                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{cn.restockItems ? 'Yes' : 'No'}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(cn.grandTotal)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pager meta={meta.creditNotes} onPage={(page) => setPages((prev) => ({ ...prev, creditNotes: page }))} />
+        </section>
+      )}
+
+      {/* Invoice Builder Dialog */}
+      <dialog ref={builderDialogRef} aria-labelledby="inv-builder-title" className="m-auto w-full max-w-4xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+        <form onSubmit={handleSaveDraft} className="p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
+            <div>
+              <h2 id="inv-builder-title" className="text-lg font-bold text-[#2B3A0A]">{editingId ? 'Edit Draft Invoice' : 'New Draft Invoice'}</h2>
+              <p className="text-xs text-[#4D6B17]">Tax Mode: {isInterStatePreview ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}</p>
+            </div>
+            <button type="button" onClick={() => builderDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+          </div>
+          {errorMsg && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+              ❌ {errorMsg}
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="inv-cust" className="text-xs font-medium text-[#2B3A0A]">Customer *</label>
+              <select id="inv-cust" required value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+                {customers.map((c) => <option key={c.id} value={c.id}>{c.name} {c.stateCode ? `(State ${c.stateCode})` : ''}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="inv-date" className="text-xs font-medium text-[#2B3A0A]">Invoice Date *</label>
+              <input id="inv-date" type="date" required value={form.invoiceDate} onChange={(e) => setForm({ ...form, invoiceDate: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="inv-due" className="text-xs font-medium text-[#2B3A0A]">Due Date</label>
+              <input id="inv-due" type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase text-[#4D6B17]">Line Items</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const p = products[0];
+                  if (!p) return;
+                  setForm({
+                    ...form,
+                    lines: [...form.lines, { productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }],
+                  });
+                }}
+                className="text-xs font-semibold text-[#4D6B17] hover:text-[#2B3A0A] hover:underline"
+              >
+                + Add Line
+              </button>
+            </div>
+            {form.lines.map((line, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <select
+                  aria-label={`Line ${idx + 1} product`}
+                  value={line.productId}
+                  onChange={(e) => {
+                    const p = products.find((x) => x.id === e.target.value);
+                    setForm({
+                      ...form,
+                      lines: form.lines.map((l, i) =>
+                        i === idx
+                          ? { ...l, productId: e.target.value, unitPrice: String(p?.sellingPrice ?? l.unitPrice), taxRatePercent: String(p?.taxRate.ratePercent ?? l.taxRatePercent) }
+                          : l
+                      ),
+                    });
+                  }}
+                  className="col-span-5 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs bg-white text-[#2B3A0A]"
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.sku} — {p.name} (Stock: {p.currentStock} {p.unit.symbol})
+                    </option>
+                  ))}
+                </select>
+                <input type="number" step="0.001" min="0.001" required placeholder="Qty" value={line.quantity} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, quantity: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
+                <input type="number" step="0.01" min="0" required placeholder="Price" value={line.unitPrice} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, unitPrice: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
+                <input type="number" step="0.01" min="0" placeholder="Disc" value={line.discountAmount} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, discountAmount: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
+                <input type="number" step="0.01" min="0" max="100" required placeholder="GST%" value={line.taxRatePercent} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
+                {form.lines.length > 1 && (
+                  <button type="button" onClick={() => setForm({ ...form, lines: form.lines.filter((_, i) => i !== idx) })} className="col-span-1 text-xs text-red-600">✕</button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D9EC9A] pt-3 text-sm">
+            <div className="text-xs text-[#4D6B17] space-x-4">
+              <span>Subtotal: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.subtotal)}</strong></span>
+              <span>GST: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.tax)}</strong></span>
+              <span>Est. Total: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.grand)}</strong></span>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => builderDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
+              <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+                {saving ? 'Saving...' : 'Save Draft'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </dialog>
+
+      {/* Invoice Detail Dialog */}
+      <dialog ref={detailDialogRef} aria-labelledby="inv-detail-title" className="m-auto w-full max-w-3xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+        {detailInv && (
+          <div className="p-6 space-y-4">
+            <div className="flex items-start justify-between border-b border-[#D9EC9A] pb-3">
+              <div>
+                <h2 id="inv-detail-title" className="text-lg font-bold text-[#2B3A0A]">
+                  {detailInv.invoiceNumber ?? 'DRAFT INVOICE'} — {detailInv.customer.name}
+                </h2>
+                <p className="text-xs text-[#4D6B17]">
+                  Date: {detailInv.invoiceDate} | Status: {detailInv.status} | Supply: {detailInv.isInterState ? 'IGST' : 'CGST + SGST'}
+                </p>
+              </div>
+              <button type="button" onClick={() => detailDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+            </div>
+            {errorMsg && (
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+                ❌ {errorMsg}
+              </div>
+            )}
+            {detailInv.status === 'CANCELLED' && detailInv.cancelledReason && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+                Cancelled: {detailInv.cancelledReason}
+              </div>
+            )}
+
+            <div className="overflow-x-auto border border-[#D9EC9A] rounded-xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-[#2B3A0A]">
+                  <tr>
+                    <th className="px-3 py-2">Item</th>
+                    <th className="px-3 py-2 text-right">Qty</th>
+                    <th className="px-3 py-2 text-right">Rate</th>
+                    <th className="px-3 py-2 text-right">GST %</th>
+                    <th className="px-3 py-2 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#D9EC9A]/70">
+                  {(detailInv.lines ?? []).map((l) => (
+                    <tr key={l.id} className="hover:bg-[#F5FAE6]/60">
+                      <td className="px-3 py-2 text-[#2B3A0A]">{l.product.sku} — {l.product.name}</td>
+                      <td className="px-3 py-2 text-right">{l.quantity}</td>
+                      <td className="px-3 py-2 text-right">{formatInr(l.unitPrice)}</td>
+                      <td className="px-3 py-2 text-right">{l.taxRatePercent}%</td>
+                      <td className="px-3 py-2 text-right font-semibold text-[#2B3A0A]">{formatInr(l.lineTotal)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 text-sm pt-2">
+              <div className="space-y-0.5 text-xs text-[#4D6B17]">
+                <p>Subtotal: {formatInr(detailInv.subtotal)} | {detailInv.isInterState ? `IGST: ${formatInr(detailInv.igstTotal)}` : `CGST: ${formatInr(detailInv.cgstTotal)} | SGST: ${formatInr(detailInv.sgstTotal)}`}</p>
+                <p className="text-sm font-bold text-[#2B3A0A]">Grand Total: {formatInr(detailInv.grandTotal)} | Balance Due: {formatInr(detailInv.balanceDue)}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {detailInv.status === 'DRAFT' && canManage && (
+                  <button type="button" onClick={() => void openEditDraft(detailInv)} className="min-h-9 px-3 py-1.5 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]">Edit Draft</button>
+                )}
+                {detailInv.status === 'DRAFT' && canFinalize && (
+                  <button type="button" onClick={() => void handleFinalize(detailInv.id)} className="min-h-9 px-3 py-1.5 rounded-lg bg-[#2B3A0A] text-[#F5FAE6] hover:bg-[#4D6B17] text-xs font-semibold transition-colors">Finalize Invoice</button>
+                )}
+                {detailInv.status !== 'DRAFT' && (
+                  <a href={`${API_BASE_URL}/sales/invoices/${detailInv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg bg-[#4D6B17] text-[#F5FAE6] hover:bg-[#2B3A0A] text-xs font-semibold transition-colors">Download PDF</a>
+                )}
+                {(detailInv.status === 'ISSUED' || detailInv.status === 'PARTIALLY_PAID' || detailInv.status === 'PAID') && canCreditNote && (
+                  <button type="button" onClick={() => openCreditNoteModal(detailInv)} className="min-h-9 px-3 py-1.5 rounded-lg border border-amber-500 text-amber-800 hover:bg-amber-50 text-xs font-medium">Issue Credit Note</button>
+                )}
+                {detailInv.status !== 'CANCELLED' && detailInv.paidAmount === 0 && detailInv.creditedAmount === 0 && canCancel && (
+                  <button type="button" onClick={() => void handleCancel(detailInv.id)} className="min-h-9 px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 text-xs font-medium">Cancel</button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </dialog>
+
+      {/* Credit Note Dialog */}
+      <dialog ref={cnDialogRef} aria-labelledby="cn-modal-title" className="m-auto w-full max-w-xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+        <form onSubmit={handleIssueCreditNote} className="p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
+            <h2 id="cn-modal-title" className="text-lg font-bold text-[#2B3A0A]">Issue Credit Note</h2>
+            <button type="button" onClick={() => cnDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+          </div>
+          {errorMsg && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+              ❌ {errorMsg}
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <label htmlFor="cn-reason" className="text-xs font-medium text-[#2B3A0A]">Reason *</label>
+            <input id="cn-reason" type="text" required minLength={3} value={cnForm.reason} onChange={(e) => setCnForm({ ...cnForm, reason: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-[#2B3A0A]">
+            <input type="checkbox" checked={cnForm.restockItems} onChange={(e) => setCnForm({ ...cnForm, restockItems: e.target.checked })} className="accent-[#4D6B17]" />
+            Restock returned quantities back into inventory
+          </label>
+          <div className="space-y-2">
+            {cnForm.lines.map((l, idx) => (
+              <div key={l.invoiceLineId} className="flex items-center justify-between border border-[#D9EC9A] bg-[#F5FAE6]/40 rounded-xl p-2.5 text-xs">
+                <span className="text-[#2B3A0A]">{l.label} (Max {l.maxQty})</span>
+                <input type="number" step="0.001" min="0" max={l.maxQty} value={l.quantity} onChange={(e) => setCnForm({ ...cnForm, lines: cnForm.lines.map((x, i) => (i === idx ? { ...x, quantity: e.target.value } : x)) })} className="w-24 min-h-9 rounded-lg border border-[#7A9F2A]/50 bg-white px-2 text-right text-[#2B3A0A]" />
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => cnDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
+            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+              {saving ? 'Issuing...' : 'Issue Credit Note'}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  );
+}
+
+export function SalesPanel() {
+  return (
+    <AppShell pageTitle="Sales & GST Invoicing" activePath="/sales" requiredPermission={PERMISSIONS.SALES_VIEW}>
+      {(user) => (
+        <SalesInner
+          canManage={user.permissions.includes(PERMISSIONS.SALES_MANAGE)}
+          canFinalize={user.permissions.includes(PERMISSIONS.SALES_FINALIZE)}
+          canCancel={user.permissions.includes(PERMISSIONS.SALES_CANCEL)}
+          canCreditNote={user.permissions.includes(PERMISSIONS.SALES_CREDIT_NOTE)}
+        />
+      )}
+    </AppShell>
+  );
+}

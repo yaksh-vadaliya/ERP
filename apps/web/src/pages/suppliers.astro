@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PartyDirectoryPanel } from '../components/PartyDirectoryPanel.js';
+---
+
+<BaseLayout title="Suppliers | Small Business ERP">
+  <PartyDirectoryPanel kind="suppliers" client:load />
+</BaseLayout>
