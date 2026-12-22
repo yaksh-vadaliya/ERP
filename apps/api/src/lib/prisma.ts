@@ -6,6 +6,9 @@ export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+    // Posting runs many queries in one transaction. The 5s default is too short
+    // when the database is far away.
+    transactionOptions: { maxWait: 10_000, timeout: 20_000 },
   });
 
 if (process.env.NODE_ENV !== 'production') {

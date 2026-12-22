@@ -1,5 +1,7 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Loads related records with one JOIN query instead of one query per relation.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

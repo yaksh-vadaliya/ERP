@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
+import { cacheUser, readCachedUser } from '../lib/session.js';
 
 interface NavItem {
   href: string;
@@ -43,15 +44,22 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
 
   useEffect(() => {
     let active = true;
+    const cached = readCachedUser();
+    if (cached) {
+      setUser(cached);
+      setLoading(false);
+    }
     apiFetch<AuthenticatedUser>('/auth/me')
       .then((res) => {
         if (!active) return;
+        cacheUser(res.data);
         setUser(res.data);
         setLoading(false);
       })
       .catch((err) => {
         if (!active) return;
         if (err instanceof ApiClientError && err.status === 401) {
+          cacheUser(null);
           window.location.replace('/login');
           return;
         }
@@ -130,6 +138,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
 
   const handleLogout = async () => {
     try {
+      cacheUser(null);
       await apiFetch('/auth/logout', { method: 'POST' });
     } finally {
       window.location.replace('/login');

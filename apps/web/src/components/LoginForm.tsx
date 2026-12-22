@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
+import { cacheUser } from '../lib/session.js';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -30,10 +31,11 @@ export function LoginForm() {
 
     setSubmitting(true);
     try {
-      await apiFetch<AuthenticatedUser>('/auth/login', {
+      const res = await apiFetch<AuthenticatedUser>('/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
+      cacheUser(res.data);
       window.location.replace('/');
     } catch (err) {
       if (err instanceof ApiClientError) {

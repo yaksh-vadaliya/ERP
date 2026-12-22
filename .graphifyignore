@@ -1,0 +1,7 @@
+# Kept out of the Graphify code map
+.env
+.env.*
+backups/
+test-results/
+package-lock.json
+.claude/
