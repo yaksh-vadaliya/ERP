@@ -52,11 +52,9 @@ export function LoginForm() {
       <main className="w-full max-w-md olive-card rounded-2xl overflow-hidden">
         <div className="bg-[#2B3A0A] px-6 sm:px-8 py-6 text-[#F5FAE6]">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#B4D658] text-[#2B3A0A] font-extrabold text-lg">
-              E
-            </span>
+            <img src="/logo.svg" alt="" className="h-10 w-10" />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">Small Business ERP</h1>
+              <h1 className="text-xl font-bold tracking-tight">LedgerLeaf</h1>
               <p className="text-xs text-[#D9EC9A]">Sign in to manage operations and records.</p>
             </div>
           </div>

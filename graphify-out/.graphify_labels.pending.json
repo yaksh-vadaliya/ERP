@@ -28,7 +28,6 @@
   "26": "app.ts",
   "27": "environment",
   "28": "Small Business ERP (MVP) — Screen Wireframes",
-  "29": "AppShell",
   "30": "Small Business ERP — User Handover Guide",
   "31": "demo-data.mjs",
   "32": "PartyDirectoryPanel.tsx",
@@ -51,6 +50,5 @@
   "49": "AGENTS.md",
   "50": "CLAUDE.md",
   "51": "lib/assistant.ts",
-  "52": "InventoryPanel.tsx",
-  "53": "permissions.ts"
+  "52": "InventoryPanel.tsx"
 }

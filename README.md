@@ -1,4 +1,4 @@
-# Small Business ERP (MVP)
+# LedgerLeaf (MVP)
 
 Browser-based ERP application for managing customers, suppliers, products, inventory, purchases, GST sales invoicing, payments, ledgers, expenses, and operational reports.
 

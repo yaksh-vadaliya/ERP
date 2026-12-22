@@ -173,11 +173,9 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-[#2B3A0A] text-[#F5FAE6] shrink-0 shadow-lg">
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-[#4D6B17]/60">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] font-extrabold text-sm shadow-xs">
-            E
-          </span>
+          <img src="/logo.svg" alt="" className="h-8 w-8" />
           <a href="/" className="text-base font-semibold tracking-tight text-[#F5FAE6]">
-            Small Business ERP
+            LedgerLeaf
           </a>
         </div>
         <nav aria-label="Primary" className="flex-1 px-3 py-4 overflow-y-auto">
@@ -237,10 +235,8 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           <nav ref={sheetRef} className="Drawer-sheet p-4" aria-label="Mobile">
             <div className="flex items-center justify-between pb-4 border-b border-[#4D6B17]/60">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] font-bold text-xs">
-                  E
-                </span>
-                <span className="font-semibold text-[#F5FAE6]">Small Business ERP</span>
+                <img src="/logo.svg" alt="" className="h-7 w-7" />
+                <span className="font-semibold text-[#F5FAE6]">LedgerLeaf</span>
               </div>
               <button
                 type="button"
