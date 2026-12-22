@@ -53,6 +53,7 @@
   "51": "lib/assistant.ts",
   "52": "ShinyText.tsx",
   "53": "SpotlightCard.tsx",
-  "54": "permissions.ts",
-  "55": "LICENSE.md"
+  "54": "ApiClientError",
+  "55": "LICENSE.md",
+  "56": "PartyDirectoryInner"
 }

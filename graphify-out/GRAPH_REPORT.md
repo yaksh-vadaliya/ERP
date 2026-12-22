@@ -1,17 +1,17 @@
 # Graph Report - ERP  (2026-12-22)
 
 ## Corpus Check
-- 128 files · ~68,270 words
+- 128 files · ~68,364 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .toml 1, .prisma 1)
 
 ## Summary
-- 922 nodes · 1985 edges · 56 communities (49 shown, 7 thin omitted)
+- 923 nodes · 1986 edges · 57 communities (50 shown, 7 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fad215f1`
+- Built from commit: `8d3c00ae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -70,8 +70,9 @@
 - lib/assistant.ts
 - ShinyText.tsx
 - SpotlightCard.tsx
-- permissions.ts
+- ApiClientError
 - LICENSE.md
+- PartyDirectoryInner
 
 ## God Nodes (most connected - your core abstractions)
 1. `apiFetch()` - 56 edges
@@ -92,18 +93,18 @@
   apps/api/src/middleware/auth.ts → packages/shared/src/permissions.ts
 - `RoleRow` --references--> `PermissionKey`  [EXTRACTED]
   apps/web/src/components/UsersAndRolesPanel.tsx → packages/shared/src/permissions.ts
-- `handleSubmit()` --calls--> `apiFetch()`  [EXTRACTED]
-  apps/web/src/components/ResetPasswordForm.tsx → apps/web/src/lib/api.ts
 - `loadMasters()` --calls--> `apiFetch()`  [EXTRACTED]
   apps/web/src/components/ProductsPanel.tsx → apps/web/src/lib/api.ts
+- `handleSubmit()` --calls--> `apiFetch()`  [EXTRACTED]
+  apps/web/src/components/ResetPasswordForm.tsx → apps/web/src/lib/api.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (56 total, 7 thin omitted)
+## Communities (57 total, 7 thin omitted)
 
 ### Community 0 - "sales.ts"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (79): asyncHandler(), AuditInput, recordAuditEvent(), AppError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError (+71 more)
 
 ### Community 1 - "20261217171116_add_m2_settings_masters_parties_products/migration.sql"
@@ -115,12 +116,12 @@ Cohesion: 0.08
 Nodes (32): dependencies, astro@^5.5.2, @astrojs/react@^4.2.1, @erp/shared@*, react@^19.0.0, react-dom@^19.0.0, tailwindcss@^4.0.12, @tailwindcss/vite@^4.0.12 (+24 more)
 
 ### Community 3 - "BaseLayout.astro"
-Cohesion: 0.13
-Nodes (15): AuthBackground(), ForgotPasswordForm(), LoginForm(), Aurora(), AuroraProps, clamp(), compile(), link() (+7 more)
+Cohesion: 0.17
+Nodes (13): AuthBackground(), ForgotPasswordForm(), Aurora(), AuroraProps, clamp(), compile(), link(), Program (+5 more)
 
 ### Community 4 - "PaymentsPanel.tsx"
-Cohesion: 0.18
-Nodes (14): formatInr(), MethodOption, OpenDoc, PartyOption, PaymentsInner(), handleReverse(), handleSave(), loadAll() (+6 more)
+Cohesion: 0.12
+Nodes (24): AlertRow, InventoryInner(), handleAdjustSubmit(), loadAll(), InventoryPanel(), MovementRow, ProductOption, PageMeta (+16 more)
 
 ### Community 5 - "compilerOptions"
 Cohesion: 0.07
@@ -131,8 +132,8 @@ Cohesion: 0.07
 Nodes (27): allocationInputSchema, ConfirmGoodsReceiptInput, confirmGoodsReceiptSchema, CreateCreditNoteInput, createCreditNoteSchema, CreateCustomerReceiptInput, createCustomerReceiptSchema, CreateExpenseInput (+19 more)
 
 ### Community 7 - "AppShell.tsx"
-Cohesion: 0.11
-Nodes (15): AppShell(), handleLogout(), AppShellProps, NAV_ITEMS, NavItem, AssistantWidget(), GREETING, Message (+7 more)
+Cohesion: 0.12
+Nodes (13): AppShell(), handleLogout(), AppShellProps, NAV_ITEMS, NavItem, AssistantWidget(), GREETING, Message (+5 more)
 
 ### Community 8 - "m2.ts"
 Cohesion: 0.06
@@ -148,7 +149,7 @@ Nodes (25): "AuditEvent", AuditEvent_actorUserId_createdAt_idx, AuditEvent_creat
 
 ### Community 11 - "schemas/auth.ts"
 Cohesion: 0.11
-Nodes (20): hashPassword(), verifyPassword(), generateOpaqueToken(), hashOpaqueToken(), CreateRoleInput, createRoleSchema, CreateUserInput, createUserSchema (+12 more)
+Nodes (21): SESSION_COOKIE_NAME, hashPassword(), verifyPassword(), generateOpaqueToken(), hashOpaqueToken(), CreateRoleInput, createRoleSchema, CreateUserInput (+13 more)
 
 ### Community 12 - "seed.ts"
 Cohesion: 0.26
@@ -199,16 +200,16 @@ Cohesion: 0.14
 Nodes (13): 1. Confirmed Scope & Discovery Decisions, 2. User Roles & Access Control (RBAC), 3.1 Inventory & Low-Stock Alerts, 3.2 Purchasing & Goods Receiving, 3.3 Sales, GST Calculation & Invoicing, 3.4 Payments, Allocations & Party Ledgers, 3.5 Expenses, 3.6 Reports & CSV Exports (+5 more)
 
 ### Community 24 - "ExpensesPanel.tsx"
-Cohesion: 0.13
-Nodes (18): ExpenseRow, ExpensesInner(), handleSave(), loadAll(), runAction(), ExpensesPanel(), formatInr(), MasterOption (+10 more)
+Cohesion: 0.24
+Nodes (8): ExpenseRow, ExpensesInner(), handleSave(), loadAll(), runAction(), ExpensesPanel(), formatInr(), MasterOption
 
 ### Community 25 - "scripts"
 Cohesion: 0.20
 Nodes (10): scripts, build, dev, prisma:deploy, prisma:generate, prisma:migrate, prisma:seed, start (+2 more)
 
 ### Community 26 - "app.ts"
-Cohesion: 0.29
-Nodes (5): env, envSchema, SESSION_COOKIE_NAME, app, server
+Cohesion: 0.33
+Nodes (4): env, envSchema, app, server
 
 ### Community 27 - "environment"
 Cohesion: 0.20
@@ -219,8 +220,8 @@ Cohesion: 0.20
 Nodes (9): 1. App Shell & Navigation, 2. Sign-In & Password Reset, 3. Dashboard (`/` — `dashboard:view`), 4. Customers & Suppliers List + Party Ledger, 5. Products, Stock On Hand & Movement History, 6. Purchase Order & Goods Receiving, 7. Sales & GST Invoice Builder, 8. Payments & Allocation + Expenses + Reports (+1 more)
 
 ### Community 29 - "lib/api.ts"
-Cohesion: 0.17
-Nodes (11): AuthContext, PartyRouterConfig, RoleRow, UserRow, UsersAndRolesPanel(), ApiClientError, PermissionKey, ApiErrorBody (+3 more)
+Cohesion: 0.15
+Nodes (13): AuthContext, PartyRouterConfig, RoleRow, UserRow, UsersAndRolesPanel(), DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG, PermissionDefinition (+5 more)
 
 ### Community 30 - "Small Business ERP — User Handover Guide"
 Cohesion: 0.22
@@ -231,8 +232,8 @@ Cohesion: 0.31
 Nodes (7): call(), customers, daysAgo(), invoice(), post(), products, suppliers
 
 ### Community 32 - "PartyDirectoryPanel.tsx"
-Cohesion: 0.16
-Nodes (11): EMPTY_FORM, formatInr(), InnerProps, PartyDirectoryInner(), handleSave(), handleToggleArchive(), loadRows(), PartyDirectoryPanel() (+3 more)
+Cohesion: 0.21
+Nodes (7): EMPTY_FORM, InnerProps, PartyDirectoryPanel(), PartyFormState, PartyLedgerData, PartyRow, Props
 
 ### Community 33 - "web/tsconfig.json"
 Cohesion: 0.25
@@ -294,29 +295,33 @@ Nodes (11): blend(), clamp(), Easing, EASINGS, FALLOFF, parseColor(), Settings, 
 Cohesion: 0.24
 Nodes (9): clamp(), falloff(), Palette, Settings, SHAPES, SpotlightCard(), SpotlightCardProps, SpotlightShape (+1 more)
 
-### Community 54 - "permissions.ts"
-Cohesion: 0.50
-Nodes (3): DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG, PermissionDefinition
+### Community 54 - "ApiClientError"
+Cohesion: 0.32
+Nodes (4): AuditLogsInner(), AuditLogsPanel(), AuditRow, ApiClientError
+
+### Community 56 - "PartyDirectoryInner"
+Cohesion: 0.32
+Nodes (5): formatInr(), PartyDirectoryInner(), handleSave(), handleToggleArchive(), loadRows()
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `astro/tsconfigs/strict`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 364 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 365 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `DashboardOverview.tsx` to `web/package.json`, `BaseLayout.astro`, `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`, `ShinyText.tsx`, `SpotlightCard.tsx`?**
+- **Why does `react` connect `DashboardOverview.tsx` to `web/package.json`, `BaseLayout.astro`, `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`, `ShinyText.tsx`, `SpotlightCard.tsx`, `ApiClientError`?**
   _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **What connects `astro/tsconfigs/strict` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sales.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07591511180743483 - nodes in this community are weakly interconnected._
-- **Why does `apiFetch()` connect `apiFetch` to `BaseLayout.astro`, `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`?**
+  _Cohesion score 0.07478991596638655 - nodes in this community are weakly interconnected._
+- **Why does `apiFetch()` connect `apiFetch` to `BaseLayout.astro`, `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`, `ApiClientError`, `PartyDirectoryInner`?**
   _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Should `web/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08021390374331551 - nodes in this community are weakly interconnected._
-- **Why does `PERMISSIONS` connect `sales.ts` to `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `schemas/auth.ts`, `seed.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`, `permissions.ts`?**
+- **Why does `PERMISSIONS` connect `sales.ts` to `PaymentsPanel.tsx`, `m2.ts`, `schemas/auth.ts`, `seed.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `lib/api.ts`, `PartyDirectoryPanel.tsx`, `ApiClientError`?**
   _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Should `BaseLayout.astro` be split into smaller, more focused modules?**
-  _Cohesion score 0.12535612535612536 - nodes in this community are weakly interconnected._
+- **Should `PaymentsPanel.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._

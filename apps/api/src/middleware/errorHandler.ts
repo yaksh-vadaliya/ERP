@@ -56,6 +56,21 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // The database is down, unreachable or out of free connections.
+  if (
+    err instanceof Prisma.PrismaClientInitializationError ||
+    (err instanceof Prisma.PrismaClientKnownRequestError && ['P1001', 'P1002', 'P1017', 'P2024'].includes(err.code))
+  ) {
+    console.error('[Database unavailable]', err.message);
+    res.status(503).json({
+      error: {
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Cannot reach the database right now. Please try again in a moment.',
+      },
+    });
+    return;
+  }
+
   console.error('[API Error]', err);
   res.status(500).json({
     error: {
