@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AssistantReply } from '@erp/shared';
 import { apiFetch } from '../lib/api.js';
+import Magnet from './reactbits/Magnet.js';
 
 interface Message {
   from: 'user' | 'assistant';
@@ -52,12 +53,12 @@ export function AssistantWidget() {
       {open && (
         <section
           aria-label="Assistant"
-          className="w-[min(22rem,calc(100vw-2rem))] h-[min(30rem,calc(100dvh-7rem))] flex flex-col rounded-2xl border border-[#D9EC9A] bg-white shadow-xl overflow-hidden"
+          className="w-[min(22rem,calc(100vw-2rem))] h-[min(30rem,calc(100dvh-7rem))] flex flex-col rounded-2xl border border-line bg-surface shadow-xl overflow-hidden"
           onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
         >
-          <header className="flex items-center justify-between px-4 py-3 bg-[#2B3A0A] text-[#F5FAE6]">
+          <header className="flex items-center justify-between px-4 py-3 bg-strong text-on-strong">
             <h2 className="text-sm font-semibold">Assistant</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="px-2 rounded-lg hover:bg-[#4D6B17]">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close assistant" className="px-2 rounded-lg hover:bg-primary">
               ✕
             </button>
           </header>
@@ -67,7 +68,7 @@ export function AssistantWidget() {
               <div key={i} className={m.from === 'user' ? 'flex justify-end' : ''}>
                 <div
                   className={`max-w-[90%] rounded-xl px-3 py-2 ${
-                    m.from === 'user' ? 'bg-[#4D6B17] text-[#F5FAE6]' : 'bg-[#F5FAE6] text-[#2B3A0A]'
+                    m.from === 'user' ? 'bg-primary text-on-strong' : 'bg-canvas text-ink'
                   }`}
                 >
                   <p>{m.reply.answer}</p>
@@ -93,7 +94,7 @@ export function AssistantWidget() {
                           key={s}
                           type="button"
                           onClick={() => void ask(s)}
-                          className="px-2.5 py-1 rounded-full border border-[#D9EC9A] bg-white text-xs font-medium hover:bg-[#D9EC9A]"
+                          className="px-2.5 py-1 rounded-full border border-line bg-surface text-xs font-medium hover:bg-soft-strong"
                         >
                           {s}
                         </button>
@@ -103,12 +104,12 @@ export function AssistantWidget() {
                 </div>
               </div>
             ))}
-            {busy && <p className="text-[#4D6B17]">Checking…</p>}
+            {busy && <p className="text-muted">Checking…</p>}
             <div ref={endRef} />
           </div>
 
           <form
-            className="flex gap-2 p-3 border-t border-[#D9EC9A]"
+            className="flex gap-2 p-3 border-t border-line"
             onSubmit={(e) => {
               e.preventDefault();
               void ask(draft);
@@ -121,22 +122,24 @@ export function AssistantWidget() {
               maxLength={300}
               aria-label="Your question"
               placeholder="Type a question"
-              className="flex-1 min-w-0 rounded-xl border border-[#D9EC9A] px-3 py-2 text-sm"
+              className="flex-1 min-w-0 rounded-xl border border-line px-3 py-2 text-sm"
             />
-            <button type="submit" disabled={busy || !draft.trim()} className="px-4 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold disabled:opacity-50">
+            <button type="submit" disabled={busy || !draft.trim()} className="px-4 rounded-xl bg-primary text-on-strong text-sm font-semibold disabled:opacity-50">
               Ask
             </button>
           </form>
         </section>
       )}
-      <button
+      <Magnet padding={40} magnetStrength={4}>
+        <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="min-h-12 px-5 rounded-full bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold shadow-lg hover:bg-[#2B3A0A]"
+        className="min-h-12 px-5 rounded-full bg-primary text-on-strong text-sm font-semibold shadow-lg hover:bg-strong"
       >
         {open ? 'Close' : 'Ask assistant'}
       </button>
+      </Magnet>
     </div>
   );
 }

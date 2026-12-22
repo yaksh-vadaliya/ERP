@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
@@ -340,28 +341,28 @@ function SalesInner({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Sales sections" className="inline-flex flex-wrap rounded-xl bg-[#E5F2BE] border border-[#D9EC9A] p-1 gap-1">
-          <button type="button" role="tab" aria-selected={tab === 'invoices'} onClick={() => setTab('invoices')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'invoices' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+        <div role="tablist" aria-label="Sales sections" className="inline-flex flex-wrap rounded-xl bg-soft border border-line p-1 gap-1">
+          <button type="button" role="tab" aria-selected={tab === 'invoices'} onClick={() => setTab('invoices')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'invoices' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'}`}>
             Sales Invoices ({meta.invoices?.total ?? invoices.length})
           </button>
-          <button type="button" role="tab" aria-selected={tab === 'credit-notes'} onClick={() => setTab('credit-notes')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'credit-notes' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+          <button type="button" role="tab" aria-selected={tab === 'credit-notes'} onClick={() => setTab('credit-notes')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'credit-notes' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'}`}>
             Credit Notes ({meta.creditNotes?.total ?? creditNotes.length})
           </button>
         </div>
 
         {canManage && (
-          <button type="button" onClick={openNewDraft} className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+          <button type="button" onClick={openNewDraft} className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
             + New Invoice
           </button>
         )}
       </div>
 
-      {statusMsg && <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">{statusMsg}</div>}
+      {statusMsg && <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">{statusMsg}</div>}
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
       {tab === 'invoices' && (
-        <section className="olive-card rounded-2xl overflow-hidden">
-          <div className="p-4 border-b border-[#D9EC9A] bg-[#F5FAE6]/50">
+        <Card className="rounded-2xl overflow-hidden">
+          <div className="p-4 border-b border-line bg-canvas/50">
             <search>
               <form
                 onSubmit={(e) => {
@@ -370,7 +371,7 @@ function SalesInner({
                 }}
                 className="flex flex-wrap gap-2"
               >
-                <input type="search" placeholder="Search invoice # or customer..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-10 flex-1 min-w-48 rounded-xl border border-[#7A9F2A]/50 bg-white px-3 py-1.5 text-sm text-[#2B3A0A]" />
+                <input type="search" placeholder="Search invoice # or customer..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-10 flex-1 min-w-48 rounded-xl border border-line-strong/50 bg-surface px-3 py-1.5 text-sm text-ink" />
                 <select
                   aria-label="Filter invoice status"
                   value={statusFilter}
@@ -378,7 +379,7 @@ function SalesInner({
                     setStatusFilter(e.target.value);
                     setPages((prev) => ({ ...prev, invoices: 1 }));
                   }}
-                  className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]"
+                  className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink"
                 >
                   <option value="">All Statuses</option>
                   <option value="DRAFT">Draft</option>
@@ -388,7 +389,7 @@ function SalesInner({
                   <option value="OVERDUE">Overdue</option>
                   <option value="CANCELLED">Cancelled</option>
                 </select>
-                <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors">Search</button>
+                <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">Search</button>
               </form>
             </search>
           </div>
@@ -396,7 +397,7 @@ function SalesInner({
           <div tabIndex={0} role="region" aria-labelledby="sales-inv-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="sales-inv-caption" className="visually-hidden">Sales invoices</caption>
-              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+              <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
                   <th scope="col" className="px-4 py-3">Invoice #</th>
                   <th scope="col" className="px-4 py-3">Date</th>
@@ -407,35 +408,35 @@ function SalesInner({
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9EC9A]/70">
+              <tbody className="divide-y divide-line/70">
                 {loading ? (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">Loading invoices...</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">Loading invoices...</td></tr>
                 ) : invoices.length === 0 ? (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">No invoices found.</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">No invoices found.</td></tr>
                 ) : (
                   invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
+                    <tr key={inv.id} className="hover:bg-canvas/60 transition-colors">
                       <td className="px-4 py-3 font-mono text-xs font-semibold">
-                        <button type="button" onClick={() => void openDetail(inv.id)} className="text-[#4D6B17] hover:text-[#2B3A0A] hover:underline font-semibold">
+                        <button type="button" onClick={() => void openDetail(inv.id)} className="text-muted hover:text-ink hover:underline font-semibold">
                           {inv.invoiceNumber ?? 'DRAFT'}
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{inv.invoiceDate}</td>
-                      <td className="px-4 py-3 font-medium text-[#2B3A0A]">{inv.customer.name}</td>
+                      <td className="px-4 py-3 text-xs text-muted">{inv.invoiceDate}</td>
+                      <td className="px-4 py-3 font-medium text-ink">{inv.customer.name}</td>
                       <td className="px-4 py-3">
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${inv.isOverdue ? 'bg-red-100 text-red-800' : inv.status === 'PAID' ? 'bg-[#D9EC9A] text-[#2B3A0A]' : 'bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]'}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${inv.isOverdue ? 'bg-red-100 text-red-800' : inv.status === 'PAID' ? 'bg-soft-strong text-ink' : 'bg-canvas border border-line text-muted'}`}>
                           {inv.isOverdue ? 'OVERDUE' : inv.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(inv.grandTotal)}</td>
-                      <td className="px-4 py-3 text-right font-medium text-[#4D6B17]">{formatInr(inv.balanceDue)}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(inv.grandTotal)}</td>
+                      <td className="px-4 py-3 text-right font-medium text-muted">{formatInr(inv.balanceDue)}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void openDetail(inv.id)} className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]">
+                          <button type="button" onClick={() => void openDetail(inv.id)} className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas">
                             View
                           </button>
                           {inv.status !== 'DRAFT' && (
-                            <a href={`${API_BASE_URL}/sales/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-8 px-2.5 py-1 rounded-lg bg-[#4D6B17] text-[#F5FAE6] hover:bg-[#2B3A0A] text-xs font-semibold transition-colors">
+                            <a href={`${API_BASE_URL}/sales/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-8 px-2.5 py-1 rounded-lg bg-primary text-on-strong hover:bg-strong text-xs font-semibold transition-colors">
                               PDF
                             </a>
                           )}
@@ -448,15 +449,15 @@ function SalesInner({
             </table>
           </div>
           <Pager meta={meta.invoices} onPage={(page) => setPages((prev) => ({ ...prev, invoices: page }))} />
-        </section>
+        </Card>
       )}
 
       {tab === 'credit-notes' && (
-        <section className="olive-card rounded-2xl overflow-hidden">
+        <Card className="rounded-2xl overflow-hidden">
           <div tabIndex={0} role="region" aria-labelledby="cn-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="cn-caption" className="visually-hidden">Credit notes</caption>
-              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+              <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
                   <th scope="col" className="px-4 py-3">Credit Note #</th>
                   <th scope="col" className="px-4 py-3">Invoice #</th>
@@ -466,18 +467,18 @@ function SalesInner({
                   <th scope="col" className="px-4 py-3 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9EC9A]/70">
+              <tbody className="divide-y divide-line/70">
                 {creditNotes.length === 0 ? (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-[#4D6B17]">No credit notes issued yet.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">No credit notes issued yet.</td></tr>
                 ) : (
                   creditNotes.map((cn) => (
-                    <tr key={cn.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2B3A0A]">{cn.creditNoteNumber}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-[#4D6B17]">{cn.salesInvoice.invoiceNumber ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{cn.issueDate}</td>
-                      <td className="px-4 py-3 font-medium text-[#2B3A0A]">{cn.customer.name}</td>
-                      <td className="px-4 py-3 text-xs text-[#4D6B17]">{cn.restockItems ? 'Yes' : 'No'}</td>
-                      <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(cn.grandTotal)}</td>
+                    <tr key={cn.id} className="hover:bg-canvas/60 transition-colors">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{cn.creditNoteNumber}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted">{cn.salesInvoice.invoiceNumber ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs text-muted">{cn.issueDate}</td>
+                      <td className="px-4 py-3 font-medium text-ink">{cn.customer.name}</td>
+                      <td className="px-4 py-3 text-xs text-muted">{cn.restockItems ? 'Yes' : 'No'}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(cn.grandTotal)}</td>
                     </tr>
                   ))
                 )}
@@ -485,18 +486,18 @@ function SalesInner({
             </table>
           </div>
           <Pager meta={meta.creditNotes} onPage={(page) => setPages((prev) => ({ ...prev, creditNotes: page }))} />
-        </section>
+        </Card>
       )}
 
       {/* Invoice Builder Dialog */}
-      <dialog ref={builderDialogRef} aria-labelledby="inv-builder-title" className="m-auto w-full max-w-4xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+      <dialog ref={builderDialogRef} aria-labelledby="inv-builder-title" className="m-auto w-full max-w-4xl rounded-2xl border border-line p-0 shadow-2xl">
         <form onSubmit={handleSaveDraft} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
-              <h2 id="inv-builder-title" className="text-lg font-bold text-[#2B3A0A]">{editingId ? 'Edit Draft Invoice' : 'New Draft Invoice'}</h2>
-              <p className="text-xs text-[#4D6B17]">Tax Mode: {isInterStatePreview ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}</p>
+              <h2 id="inv-builder-title" className="text-lg font-bold text-ink">{editingId ? 'Edit Draft Invoice' : 'New Draft Invoice'}</h2>
+              <p className="text-xs text-muted">Tax Mode: {isInterStatePreview ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}</p>
             </div>
-            <button type="button" onClick={() => builderDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+            <button type="button" onClick={() => builderDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
           </div>
           {errorMsg && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
@@ -505,24 +506,24 @@ function SalesInner({
           )}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="inv-cust" className="text-xs font-medium text-[#2B3A0A]">Customer *</label>
-              <select id="inv-cust" required value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+              <label htmlFor="inv-cust" className="text-xs font-medium text-ink">Customer *</label>
+              <select id="inv-cust" required value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
                 {customers.map((c) => <option key={c.id} value={c.id}>{c.name} {c.stateCode ? `(State ${c.stateCode})` : ''}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="inv-date" className="text-xs font-medium text-[#2B3A0A]">Invoice Date *</label>
-              <input id="inv-date" type="date" required value={form.invoiceDate} onChange={(e) => setForm({ ...form, invoiceDate: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="inv-date" className="text-xs font-medium text-ink">Invoice Date *</label>
+              <input id="inv-date" type="date" required value={form.invoiceDate} onChange={(e) => setForm({ ...form, invoiceDate: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="inv-due" className="text-xs font-medium text-[#2B3A0A]">Due Date</label>
-              <input id="inv-due" type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="inv-due" className="text-xs font-medium text-ink">Due Date</label>
+              <input id="inv-due" type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase text-[#4D6B17]">Line Items</span>
+              <span className="text-xs font-semibold uppercase text-muted">Line Items</span>
               <button
                 type="button"
                 onClick={() => {
@@ -533,7 +534,7 @@ function SalesInner({
                     lines: [...form.lines, { productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }],
                   });
                 }}
-                className="text-xs font-semibold text-[#4D6B17] hover:text-[#2B3A0A] hover:underline"
+                className="text-xs font-semibold text-muted hover:text-ink hover:underline"
               >
                 + Add Line
               </button>
@@ -554,7 +555,7 @@ function SalesInner({
                       ),
                     });
                   }}
-                  className="col-span-5 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs bg-white text-[#2B3A0A]"
+                  className="col-span-5 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs bg-surface text-ink"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -562,10 +563,10 @@ function SalesInner({
                     </option>
                   ))}
                 </select>
-                <input type="number" step="0.001" min="0.001" required placeholder="Qty" value={line.quantity} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, quantity: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
-                <input type="number" step="0.01" min="0" required placeholder="Price" value={line.unitPrice} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, unitPrice: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
-                <input type="number" step="0.01" min="0" placeholder="Disc" value={line.discountAmount} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, discountAmount: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
-                <input type="number" step="0.01" min="0" max="100" required placeholder="GST%" value={line.taxRatePercent} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-[#7A9F2A]/50 px-2 py-1 text-xs text-[#2B3A0A]" />
+                <input type="number" step="0.001" min="0.001" required placeholder="Qty" value={line.quantity} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, quantity: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
+                <input type="number" step="0.01" min="0" required placeholder="Price" value={line.unitPrice} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, unitPrice: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
+                <input type="number" step="0.01" min="0" placeholder="Disc" value={line.discountAmount} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, discountAmount: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
+                <input type="number" step="0.01" min="0" max="100" required placeholder="GST%" value={line.taxRatePercent} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
                 {form.lines.length > 1 && (
                   <button type="button" onClick={() => setForm({ ...form, lines: form.lines.filter((_, i) => i !== idx) })} className="col-span-1 text-xs text-red-600">✕</button>
                 )}
@@ -573,15 +574,15 @@ function SalesInner({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D9EC9A] pt-3 text-sm">
-            <div className="text-xs text-[#4D6B17] space-x-4">
-              <span>Subtotal: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.subtotal)}</strong></span>
-              <span>GST: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.tax)}</strong></span>
-              <span>Est. Total: <strong className="text-[#2B3A0A]">{formatInr(previewTotals.grand)}</strong></span>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-3 text-sm">
+            <div className="text-xs text-muted space-x-4">
+              <span>Subtotal: <strong className="text-ink">{formatInr(previewTotals.subtotal)}</strong></span>
+              <span>GST: <strong className="text-ink">{formatInr(previewTotals.tax)}</strong></span>
+              <span>Est. Total: <strong className="text-ink">{formatInr(previewTotals.grand)}</strong></span>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => builderDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
-              <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+              <button type="button" onClick={() => builderDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm text-ink hover:bg-canvas">Cancel</button>
+              <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
                 {saving ? 'Saving...' : 'Save Draft'}
               </button>
             </div>
@@ -590,19 +591,19 @@ function SalesInner({
       </dialog>
 
       {/* Invoice Detail Dialog */}
-      <dialog ref={detailDialogRef} aria-labelledby="inv-detail-title" className="m-auto w-full max-w-3xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+      <dialog ref={detailDialogRef} aria-labelledby="inv-detail-title" className="m-auto w-full max-w-3xl rounded-2xl border border-line p-0 shadow-2xl">
         {detailInv && (
           <div className="p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-[#D9EC9A] pb-3">
+            <div className="flex items-start justify-between border-b border-line pb-3">
               <div>
-                <h2 id="inv-detail-title" className="text-lg font-bold text-[#2B3A0A]">
+                <h2 id="inv-detail-title" className="text-lg font-bold text-ink">
                   {detailInv.invoiceNumber ?? 'DRAFT INVOICE'} — {detailInv.customer.name}
                 </h2>
-                <p className="text-xs text-[#4D6B17]">
+                <p className="text-xs text-muted">
                   Date: {detailInv.invoiceDate} | Status: {detailInv.status} | Supply: {detailInv.isInterState ? 'IGST' : 'CGST + SGST'}
                 </p>
               </div>
-              <button type="button" onClick={() => detailDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+              <button type="button" onClick={() => detailDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
             </div>
             {errorMsg && (
               <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
@@ -615,9 +616,9 @@ function SalesInner({
               </div>
             )}
 
-            <div className="overflow-x-auto border border-[#D9EC9A] rounded-xl">
+            <div className="overflow-x-auto border border-line rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-[#2B3A0A]">
+                <thead className="bg-soft border-b border-line text-ink">
                   <tr>
                     <th className="px-3 py-2">Item</th>
                     <th className="px-3 py-2 text-right">Qty</th>
@@ -626,14 +627,14 @@ function SalesInner({
                     <th className="px-3 py-2 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D9EC9A]/70">
+                <tbody className="divide-y divide-line/70">
                   {(detailInv.lines ?? []).map((l) => (
-                    <tr key={l.id} className="hover:bg-[#F5FAE6]/60">
-                      <td className="px-3 py-2 text-[#2B3A0A]">{l.product.sku} — {l.product.name}</td>
+                    <tr key={l.id} className="hover:bg-canvas/60">
+                      <td className="px-3 py-2 text-ink">{l.product.sku} — {l.product.name}</td>
                       <td className="px-3 py-2 text-right">{l.quantity}</td>
                       <td className="px-3 py-2 text-right">{formatInr(l.unitPrice)}</td>
                       <td className="px-3 py-2 text-right">{l.taxRatePercent}%</td>
-                      <td className="px-3 py-2 text-right font-semibold text-[#2B3A0A]">{formatInr(l.lineTotal)}</td>
+                      <td className="px-3 py-2 text-right font-semibold text-ink">{formatInr(l.lineTotal)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -641,19 +642,19 @@ function SalesInner({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm pt-2">
-              <div className="space-y-0.5 text-xs text-[#4D6B17]">
+              <div className="space-y-0.5 text-xs text-muted">
                 <p>Subtotal: {formatInr(detailInv.subtotal)} | {detailInv.isInterState ? `IGST: ${formatInr(detailInv.igstTotal)}` : `CGST: ${formatInr(detailInv.cgstTotal)} | SGST: ${formatInr(detailInv.sgstTotal)}`}</p>
-                <p className="text-sm font-bold text-[#2B3A0A]">Grand Total: {formatInr(detailInv.grandTotal)} | Balance Due: {formatInr(detailInv.balanceDue)}</p>
+                <p className="text-sm font-bold text-ink">Grand Total: {formatInr(detailInv.grandTotal)} | Balance Due: {formatInr(detailInv.balanceDue)}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {detailInv.status === 'DRAFT' && canManage && (
-                  <button type="button" onClick={() => void openEditDraft(detailInv)} className="min-h-9 px-3 py-1.5 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]">Edit Draft</button>
+                  <button type="button" onClick={() => void openEditDraft(detailInv)} className="min-h-9 px-3 py-1.5 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas">Edit Draft</button>
                 )}
                 {detailInv.status === 'DRAFT' && canFinalize && (
-                  <button type="button" onClick={() => void handleFinalize(detailInv.id)} className="min-h-9 px-3 py-1.5 rounded-lg bg-[#2B3A0A] text-[#F5FAE6] hover:bg-[#4D6B17] text-xs font-semibold transition-colors">Finalize Invoice</button>
+                  <button type="button" onClick={() => void handleFinalize(detailInv.id)} className="min-h-9 px-3 py-1.5 rounded-lg bg-strong text-on-strong hover:bg-primary text-xs font-semibold transition-colors">Finalize Invoice</button>
                 )}
                 {detailInv.status !== 'DRAFT' && (
-                  <a href={`${API_BASE_URL}/sales/invoices/${detailInv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg bg-[#4D6B17] text-[#F5FAE6] hover:bg-[#2B3A0A] text-xs font-semibold transition-colors">Download PDF</a>
+                  <a href={`${API_BASE_URL}/sales/invoices/${detailInv.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-9 px-3 py-1.5 rounded-lg bg-primary text-on-strong hover:bg-strong text-xs font-semibold transition-colors">Download PDF</a>
                 )}
                 {(detailInv.status === 'ISSUED' || detailInv.status === 'PARTIALLY_PAID' || detailInv.status === 'PAID') && canCreditNote && (
                   <button type="button" onClick={() => openCreditNoteModal(detailInv)} className="min-h-9 px-3 py-1.5 rounded-lg border border-amber-500 text-amber-800 hover:bg-amber-50 text-xs font-medium">Issue Credit Note</button>
@@ -668,11 +669,11 @@ function SalesInner({
       </dialog>
 
       {/* Credit Note Dialog */}
-      <dialog ref={cnDialogRef} aria-labelledby="cn-modal-title" className="m-auto w-full max-w-xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+      <dialog ref={cnDialogRef} aria-labelledby="cn-modal-title" className="m-auto w-full max-w-xl rounded-2xl border border-line p-0 shadow-2xl">
         <form onSubmit={handleIssueCreditNote} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="cn-modal-title" className="text-lg font-bold text-[#2B3A0A]">Issue Credit Note</h2>
-            <button type="button" onClick={() => cnDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="cn-modal-title" className="text-lg font-bold text-ink">Issue Credit Note</h2>
+            <button type="button" onClick={() => cnDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
           </div>
           {errorMsg && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
@@ -680,24 +681,24 @@ function SalesInner({
             </div>
           )}
           <div className="flex flex-col gap-1">
-            <label htmlFor="cn-reason" className="text-xs font-medium text-[#2B3A0A]">Reason *</label>
-            <input id="cn-reason" type="text" required minLength={3} value={cnForm.reason} onChange={(e) => setCnForm({ ...cnForm, reason: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+            <label htmlFor="cn-reason" className="text-xs font-medium text-ink">Reason *</label>
+            <input id="cn-reason" type="text" required minLength={3} value={cnForm.reason} onChange={(e) => setCnForm({ ...cnForm, reason: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
           </div>
-          <label className="flex items-center gap-2 text-sm text-[#2B3A0A]">
-            <input type="checkbox" checked={cnForm.restockItems} onChange={(e) => setCnForm({ ...cnForm, restockItems: e.target.checked })} className="accent-[#4D6B17]" />
+          <label className="flex items-center gap-2 text-sm text-ink">
+            <input type="checkbox" checked={cnForm.restockItems} onChange={(e) => setCnForm({ ...cnForm, restockItems: e.target.checked })} className="accent-primary" />
             Restock returned quantities back into inventory
           </label>
           <div className="space-y-2">
             {cnForm.lines.map((l, idx) => (
-              <div key={l.invoiceLineId} className="flex items-center justify-between border border-[#D9EC9A] bg-[#F5FAE6]/40 rounded-xl p-2.5 text-xs">
-                <span className="text-[#2B3A0A]">{l.label} (Max {l.maxQty})</span>
-                <input type="number" step="0.001" min="0" max={l.maxQty} value={l.quantity} onChange={(e) => setCnForm({ ...cnForm, lines: cnForm.lines.map((x, i) => (i === idx ? { ...x, quantity: e.target.value } : x)) })} className="w-24 min-h-9 rounded-lg border border-[#7A9F2A]/50 bg-white px-2 text-right text-[#2B3A0A]" />
+              <div key={l.invoiceLineId} className="flex items-center justify-between border border-line bg-canvas/40 rounded-xl p-2.5 text-xs">
+                <span className="text-ink">{l.label} (Max {l.maxQty})</span>
+                <input type="number" step="0.001" min="0" max={l.maxQty} value={l.quantity} onChange={(e) => setCnForm({ ...cnForm, lines: cnForm.lines.map((x, i) => (i === idx ? { ...x, quantity: e.target.value } : x)) })} className="w-24 min-h-9 rounded-lg border border-line-strong/50 bg-surface px-2 text-right text-ink" />
               </div>
             ))}
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => cnDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
-            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+            <button type="button" onClick={() => cnDialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm text-ink hover:bg-canvas">Cancel</button>
+            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
               {saving ? 'Issuing...' : 'Issue Credit Note'}
             </button>
           </div>

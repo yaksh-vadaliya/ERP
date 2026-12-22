@@ -2,11 +2,18 @@ import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-/** Waits longer than Prisma's 5s for a connection, unless the URL already says how long. */
+/**
+ * Opening a connection to a hosted database can take several seconds, so wait
+ * longer than Prisma's defaults and keep the pool small. Settings already in the
+ * URL win.
+ */
 function databaseUrl(): string | undefined {
-  const url = process.env.DATABASE_URL;
-  if (!url || url.includes('connect_timeout=')) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}connect_timeout=15`;
+  let url = process.env.DATABASE_URL;
+  if (!url) return url;
+  for (const [key, value] of [['connect_timeout', 15], ['pool_timeout', 30], ['connection_limit', 8]] as const) {
+    if (!url.includes(`${key}=`)) url += `${url.includes('?') ? '&' : '?'}${key}=${value}`;
+  }
+  return url;
 }
 
 export const prisma =

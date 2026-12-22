@@ -11,7 +11,7 @@
   "9": "api/package.json",
   "10": "20261216185555_init_m1/migration.sql",
   "11": "schemas/auth.ts",
-  "12": "seed.ts",
+  "12": "Magnet.tsx",
   "13": "DashboardOverview.tsx",
   "14": "SalesPanel.tsx",
   "15": "apiFetch",
@@ -25,10 +25,10 @@
   "23": "3. Core Business Workflows",
   "24": "ExpensesPanel.tsx",
   "25": "scripts",
-  "26": "app.ts",
+  "26": "DotField.tsx",
   "27": "environment",
   "28": "Small Business ERP (MVP) — Screen Wireframes",
-  "29": "lib/api.ts",
+  "29": "ClickSpark.tsx",
   "30": "Small Business ERP — User Handover Guide",
   "31": "demo-data.mjs",
   "32": "PartyDirectoryPanel.tsx",
@@ -53,7 +53,7 @@
   "51": "lib/assistant.ts",
   "52": "ShinyText.tsx",
   "53": "SpotlightCard.tsx",
-  "54": "ApiClientError",
+  "54": "api/package.json",
   "55": "LICENSE.md",
-  "56": "PartyDirectoryInner"
+  "56": "GradientText.tsx"
 }

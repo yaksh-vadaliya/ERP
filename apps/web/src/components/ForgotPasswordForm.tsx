@@ -33,11 +33,11 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen relative isolate olive-auth-bg flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen relative isolate auth-bg flex items-center justify-center px-4 py-10">
       <AuthBackground />
-      <main className="w-full max-w-md olive-card animate-rise rounded-2xl p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-[#2B3A0A]">Reset your password</h1>
-        <p className="mt-1 text-sm text-[#4D6B17]">Enter your account email to request a password reset token.</p>
+      <main className="w-full max-w-md bg-surface border border-line shadow-2xl animate-rise rounded-2xl p-6 sm:p-8">
+        <h1 className="text-2xl font-bold text-ink">Reset your password</h1>
+        <p className="mt-1 text-sm text-muted">Enter your account email to request a password reset token.</p>
 
         {error && (
           <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -46,27 +46,27 @@ export function ForgotPasswordForm() {
         )}
 
         {result ? (
-          <div role="status" className="mt-5 space-y-4 rounded-xl border border-[#7A9F2A]/50 bg-[#F5FAE6] p-4 text-sm text-[#2B3A0A]">
+          <div role="status" className="mt-5 space-y-4 rounded-xl border border-line-strong/50 bg-canvas p-4 text-sm text-ink">
             <p>{result.message}</p>
             {result.devResetToken && (
-              <div className="rounded-lg bg-white border border-[#D9EC9A] p-3 text-xs text-[#2B3A0A] break-all">
+              <div className="rounded-lg bg-surface border border-line p-3 text-xs text-ink break-all">
                 <p className="font-semibold mb-1">Development Reset Link:</p>
                 <a
                   href={`/reset-password?token=${encodeURIComponent(result.devResetToken)}`}
-                  className="text-[#4D6B17] font-semibold underline"
+                  className="text-muted font-semibold underline"
                 >
                   Open Password Reset Form
                 </a>
               </div>
             )}
-            <a href="/login" className="inline-block font-semibold text-[#4D6B17] hover:underline">
+            <a href="/login" className="inline-block font-semibold text-muted hover:underline">
               Back to Sign In
             </a>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
             <div className="erp-field flex flex-col gap-1.5">
-              <label htmlFor="reset-email" className="text-sm font-semibold text-[#2B3A0A]">
+              <label htmlFor="reset-email" className="text-sm font-semibold text-ink">
                 Email address <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
@@ -79,7 +79,7 @@ export function ForgotPasswordForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2.5 text-base bg-white"
+                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-base bg-surface"
               />
               <div className="error-msg">
                 <span role="img" aria-label="Error">❌</span> Enter a valid email address.
@@ -89,13 +89,13 @@ export function ForgotPasswordForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 w-full rounded-xl bg-[#4D6B17] px-4 py-2.5 text-base font-semibold text-[#F5FAE6] hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+              className="min-h-12 w-full rounded-xl bg-primary px-4 py-2.5 text-base font-semibold text-on-strong hover:bg-strong disabled:opacity-60 transition-colors"
             >
               {submitting ? 'Sending...' : 'Request Reset'}
             </button>
 
             <div className="text-center text-sm">
-              <a href="/login" className="text-[#4D6B17] font-semibold hover:underline">
+              <a href="/login" className="text-muted font-semibold hover:underline">
                 Back to Sign In
               </a>
             </div>

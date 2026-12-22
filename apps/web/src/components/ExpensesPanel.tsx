@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -164,7 +165,7 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
             }}
             className="flex flex-wrap gap-2"
           >
-            <input type="search" placeholder="Search expense description or ref..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 flex-1 min-w-48 rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2 text-sm bg-white text-[#2B3A0A]" />
+            <input type="search" placeholder="Search expense description or ref..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 flex-1 min-w-48 rounded-xl border border-line-strong/50 px-3.5 py-2 text-sm bg-surface text-ink" />
             <select
               aria-label="Filter expense category"
               value={categoryId}
@@ -173,30 +174,30 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
                 if (page === 1) void loadAll(search, e.target.value);
                 else setPage(1);
               }}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               <option value="">All Categories</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <button type="submit" className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors">Search</button>
+            <button type="submit" className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">Search</button>
           </form>
         </search>
 
         {canManage && (
-          <button type="button" onClick={openModal} className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+          <button type="button" onClick={openModal} className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
             + New Expense
           </button>
         )}
       </div>
 
-      {statusMsg && <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">{statusMsg}</div>}
+      {statusMsg && <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">{statusMsg}</div>}
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
-      <section className="olive-card rounded-2xl overflow-hidden">
+      <Card className="rounded-2xl overflow-hidden">
         <div tabIndex={0} role="region" aria-labelledby="exp-caption" className="table-wrapper">
           <table className="w-full text-left text-sm">
             <caption id="exp-caption" className="visually-hidden">Expense entries</caption>
-            <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+            <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
                 <th scope="col" className="px-4 py-3">Expense #</th>
                 <th scope="col" className="px-4 py-3">Date</th>
@@ -208,22 +209,22 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9EC9A]/70">
+            <tbody className="divide-y divide-line/70">
               {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-[#4D6B17]">Loading expenses...</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted">Loading expenses...</td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-[#4D6B17]">No expenses found.</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted">No expenses found.</td></tr>
               ) : (
                 rows.map((e) => (
-                  <tr key={e.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2B3A0A]">{e.expenseNumber}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{e.expenseDate}</td>
-                    <td className="px-4 py-3 text-[#2B3A0A]">{e.category.name}</td>
-                    <td className="px-4 py-3 text-[#2B3A0A]">{e.description}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{e.paymentMethod.name}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(e.amount)}</td>
+                  <tr key={e.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{e.expenseNumber}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{e.expenseDate}</td>
+                    <td className="px-4 py-3 text-ink">{e.category.name}</td>
+                    <td className="px-4 py-3 text-ink">{e.description}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{e.paymentMethod.name}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(e.amount)}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${e.status === 'POSTED' ? 'bg-[#D9EC9A] text-[#2B3A0A]' : e.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${e.status === 'POSTED' ? 'bg-soft-strong text-ink' : e.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-canvas border border-line text-muted'}`}>
                         {e.status}
                       </span>
                     </td>
@@ -233,7 +234,7 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
                           <button
                             type="button"
                             onClick={() => openEditModal(e)}
-                            className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] text-xs font-medium"
+                            className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas text-xs font-medium"
                           >
                             Edit
                           </button>
@@ -242,7 +243,7 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
                           <button
                             type="button"
                             onClick={() => void runAction(`/expenses/${e.id}/post`, { headers: { 'Idempotency-Key': crypto.randomUUID() } }, 'Expense posted.')}
-                            className="min-h-8 px-2.5 py-1 rounded-lg bg-[#2B3A0A] text-[#F5FAE6] hover:bg-[#4D6B17] text-xs font-semibold transition-colors"
+                            className="min-h-8 px-2.5 py-1 rounded-lg bg-strong text-on-strong hover:bg-primary text-xs font-semibold transition-colors"
                           >
                             Post
                           </button>
@@ -267,15 +268,15 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
           </table>
         </div>
         <Pager meta={meta} onPage={setPage} />
-      </section>
+      </Card>
 
-      <dialog ref={dialogRef} aria-labelledby="exp-modal-title" className="m-auto w-full max-w-md rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+      <dialog ref={dialogRef} aria-labelledby="exp-modal-title" className="m-auto w-full max-w-md rounded-2xl border border-line p-0 shadow-2xl">
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="exp-modal-title" className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="exp-modal-title" className="text-lg font-bold text-ink">
               {editingExpenseId ? 'Edit Draft Expense' : 'New Expense'}
             </h2>
-            <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+            <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
           </div>
           {errorMsg && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
@@ -284,43 +285,43 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
           )}
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="exp-date" className="text-xs font-medium text-[#2B3A0A]">Date *</label>
-              <input id="exp-date" type="date" required value={form.expenseDate} onChange={(e) => setForm({ ...form, expenseDate: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="exp-date" className="text-xs font-medium text-ink">Date *</label>
+              <input id="exp-date" type="date" required value={form.expenseDate} onChange={(e) => setForm({ ...form, expenseDate: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="exp-amt" className="text-xs font-medium text-[#2B3A0A]">Amount (₹) *</label>
-              <input id="exp-amt" type="number" step="0.01" min="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="exp-amt" className="text-xs font-medium text-ink">Amount (₹) *</label>
+              <input id="exp-amt" type="number" step="0.01" min="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="exp-cat" className="text-xs font-medium text-[#2B3A0A]">Category *</label>
-              <select id="exp-cat" required value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+              <label htmlFor="exp-cat" className="text-xs font-medium text-ink">Category *</label>
+              <select id="exp-cat" required value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="exp-meth" className="text-xs font-medium text-[#2B3A0A]">Payment Method *</label>
-              <select id="exp-meth" required value={form.paymentMethodId} onChange={(e) => setForm({ ...form, paymentMethodId: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+              <label htmlFor="exp-meth" className="text-xs font-medium text-ink">Payment Method *</label>
+              <select id="exp-meth" required value={form.paymentMethodId} onChange={(e) => setForm({ ...form, paymentMethodId: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
                 {methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="exp-desc" className="text-xs font-medium text-[#2B3A0A]">Description *</label>
-            <input id="exp-desc" type="text" required minLength={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+            <label htmlFor="exp-desc" className="text-xs font-medium text-ink">Description *</label>
+            <input id="exp-desc" type="text" required minLength={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="exp-ref" className="text-xs font-medium text-[#2B3A0A]">Reference</label>
-            <input id="exp-ref" type="text" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+            <label htmlFor="exp-ref" className="text-xs font-medium text-ink">Reference</label>
+            <input id="exp-ref" type="text" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
           </div>
           {!editingExpenseId && canPost && (
-            <label className="flex items-center gap-2 text-sm text-[#2B3A0A]">
-              <input type="checkbox" checked={form.postImmediately} onChange={(e) => setForm({ ...form, postImmediately: e.target.checked })} className="accent-[#4D6B17]" />
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input type="checkbox" checked={form.postImmediately} onChange={(e) => setForm({ ...form, postImmediately: e.target.checked })} className="accent-primary" />
               Post expense immediately
             </label>
           )}
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
-            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+            <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm text-ink hover:bg-canvas">Cancel</button>
+            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
               {saving ? 'Saving...' : 'Save Expense'}
             </button>
           </div>

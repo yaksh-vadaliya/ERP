@@ -41,10 +41,10 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen relative isolate olive-auth-bg flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen relative isolate auth-bg flex items-center justify-center px-4 py-10">
       <AuthBackground />
-      <main className="w-full max-w-md olive-card animate-rise rounded-2xl p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-[#2B3A0A]">Set new password</h1>
+      <main className="w-full max-w-md bg-surface border border-line shadow-2xl animate-rise rounded-2xl p-6 sm:p-8">
+        <h1 className="text-2xl font-bold text-ink">Set new password</h1>
 
         {error && (
           <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -53,11 +53,11 @@ export function ResetPasswordForm() {
         )}
 
         {done ? (
-          <div role="status" className="mt-5 rounded-xl border border-[#7A9F2A]/50 bg-[#F5FAE6] p-4 text-sm text-[#2B3A0A] space-y-3">
+          <div role="status" className="mt-5 rounded-xl border border-line-strong/50 bg-canvas p-4 text-sm text-ink space-y-3">
             <p>Your password has been updated and all previous sessions have been signed out.</p>
             <a
               href="/login"
-              className="inline-flex items-center justify-center min-h-11 px-5 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] font-semibold hover:bg-[#2B3A0A]"
+              className="inline-flex items-center justify-center min-h-11 px-5 py-2 rounded-xl bg-primary text-on-strong font-semibold hover:bg-strong"
             >
               Sign In
             </a>
@@ -65,7 +65,7 @@ export function ResetPasswordForm() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
             <div className="erp-field flex flex-col gap-1.5">
-              <label htmlFor="reset-token" className="text-sm font-semibold text-[#2B3A0A]">
+              <label htmlFor="reset-token" className="text-sm font-semibold text-ink">
                 Reset token <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
@@ -76,7 +76,7 @@ export function ResetPasswordForm() {
                 minLength={16}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2.5 text-sm font-mono bg-white"
+                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-sm font-mono bg-surface"
               />
               <div className="error-msg">
                 <span role="img" aria-label="Error">❌</span> Enter a valid reset token.
@@ -85,7 +85,7 @@ export function ResetPasswordForm() {
 
             <div className="erp-field flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="new-password" className="text-sm font-semibold text-[#2B3A0A]">
+                <label htmlFor="new-password" className="text-sm font-semibold text-ink">
                   New password <span aria-hidden="true" className="text-red-600">*</span>
                 </label>
                 <button
@@ -93,12 +93,12 @@ export function ResetPasswordForm() {
                   aria-pressed={showPassword}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-xs font-semibold text-[#4D6B17] hover:underline px-1.5 py-1 rounded"
+                  className="text-xs font-semibold text-muted hover:underline px-1.5 py-1 rounded"
                 >
                   {showPassword ? 'Hide password' : 'Show password'}
                 </button>
               </div>
-              <ul id="password-rules" className="rules-list text-xs text-[#4D6B17] list-disc pl-4 space-y-0.5">
+              <ul id="password-rules" className="rules-list text-xs text-muted list-disc pl-4 space-y-0.5">
                 <li>At least 8 characters</li>
                 <li>One uppercase and one lowercase letter</li>
                 <li>One number and one special character</li>
@@ -114,7 +114,7 @@ export function ResetPasswordForm() {
                 aria-describedby="password-rules"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2.5 text-base bg-white"
+                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-base bg-surface"
               />
               <div className="error-msg">
                 <span role="img" aria-label="Error">❌</span> Password must meet all listed requirements.
@@ -124,7 +124,7 @@ export function ResetPasswordForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 w-full rounded-xl bg-[#4D6B17] px-4 py-2.5 text-base font-semibold text-[#F5FAE6] hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+              className="min-h-12 w-full rounded-xl bg-primary px-4 py-2.5 text-base font-semibold text-on-strong hover:bg-strong disabled:opacity-60 transition-colors"
             >
               {submitting ? 'Updating...' : 'Update Password'}
             </button>

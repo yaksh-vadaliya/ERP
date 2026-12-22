@@ -1,8 +1,10 @@
+import { Card } from './Card.js';
 import React, { useEffect, useState } from 'react';
 import { PERMISSIONS, type AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import SpotlightCard from './reactbits/SpotlightCard.js';
+import { useDarkMode } from '../lib/theme.js';
 import { useCountUp } from './useCountUp.js';
 import { localDate, localMonthStart } from '../lib/date.js';
 
@@ -51,12 +53,14 @@ function Money({ value }: { value: number }) {
 
 /** A KPI card with a soft light that follows the pointer. */
 function KpiCard({ dark, className, children }: { dark?: boolean; className: string; children: React.ReactNode }) {
+  const darkMode = useDarkMode();
+  const onDark = dark || darkMode;
   return (
     <SpotlightCard
-      theme={dark ? 'dark' : 'light'}
-      spotlightColor={dark ? '#B4D658' : '#7A9F2A'}
+      theme={onDark ? 'dark' : 'light'}
+      spotlightColor={onDark ? '#67e8f9' : '#6d5ae6'}
       intensity={0.18}
-      style={dark ? ({ '--spotlight-card-surface': '#2B3A0A' } as React.CSSProperties) : undefined}
+      style={{ '--spotlight-card-surface': dark ? 'var(--strong)' : 'var(--card)', '--spotlight-card-border': 'var(--line)', '--spotlight-card-shadow': 'var(--card-shadow)' } as React.CSSProperties}
       className={`animate-rise rounded-2xl p-5 transition-transform hover:-translate-y-0.5 ${className}`}
     >
       {children}
@@ -101,7 +105,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
 
   return (
     <div className="space-y-6">
-      <div className="olive-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <Card className="rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -109,85 +113,85 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
           }}
           className="flex flex-wrap items-center gap-2.5 text-sm"
         >
-          <label htmlFor="dash-from" className="text-xs font-semibold text-[#4D6B17]">From</label>
-          <input id="dash-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 bg-[#F5FAE6]/40 px-3 py-1.5 text-sm text-[#2B3A0A]" />
-          <label htmlFor="dash-to" className="text-xs font-semibold text-[#4D6B17]">To</label>
-          <input id="dash-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 bg-[#F5FAE6]/40 px-3 py-1.5 text-sm text-[#2B3A0A]" />
-          <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl bg-[#2B3A0A] text-[#F5FAE6] text-sm font-semibold hover:bg-[#4D6B17] transition-colors">
+          <label htmlFor="dash-from" className="text-xs font-semibold text-muted">From</label>
+          <input id="dash-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 bg-canvas/40 px-3 py-1.5 text-sm text-ink" />
+          <label htmlFor="dash-to" className="text-xs font-semibold text-muted">To</label>
+          <input id="dash-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 bg-canvas/40 px-3 py-1.5 text-sm text-ink" />
+          <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl bg-strong text-on-strong text-sm font-semibold hover:bg-primary transition-colors">
             Apply
           </button>
         </form>
 
         <div className="flex flex-wrap gap-2">
           {shortcuts.map((sc) => (
-            <a key={sc.href} href={sc.href} className="inline-flex items-center min-h-10 px-3.5 py-1.5 rounded-xl bg-[#D9EC9A] text-[#2B3A0A] text-xs font-bold hover:bg-[#B4D658] transition-colors">
+            <a key={sc.href} href={sc.href} className="inline-flex items-center min-h-10 px-3.5 py-1.5 rounded-xl bg-soft-strong text-ink text-xs font-bold hover:bg-line transition-colors">
               {sc.label}
             </a>
           ))}
         </div>
-      </div>
+      </Card>
 
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
       {loading || !summary ? (
-        <p className="text-sm text-[#4D6B17]">Loading dashboard summary...</p>
+        <p className="text-sm text-muted">Loading dashboard summary...</p>
       ) : (
         <>
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <KpiCard className="border-t-4 border-t-[#4D6B17]">
+            <KpiCard className="border-t-4 border-t-primary">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Period Sales ({summary.kpis.salesCount})</p>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9EC9A] text-[#2B3A0A] text-xs font-bold">₹</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">Period Sales ({summary.kpis.salesCount})</p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-soft-strong text-ink text-xs font-bold">₹</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums"><Money value={summary.kpis.salesTotal} /></p>
-              <p className="mt-1 text-xs text-[#4D6B17]">Expenses: {formatInr(summary.kpis.expensesTotal)}</p>
+              <p className="mt-3 text-2xl font-bold text-ink tabular-nums"><Money value={summary.kpis.salesTotal} /></p>
+              <p className="mt-1 text-xs text-muted">Expenses: {formatInr(summary.kpis.expensesTotal)}</p>
             </KpiCard>
 
-            <KpiCard className="border-t-4 border-t-[#7A9F2A]">
+            <KpiCard className="border-t-4 border-t-accent">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Receivables</p>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] text-xs font-bold">IN</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">Receivables</p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-on-accent text-xs font-bold">IN</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#4D6B17] tabular-nums"><Money value={summary.kpis.totalReceivables} /></p>
-              <p className="mt-1 text-xs text-[#4D6B17]">Total customer dues</p>
+              <p className="mt-3 text-2xl font-bold text-muted tabular-nums"><Money value={summary.kpis.totalReceivables} /></p>
+              <p className="mt-1 text-xs text-muted">Total customer dues</p>
             </KpiCard>
 
-            <KpiCard className="border-t-4 border-t-[#B4D658]">
+            <KpiCard className="border-t-4 border-t-line-strong">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Payables</p>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5FAE6] border border-[#D9EC9A] text-[#2B3A0A] text-xs font-bold">OUT</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">Payables</p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-canvas border border-line text-ink text-xs font-bold">OUT</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums"><Money value={summary.kpis.totalPayables} /></p>
-              <p className="mt-1 text-xs text-[#4D6B17]">Period purchases: {formatInr(summary.kpis.purchasesTotal)}</p>
+              <p className="mt-3 text-2xl font-bold text-ink tabular-nums"><Money value={summary.kpis.totalPayables} /></p>
+              <p className="mt-1 text-xs text-muted">Period purchases: {formatInr(summary.kpis.purchasesTotal)}</p>
             </KpiCard>
 
-            <KpiCard dark className="text-[#F5FAE6]">
+            <KpiCard dark className="text-on-strong">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#D9EC9A]">Inventory ({summary.inventory.totalProducts} SKUs)</p>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] text-xs font-bold">!</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-on-strong-muted">Inventory ({summary.inventory.totalProducts} SKUs)</p>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-on-accent text-xs font-bold">!</span>
               </div>
-              <p className="mt-3 text-xl font-bold text-[#F5FAE6]">
+              <p className="mt-3 text-xl font-bold text-on-strong">
                 {summary.inventory.lowStockCount} Low / {summary.inventory.outOfStockCount} Out
               </p>
-              <p className="mt-1 text-xs text-[#B4D658] font-medium">{summary.inventory.inStockCount} healthy items</p>
+              <p className="mt-1 text-xs text-accent font-medium">{summary.inventory.inStockCount} healthy items</p>
             </KpiCard>
           </section>
 
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="olive-card rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-                <h2 className="text-base font-bold text-[#2B3A0A]">Low-Stock & Out-of-Stock Alerts</h2>
-                <a href="/inventory" className="text-xs font-semibold text-[#4D6B17] hover:text-[#2B3A0A] hover:underline">View all</a>
+            <Card className="rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <h2 className="text-base font-bold text-ink">Low-Stock & Out-of-Stock Alerts</h2>
+                <a href="/inventory" className="text-xs font-semibold text-muted hover:text-ink hover:underline">View all</a>
               </div>
               {summary.lowStockAlerts.length === 0 ? (
-                <p className="text-sm text-[#4D6B17] py-4">All active products are adequately stocked.</p>
+                <p className="text-sm text-muted py-4">All active products are adequately stocked.</p>
               ) : (
-                <ul className="divide-y divide-[#D9EC9A] text-sm">
+                <ul className="divide-y divide-line text-sm">
                   {summary.lowStockAlerts.map((a) => (
                     <li key={a.id} className="py-3 flex items-center justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-[#2B3A0A]">{a.name} <span className="font-mono text-xs text-[#4D6B17]">({a.sku})</span></p>
-                        <p className="text-xs text-[#4D6B17]">
+                        <p className="font-semibold text-ink">{a.name} <span className="font-mono text-xs text-muted">({a.sku})</span></p>
+                        <p className="text-xs text-muted">
                           Available: <strong>{a.currentStock} {a.unitSymbol}</strong> (Min {a.reorderLevel})
                         </p>
                       </div>
@@ -196,7 +200,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
                           {a.stockStatus === 'OUT_OF_STOCK' ? 'OUT' : 'LOW'}
                         </span>
                         {user.permissions.includes(PERMISSIONS.PURCHASES_MANAGE) && (
-                          <a href={`/purchases?productId=${encodeURIComponent(a.id)}`} className="px-3 py-1.5 rounded-lg bg-[#4D6B17] text-[#F5FAE6] text-xs font-semibold hover:bg-[#2B3A0A] transition-colors">
+                          <a href={`/purchases?productId=${encodeURIComponent(a.id)}`} className="px-3 py-1.5 rounded-lg bg-primary text-on-strong text-xs font-semibold hover:bg-strong transition-colors">
                             Create PO
                           </a>
                         )}
@@ -205,31 +209,31 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
                   ))}
                 </ul>
               )}
-            </div>
+            </Card>
 
-            <div className="olive-card rounded-2xl p-5 space-y-3">
-              <div className="border-b border-[#D9EC9A] pb-3">
-                <h2 className="text-base font-bold text-[#2B3A0A]">Recent Transactions</h2>
+            <Card className="rounded-2xl p-5 space-y-3">
+              <div className="border-b border-line pb-3">
+                <h2 className="text-base font-bold text-ink">Recent Transactions</h2>
               </div>
               {summary.recentTransactions.length === 0 ? (
-                <p className="text-sm text-[#4D6B17] py-4">No transactions recorded yet.</p>
+                <p className="text-sm text-muted py-4">No transactions recorded yet.</p>
               ) : (
-                <ul className="divide-y divide-[#D9EC9A] text-sm">
+                <ul className="divide-y divide-line text-sm">
                   {summary.recentTransactions.map((tx) => (
                     <li key={`${tx.type}-${tx.id}`} className="py-3 flex items-center justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-[#2B3A0A]">
-                          <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17] mr-2">{tx.reference}</span>
+                        <p className="font-semibold text-ink">
+                          <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-canvas border border-line text-muted mr-2">{tx.reference}</span>
                           {tx.partyOrLabel}
                         </p>
-                        <p className="text-xs text-[#4D6B17] mt-0.5">{tx.type} • {tx.date}</p>
+                        <p className="text-xs text-muted mt-0.5">{tx.type} • {tx.date}</p>
                       </div>
-                      <span className="font-bold text-[#2B3A0A] whitespace-nowrap tabular-nums">{formatInr(tx.amount)}</span>
+                      <span className="font-bold text-ink whitespace-nowrap tabular-nums">{formatInr(tx.amount)}</span>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
+            </Card>
           </section>
         </>
       )}

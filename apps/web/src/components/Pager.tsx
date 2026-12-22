@@ -4,9 +4,9 @@ export type PageMeta = ApiSuccess<unknown>['meta'];
 
 export function Pager({ meta, onPage }: { meta: PageMeta; onPage: (page: number) => void }) {
   if (!meta || meta.totalPages <= 1) return null;
-  const button = 'min-h-9 px-3 py-1.5 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-40';
+  const button = 'min-h-9 px-3 py-1.5 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas disabled:opacity-40';
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-[#D9EC9A] px-4 py-3 text-xs text-[#4D6B17]">
+    <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-xs text-muted">
       <span>
         Page {meta.page} of {meta.totalPages} ({meta.total} records)
       </span>

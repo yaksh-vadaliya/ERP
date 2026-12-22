@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import { useEffect, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -59,7 +60,7 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Report types" className="inline-flex flex-wrap rounded-xl bg-[#E5F2BE] border border-[#D9EC9A] p-1 gap-1">
+      <div role="tablist" aria-label="Report types" className="inline-flex flex-wrap rounded-xl bg-soft border border-line p-1 gap-1">
         {[
           { id: 'sales', label: 'Sales' },
           { id: 'purchases', label: 'Purchases' },
@@ -74,14 +75,14 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id as ReportTab)}
-            className={`min-h-10 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === item.id ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}
+            className={`min-h-10 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === item.id ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'}`}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      <div className="olive-card rounded-2xl flex flex-wrap items-center justify-between gap-3 p-4">
+      <Card className="rounded-2xl flex flex-wrap items-center justify-between gap-3 p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -91,21 +92,21 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
         >
           {(tab === 'sales' || tab === 'purchases' || tab === 'expenses') && (
             <>
-              <label htmlFor="rep-from" className="text-xs font-medium text-[#4D6B17]">From</label>
-              <input id="rep-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A] bg-white" />
-              <label htmlFor="rep-to" className="text-xs font-medium text-[#4D6B17]">To</label>
-              <input id="rep-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A] bg-white" />
+              <label htmlFor="rep-from" className="text-xs font-medium text-muted">From</label>
+              <input id="rep-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink bg-surface" />
+              <label htmlFor="rep-to" className="text-xs font-medium text-muted">To</label>
+              <input id="rep-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink bg-surface" />
             </>
           )}
           {tab === 'inventory' && (
-            <select aria-label="Inventory filter" value={stockFilter} onChange={(e) => setStockFilter(e.target.value)} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+            <select aria-label="Inventory filter" value={stockFilter} onChange={(e) => setStockFilter(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
               <option value="ALL">All Items</option>
               <option value="LOW_OR_OUT">Low & Out of Stock</option>
               <option value="LOW_STOCK">Low Stock Only</option>
               <option value="OUT_OF_STOCK">Out of Stock Only</option>
             </select>
           )}
-          <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors">
+          <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">
             Run Report
           </button>
         </form>
@@ -113,50 +114,50 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
         {canExport && (
           <a
             href={`${API_BASE_URL}${buildReportPath(tab, true)}`}
-            className="inline-flex items-center min-h-10 px-4 py-1.5 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+            className="inline-flex items-center min-h-10 px-4 py-1.5 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
           >
             Export CSV
           </a>
         )}
-      </div>
+      </Card>
 
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
       {data?.totals && (
-        <div className="flex flex-wrap gap-4 bg-[#EFF6DA] border border-[#D9EC9A] rounded-2xl px-4 py-3 text-xs">
+        <div className="flex flex-wrap gap-4 bg-soft border border-line rounded-2xl px-4 py-3 text-xs">
           {Object.entries(data.totals).map(([k, v]) => (
             <div key={k}>
-              <span className="text-[#4D6B17] uppercase mr-1.5 font-medium">{k}:</span>
-              <strong className="text-[#2B3A0A]">{k === 'count' ? v : formatInr(v)}</strong>
+              <span className="text-muted uppercase mr-1.5 font-medium">{k}:</span>
+              <strong className="text-ink">{k === 'count' ? v : formatInr(v)}</strong>
             </div>
           ))}
         </div>
       )}
 
-      <section className="olive-card rounded-2xl overflow-hidden">
+      <Card className="rounded-2xl overflow-hidden">
         <div tabIndex={0} role="region" aria-labelledby="rep-caption" className="table-wrapper">
           <table className="w-full text-left text-xs">
             <caption id="rep-caption" className="visually-hidden">{tab} report results</caption>
-            <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] uppercase text-[#2B3A0A]">
+            <thead className="bg-soft border-b border-line uppercase text-ink">
               <tr>
                 {columns.map((col) => (
                   <th key={col} scope="col" className="px-4 py-3 whitespace-nowrap">{col}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9EC9A]/70">
+            <tbody className="divide-y divide-line/70">
               {loading ? (
-                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-[#4D6B17]">Running report...</td></tr>
+                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-muted">Running report...</td></tr>
               ) : rows.length === 0 ? (
-                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-[#4D6B17]">No records match the selected filters.</td></tr>
+                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-muted">No records match the selected filters.</td></tr>
               ) : (
                 rows.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-[#F5FAE6]/60 transition-colors">
+                  <tr key={idx} className="hover:bg-canvas/60 transition-colors">
                     {columns.map((col) => {
                       const val = row[col];
                       const isMoney = typeof val === 'number' && !['currentStock', 'reorderLevel'].includes(col);
                       return (
-                        <td key={col} className="px-4 py-2.5 whitespace-nowrap text-[#2B3A0A]">
+                        <td key={col} className="px-4 py-2.5 whitespace-nowrap text-ink">
                           {isMoney ? formatInr(val) : String(val ?? '—')}
                         </td>
                       );
@@ -167,7 +168,7 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
             </tbody>
           </table>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

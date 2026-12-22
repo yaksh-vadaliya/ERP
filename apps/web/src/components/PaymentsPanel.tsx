@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
@@ -218,36 +219,36 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Payments sections" className="inline-flex flex-wrap rounded-xl bg-[#E5F2BE] border border-[#D9EC9A] p-1 gap-1">
-          <button type="button" role="tab" aria-selected={tab === 'receipts'} onClick={() => setTab('receipts')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'receipts' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+        <div role="tablist" aria-label="Payments sections" className="inline-flex flex-wrap rounded-xl bg-soft border border-line p-1 gap-1">
+          <button type="button" role="tab" aria-selected={tab === 'receipts'} onClick={() => setTab('receipts')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'receipts' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'}`}>
             Customer Receipts ({meta.receipts?.total ?? receipts.length})
           </button>
-          <button type="button" role="tab" aria-selected={tab === 'supplier-payments'} onClick={() => setTab('supplier-payments')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'supplier-payments' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'}`}>
+          <button type="button" role="tab" aria-selected={tab === 'supplier-payments'} onClick={() => setTab('supplier-payments')} className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === 'supplier-payments' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'}`}>
             Supplier Payments ({meta.supplierPayments?.total ?? supplierPayments.length})
           </button>
         </div>
 
         {canManage && (
           <div className="flex gap-2">
-            <button type="button" onClick={() => void openModal('receipt')} className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+            <button type="button" onClick={() => void openModal('receipt')} className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
               + Customer Receipt
             </button>
-            <button type="button" onClick={() => void openModal('supplier-payment')} className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/60 bg-white text-[#2B3A0A] text-sm font-semibold hover:bg-[#F5FAE6] transition-colors">
+            <button type="button" onClick={() => void openModal('supplier-payment')} className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/60 bg-surface text-ink text-sm font-semibold hover:bg-canvas transition-colors">
               + Supplier Payment
             </button>
           </div>
         )}
       </div>
 
-      {statusMsg && <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">{statusMsg}</div>}
+      {statusMsg && <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">{statusMsg}</div>}
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
       {tab === 'receipts' ? (
-        <section className="olive-card rounded-2xl overflow-hidden">
+        <Card className="rounded-2xl overflow-hidden">
           <div tabIndex={0} role="region" aria-labelledby="rcp-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="rcp-caption" className="visually-hidden">Customer receipts</caption>
-              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+              <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
                   <th scope="col" className="px-4 py-3">Receipt #</th>
                   <th scope="col" className="px-4 py-3">Date</th>
@@ -259,17 +260,17 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9EC9A]/70">
+              <tbody className="divide-y divide-line/70">
                 {receipts.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2B3A0A]">{r.receiptNumber}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{r.receiptDate}</td>
-                    <td className="px-4 py-3 font-medium text-[#2B3A0A]">{r.customer.name}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{r.paymentMethod.name}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{r.reference || '—'}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(r.amount)}</td>
+                  <tr key={r.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{r.receiptNumber}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{r.receiptDate}</td>
+                    <td className="px-4 py-3 font-medium text-ink">{r.customer.name}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{r.paymentMethod.name}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{r.reference || '—'}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(r.amount)}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-[#D9EC9A] text-[#2B3A0A]'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-soft-strong text-ink'}`}>
                         {r.status}
                       </span>
                     </td>
@@ -286,13 +287,13 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
             </table>
           </div>
           <Pager meta={meta.receipts} onPage={(page) => setPages((prev) => ({ ...prev, receipts: page }))} />
-        </section>
+        </Card>
       ) : (
-        <section className="olive-card rounded-2xl overflow-hidden">
+        <Card className="rounded-2xl overflow-hidden">
           <div tabIndex={0} role="region" aria-labelledby="sp-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="sp-caption" className="visually-hidden">Supplier payments</caption>
-              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+              <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
                   <th scope="col" className="px-4 py-3">Payment #</th>
                   <th scope="col" className="px-4 py-3">Date</th>
@@ -304,17 +305,17 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9EC9A]/70">
+              <tbody className="divide-y divide-line/70">
                 {supplierPayments.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2B3A0A]">{p.paymentNumber}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{p.paymentDate}</td>
-                    <td className="px-4 py-3 font-medium text-[#2B3A0A]">{p.supplier.name}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{p.paymentMethod.name}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17]">{p.reference || '—'}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A]">{formatInr(p.amount)}</td>
+                  <tr key={p.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{p.paymentNumber}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{p.paymentDate}</td>
+                    <td className="px-4 py-3 font-medium text-ink">{p.supplier.name}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{p.paymentMethod.name}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{p.reference || '—'}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(p.amount)}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-[#D9EC9A] text-[#2B3A0A]'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-soft-strong text-ink'}`}>
                         {p.status}
                       </span>
                     </td>
@@ -331,16 +332,16 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
             </table>
           </div>
           <Pager meta={meta.supplierPayments} onPage={(page) => setPages((prev) => ({ ...prev, supplierPayments: page }))} />
-        </section>
+        </Card>
       )}
 
-      <dialog ref={dialogRef} aria-labelledby="pay-modal-title" className="m-auto w-full max-w-xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl">
+      <dialog ref={dialogRef} aria-labelledby="pay-modal-title" className="m-auto w-full max-w-xl rounded-2xl border border-line p-0 shadow-2xl">
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="pay-modal-title" className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="pay-modal-title" className="text-lg font-bold text-ink">
               {modalKind === 'receipt' ? 'Record Customer Receipt' : 'Record Supplier Payment'}
             </h2>
-            <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]">✕</button>
+            <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
           </div>
           {errorMsg && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
@@ -349,7 +350,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label htmlFor="pay-party" className="text-xs font-medium text-[#2B3A0A]">
+              <label htmlFor="pay-party" className="text-xs font-medium text-ink">
                 {modalKind === 'receipt' ? 'Customer' : 'Supplier'} *
               </label>
               <select
@@ -360,7 +361,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                   setForm({ ...form, partyId: e.target.value, allocations: {} });
                   void showOpenDocs(modalKind, e.target.value);
                 }}
-                className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]"
+                className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink"
               >
                 {(modalKind === 'receipt' ? customers : suppliers).map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -368,33 +369,33 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pay-date" className="text-xs font-medium text-[#2B3A0A]">Date *</label>
-              <input id="pay-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="pay-date" className="text-xs font-medium text-ink">Date *</label>
+              <input id="pay-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pay-amt" className="text-xs font-medium text-[#2B3A0A]">Amount (₹) *</label>
-              <input id="pay-amt" type="number" step="0.01" min="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="pay-amt" className="text-xs font-medium text-ink">Amount (₹) *</label>
+              <input id="pay-amt" type="number" step="0.01" min="0.01" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pay-meth" className="text-xs font-medium text-[#2B3A0A]">Payment Method *</label>
-              <select id="pay-meth" required value={form.paymentMethodId} onChange={(e) => setForm({ ...form, paymentMethodId: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm bg-white text-[#2B3A0A]">
+              <label htmlFor="pay-meth" className="text-xs font-medium text-ink">Payment Method *</label>
+              <select id="pay-meth" required value={form.paymentMethodId} onChange={(e) => setForm({ ...form, paymentMethodId: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
                 {methods.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pay-ref" className="text-xs font-medium text-[#2B3A0A]">Reference (UTR / Cheque #)</label>
-              <input id="pay-ref" type="text" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className="min-h-10 rounded-xl border border-[#7A9F2A]/50 px-3 py-1.5 text-sm text-[#2B3A0A]" />
+              <label htmlFor="pay-ref" className="text-xs font-medium text-ink">Reference (UTR / Cheque #)</label>
+              <input id="pay-ref" type="text" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
           </div>
 
           {openDocs.length > 0 && (
-            <div className="space-y-2 border-t border-[#D9EC9A] pt-3">
-              <p className="text-xs font-semibold uppercase text-[#4D6B17]">Allocate to Open Documents (Optional)</p>
+            <div className="space-y-2 border-t border-line pt-3">
+              <p className="text-xs font-semibold uppercase text-muted">Allocate to Open Documents (Optional)</p>
               {openDocs.map((doc) => (
-                <div key={doc.id} className="flex items-center justify-between gap-2 text-xs border border-[#D9EC9A] bg-[#F5FAE6]/40 rounded-xl p-2.5">
+                <div key={doc.id} className="flex items-center justify-between gap-2 text-xs border border-line bg-canvas/40 rounded-xl p-2.5">
                   <div>
-                    <span className="font-mono font-semibold text-[#2B3A0A]">{doc.refNumber}</span>
-                    <span className="text-[#4D6B17] ml-2">Due: {formatInr(doc.balanceDue)}</span>
+                    <span className="font-mono font-semibold text-ink">{doc.refNumber}</span>
+                    <span className="text-muted ml-2">Due: {formatInr(doc.balanceDue)}</span>
                   </div>
                   <input
                     type="number"
@@ -404,16 +405,16 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                     placeholder="0.00"
                     value={form.allocations[doc.id] ?? ''}
                     onChange={(e) => setForm({ ...form, allocations: { ...form.allocations, [doc.id]: e.target.value } })}
-                    className="w-28 min-h-9 rounded-lg border border-[#7A9F2A]/50 px-2 text-right bg-white text-[#2B3A0A]"
+                    className="w-28 min-h-9 rounded-lg border border-line-strong/50 px-2 text-right bg-surface text-ink"
                   />
                 </div>
               ))}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#D9EC9A]">
-            <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm text-[#2B3A0A] hover:bg-[#F5FAE6]">Cancel</button>
-            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors">
+          <div className="flex justify-end gap-2 pt-2 border-t border-line">
+            <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm text-ink hover:bg-canvas">Cancel</button>
+            <button type="submit" disabled={saving} className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors">
               {saving ? 'Posting...' : 'Post Payment'}
             </button>
           </div>

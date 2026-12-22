@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import { useEffect, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -54,8 +55,8 @@ function AuditLogsInner() {
         </div>
       )}
 
-      <section className="olive-card rounded-2xl overflow-hidden">
-        <div className="p-4 border-b border-[#D9EC9A] bg-[#F5FAE6]/50">
+      <Card className="rounded-2xl overflow-hidden">
+        <div className="p-4 border-b border-line bg-canvas/50">
           <search>
             <form
               onSubmit={(e) => {
@@ -73,11 +74,11 @@ function AuditLogsInner() {
                 placeholder="Filter by action (e.g. AUTH_LOGIN, USER_CREATED)..."
                 value={actionFilter}
                 onChange={(e) => setActionFilter(e.target.value)}
-                className="min-h-11 flex-1 min-w-56 rounded-xl border border-[#7A9F2A]/50 bg-white px-3.5 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 flex-1 min-w-56 rounded-xl border border-line-strong/50 bg-surface px-3.5 py-2 text-sm text-ink"
               />
               <button
                 type="submit"
-                className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors"
               >
                 Filter
               </button>
@@ -88,7 +89,7 @@ function AuditLogsInner() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <caption className="visually-hidden">System activity and audit log</caption>
-            <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+            <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
                 <th scope="col" className="px-4 py-3">Timestamp</th>
                 <th scope="col" className="px-4 py-3">Actor</th>
@@ -97,37 +98,37 @@ function AuditLogsInner() {
                 <th scope="col" className="px-4 py-3">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9EC9A]/70">
+            <tbody className="divide-y divide-line/70">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-[#4D6B17]">
+                  <td colSpan={5} className="px-4 py-6 text-center text-muted">
                     Loading activity log...
                   </td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-[#4D6B17]">
+                  <td colSpan={5} className="px-4 py-6 text-center text-muted">
                     No audit events found.
                   </td>
                 </tr>
               ) : (
                 events.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4D6B17]">
+                  <tr key={ev.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">
                       {new Date(ev.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
                     </td>
-                    <td className="px-4 py-3 text-[#2B3A0A]">
+                    <td className="px-4 py-3 text-ink">
                       {ev.actor ? `${ev.actor.fullName} (${ev.actor.email})` : 'System / Unauthenticated'}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 rounded-md bg-[#D9EC9A] text-xs font-mono font-semibold text-[#2B3A0A]">
+                      <span className="px-2 py-0.5 rounded-md bg-soft-strong text-xs font-mono font-semibold text-ink">
                         {ev.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs font-mono text-[#4D6B17]">
+                    <td className="px-4 py-3 text-xs font-mono text-muted">
                       {ev.entityType}:{ev.entityId.slice(0, 8)}
                     </td>
-                    <td className="px-4 py-3 text-xs font-mono text-[#4D6B17] max-w-xs truncate">
+                    <td className="px-4 py-3 text-xs font-mono text-muted max-w-xs truncate">
                       {ev.metadata ? JSON.stringify(ev.metadata) : '—'}
                     </td>
                   </tr>
@@ -137,7 +138,7 @@ function AuditLogsInner() {
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#D9EC9A] bg-[#F5FAE6]/40 flex items-center justify-between text-xs text-[#4D6B17]">
+        <div className="px-4 py-3 border-t border-line bg-canvas/40 flex items-center justify-between text-xs text-muted">
           <span>
             Page {page} of {totalPages}
           </span>
@@ -146,7 +147,7 @@ function AuditLogsInner() {
               type="button"
               disabled={page <= 1}
               onClick={() => void loadLogs(page - 1, actionFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Previous
             </button>
@@ -154,13 +155,13 @@ function AuditLogsInner() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => void loadLogs(page + 1, actionFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Next
             </button>
           </div>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

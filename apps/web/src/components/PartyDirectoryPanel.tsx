@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -224,7 +225,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
               placeholder={`Search ${pluralLabel.toLowerCase()} by name, code, phone, GSTIN...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-11 flex-1 min-w-56 rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 flex-1 min-w-56 rounded-xl border border-line-strong/50 px-3.5 py-2 text-sm bg-surface text-ink"
             />
             <label htmlFor={`${kind}-status`} className="visually-hidden">
               Filter status
@@ -237,7 +238,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 setStatusFilter(next);
                 void loadRows(1, search, next);
               }}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               <option value="active">Active</option>
               <option value="archived">Archived</option>
@@ -245,7 +246,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             </select>
             <button
               type="submit"
-              className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+              className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors"
             >
               Search
             </button>
@@ -256,7 +257,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
           <button
             type="button"
             onClick={openCreateModal}
-            className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
           >
             + New {singularLabel}
           </button>
@@ -264,7 +265,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
       </div>
 
       {statusMsg && (
-        <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">
+        <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">
           {statusMsg}
         </div>
       )}
@@ -274,13 +275,13 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
         </div>
       )}
 
-      <section className="olive-card rounded-2xl overflow-hidden">
+      <Card className="rounded-2xl overflow-hidden">
         <div tabIndex={0} role="region" aria-labelledby={`${kind}-table-caption`} className="table-wrapper">
           <table className="w-full text-left text-sm">
             <caption id={`${kind}-table-caption`} className="visually-hidden">
               {pluralLabel} directory
             </caption>
-            <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+            <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
                 <th scope="col" className="px-4 py-3">Code</th>
                 <th scope="col" className="px-4 py-3">Name</th>
@@ -291,47 +292,47 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9EC9A]/70">
+            <tbody className="divide-y divide-line/70">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">
+                  <td colSpan={7} className="px-4 py-8 text-center text-muted">
                     Loading {pluralLabel.toLowerCase()}...
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-[#4D6B17]">
+                  <td colSpan={7} className="px-4 py-8 text-center text-muted">
                     No {pluralLabel.toLowerCase()} found.
                   </td>
                 </tr>
               ) : (
                 rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs text-[#4D6B17] whitespace-nowrap">{row.code}</td>
-                    <td className="px-4 py-3 font-medium text-[#2B3A0A]">
+                  <tr key={row.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-muted whitespace-nowrap">{row.code}</td>
+                    <td className="px-4 py-3 font-medium text-ink">
                       <button
                         type="button"
                         onClick={() => void openPartyDetail(row)}
-                        className="text-left text-[#4D6B17] hover:text-[#2B3A0A] hover:underline font-semibold"
+                        className="text-left text-muted hover:text-ink hover:underline font-semibold"
                       >
                         {row.name}
                       </button>
                       {row.contactPerson && (
-                        <span className="block text-xs text-[#4D6B17] font-normal">{row.contactPerson}</span>
+                        <span className="block text-xs text-muted font-normal">{row.contactPerson}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[#2B3A0A] whitespace-nowrap">{row.phone || '—'}</td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17] whitespace-nowrap">
+                    <td className="px-4 py-3 text-ink whitespace-nowrap">{row.phone || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
                       {row.gstin || 'Unregistered'}
                       {row.stateCode ? ` (${row.stateCode})` : ''}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-right font-semibold text-ink whitespace-nowrap">
                       {formatInr(row.openingBalance)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                          row.isArchived ? 'bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]' : 'bg-[#D9EC9A] text-[#2B3A0A]'
+                          row.isArchived ? 'bg-canvas border border-line text-muted' : 'bg-soft-strong text-ink'
                         }`}
                       >
                         {row.isArchived ? 'Archived' : 'Active'}
@@ -344,14 +345,14 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                             <button
                               type="button"
                               onClick={() => openEditModal(row)}
-                              className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                              className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                             >
                               Edit
                             </button>
                             <button
                               type="button"
                               onClick={() => void handleToggleArchive(row)}
-                              className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                              className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                             >
                               {row.isArchived ? 'Restore' : 'Archive'}
                             </button>
@@ -366,14 +367,14 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#D9EC9A] bg-[#F5FAE6]/40 flex items-center justify-between text-xs text-[#4D6B17]">
+        <div className="px-4 py-3 border-t border-line bg-canvas/40 flex items-center justify-between text-xs text-muted">
           <span>Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => void loadRows(page - 1, search, statusFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Previous
             </button>
@@ -381,30 +382,30 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
               type="button"
               disabled={page >= totalPages}
               onClick={() => void loadRows(page + 1, search, statusFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Next
             </button>
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Create / Edit Modal */}
       <dialog
         ref={formDialogRef}
         aria-labelledby={`${kind}-modal-title`}
-        className="m-auto w-full max-w-2xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-2xl rounded-2xl border border-line p-0 shadow-2xl"
       >
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id={`${kind}-modal-title`} className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id={`${kind}-modal-title`} className="text-lg font-bold text-ink">
               {editingParty ? `Edit ${singularLabel}` : `New ${singularLabel}`}
             </h2>
             <button
               type="button"
               onClick={() => formDialogRef.current?.close()}
               aria-label="Close dialog"
-              className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+              className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
             >
               ✕
             </button>
@@ -418,7 +419,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label htmlFor="party-name" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-name" className="text-sm font-medium text-ink">
                 Business / Full Name <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
@@ -428,12 +429,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 autoFocus
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-code" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-code" className="text-sm font-medium text-ink">
                 Code (auto-generated if blank)
               </label>
               <input
@@ -441,12 +442,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="text"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm font-mono uppercase text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono uppercase text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-contact" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-contact" className="text-sm font-medium text-ink">
                 Contact Person
               </label>
               <input
@@ -454,12 +455,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="text"
                 value={form.contactPerson}
                 onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-phone" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-phone" className="text-sm font-medium text-ink">
                 Phone
               </label>
               <input
@@ -467,12 +468,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-email" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-email" className="text-sm font-medium text-ink">
                 Email
               </label>
               <input
@@ -480,19 +481,19 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-state" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-state" className="text-sm font-medium text-ink">
                 GST State
               </label>
               <select
                 id="party-state"
                 value={form.stateCode}
                 onChange={(e) => setForm({ ...form, stateCode: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
               >
                 <option value="">-- Select State --</option>
                 {INDIAN_STATES.map((st) => (
@@ -504,7 +505,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-gstin" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-gstin" className="text-sm font-medium text-ink">
                 GSTIN (optional)
               </label>
               <input
@@ -514,12 +515,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 placeholder="27ABCDE1234F1Z5"
                 value={form.gstin}
                 onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm font-mono uppercase text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono uppercase text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="party-opening" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-opening" className="text-sm font-medium text-ink">
                 Opening Balance (₹)
               </label>
               <input
@@ -529,12 +530,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 min="0"
                 value={form.openingBalance}
                 onChange={(e) => setForm({ ...form, openingBalance: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label htmlFor="party-address" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-address" className="text-sm font-medium text-ink">
                 Address
               </label>
               <textarea
@@ -542,12 +543,12 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 rows={2}
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label htmlFor="party-notes" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="party-notes" className="text-sm font-medium text-ink">
                 Notes
               </label>
               <input
@@ -555,23 +556,23 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="text"
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D9EC9A]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <button
               type="button"
               onClick={() => formDialogRef.current?.close()}
-              className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]"
+              className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+              className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong disabled:opacity-60 transition-colors"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
@@ -583,14 +584,14 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
       <dialog
         ref={detailDialogRef}
         aria-labelledby={`${kind}-detail-title`}
-        className="m-auto w-full max-w-3xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-3xl rounded-2xl border border-line p-0 shadow-2xl"
       >
         {viewingParty && (
           <div className="p-6 space-y-5">
-            <div className="flex items-start justify-between border-b border-[#D9EC9A] pb-3">
+            <div className="flex items-start justify-between border-b border-line pb-3">
               <div>
-                <p className="text-xs font-mono text-[#4D6B17]">{viewingParty.code}</p>
-                <h2 id={`${kind}-detail-title`} className="text-lg font-bold text-[#2B3A0A]">
+                <p className="text-xs font-mono text-muted">{viewingParty.code}</p>
+                <h2 id={`${kind}-detail-title`} className="text-lg font-bold text-ink">
                   {viewingParty.name} — Profile & Ledger
                 </h2>
               </div>
@@ -598,49 +599,49 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 type="button"
                 onClick={() => detailDialogRef.current?.close()}
                 aria-label="Close detail dialog"
-                className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+                className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
               >
                 ✕
               </button>
             </div>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-[#F5FAE6] rounded-xl p-4 border border-[#D9EC9A]">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-canvas rounded-xl p-4 border border-line">
               <div>
-                <dt className="text-xs text-[#4D6B17]">Opening Balance</dt>
-                <dd className="font-semibold text-[#2B3A0A]">{formatInr(ledgerData?.summary.openingBalance ?? viewingParty.openingBalance)}</dd>
+                <dt className="text-xs text-muted">Opening Balance</dt>
+                <dd className="font-semibold text-ink">{formatInr(ledgerData?.summary.openingBalance ?? viewingParty.openingBalance)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4D6B17]">Total Billed</dt>
-                <dd className="font-semibold text-[#2B3A0A]">{formatInr(ledgerData?.summary.totalBilled ?? 0)}</dd>
+                <dt className="text-xs text-muted">Total Billed</dt>
+                <dd className="font-semibold text-ink">{formatInr(ledgerData?.summary.totalBilled ?? 0)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4D6B17]">Total Settled / Credited</dt>
-                <dd className="font-semibold text-[#4D6B17]">
+                <dt className="text-xs text-muted">Total Settled / Credited</dt>
+                <dd className="font-semibold text-muted">
                   {formatInr((ledgerData?.summary.totalPaid ?? 0) + (ledgerData?.summary.totalCredited ?? 0))}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4D6B17]">Outstanding Balance</dt>
-                <dd className="font-bold text-[#2B3A0A]">{formatInr(ledgerData?.summary.outstandingBalance ?? viewingParty.openingBalance)}</dd>
+                <dt className="text-xs text-muted">Outstanding Balance</dt>
+                <dd className="font-bold text-ink">{formatInr(ledgerData?.summary.outstandingBalance ?? viewingParty.openingBalance)}</dd>
               </div>
             </dl>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-[#4D6B17]">
-              <div><dt className="text-[#7A9F2A]">Contact</dt><dd className="font-medium text-[#2B3A0A]">{viewingParty.contactPerson || '—'}</dd></div>
-              <div><dt className="text-[#7A9F2A]">Phone</dt><dd className="font-medium text-[#2B3A0A]">{viewingParty.phone || '—'}</dd></div>
-              <div><dt className="text-[#7A9F2A]">GSTIN / State</dt><dd className="font-medium text-[#2B3A0A]">{viewingParty.gstin || 'Unregistered'} {viewingParty.stateCode ? `(${viewingParty.stateCode})` : ''}</dd></div>
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-muted">
+              <div><dt className="text-muted">Contact</dt><dd className="font-medium text-ink">{viewingParty.contactPerson || '—'}</dd></div>
+              <div><dt className="text-muted">Phone</dt><dd className="font-medium text-ink">{viewingParty.phone || '—'}</dd></div>
+              <div><dt className="text-muted">GSTIN / State</dt><dd className="font-medium text-ink">{viewingParty.gstin || 'Unregistered'} {viewingParty.stateCode ? `(${viewingParty.stateCode})` : ''}</dd></div>
             </dl>
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-[#2B3A0A]">Transaction Ledger</h3>
+              <h3 className="text-sm font-semibold text-ink">Transaction Ledger</h3>
               {ledgerLoading ? (
-                <p className="text-xs text-[#4D6B17]">Loading ledger...</p>
+                <p className="text-xs text-muted">Loading ledger...</p>
               ) : !ledgerData || ledgerData.entries.length === 0 ? (
-                <p className="text-xs text-[#4D6B17]">No posted transactions yet.</p>
+                <p className="text-xs text-muted">No posted transactions yet.</p>
               ) : (
-                <div tabIndex={0} role="region" aria-label="Party transaction ledger" className="table-wrapper max-h-64 border border-[#D9EC9A] rounded-xl">
+                <div tabIndex={0} role="region" aria-label="Party transaction ledger" className="table-wrapper max-h-64 border border-line rounded-xl">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-[#2B3A0A]">
+                    <thead className="bg-soft border-b border-line text-ink">
                       <tr>
                         <th scope="col" className="px-3 py-2">Date</th>
                         <th scope="col" className="px-3 py-2">Type</th>
@@ -650,15 +651,15 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                         <th scope="col" className="px-3 py-2 text-right">Balance</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D9EC9A]/70">
+                    <tbody className="divide-y divide-line/70">
                       {ledgerData.entries.map((e, i) => (
-                        <tr key={`${e.reference}-${i}`} className="hover:bg-[#F5FAE6]/60">
+                        <tr key={`${e.reference}-${i}`} className="hover:bg-canvas/60">
                           <td className="px-3 py-2 whitespace-nowrap">{e.date}</td>
-                          <td className="px-3 py-2">{e.type} <span className="text-[#4D6B17]">({e.status})</span></td>
+                          <td className="px-3 py-2">{e.type} <span className="text-muted">({e.status})</span></td>
                           <td className="px-3 py-2 font-mono">{e.reference}</td>
                           <td className="px-3 py-2 text-right">{e.debit > 0 ? formatInr(e.debit) : '—'}</td>
-                          <td className="px-3 py-2 text-right text-[#4D6B17] font-medium">{e.credit > 0 ? formatInr(e.credit) : '—'}</td>
-                          <td className="px-3 py-2 text-right font-semibold text-[#2B3A0A]">{formatInr(e.runningBalance)}</td>
+                          <td className="px-3 py-2 text-right text-muted font-medium">{e.credit > 0 ? formatInr(e.credit) : '—'}</td>
+                          <td className="px-3 py-2 text-right font-semibold text-ink">{formatInr(e.runningBalance)}</td>
                         </tr>
                       ))}
                     </tbody>

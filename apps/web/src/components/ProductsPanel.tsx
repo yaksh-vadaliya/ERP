@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -228,7 +229,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
               placeholder="Search SKU, product name, HSN..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-11 flex-1 min-w-48 rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 flex-1 min-w-48 rounded-xl border border-line-strong/50 px-3.5 py-2 text-sm bg-surface text-ink"
             />
             <select
               aria-label="Filter by category"
@@ -237,7 +238,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 setCategoryId(e.target.value);
                 void loadProducts(1, search, e.target.value, stockStatus, archivedFilter);
               }}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -253,7 +254,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 setStockStatus(e.target.value);
                 void loadProducts(1, search, categoryId, e.target.value, archivedFilter);
               }}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               <option value="ALL">All Stock</option>
               <option value="IN_STOCK">In Stock</option>
@@ -267,7 +268,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 setArchivedFilter(e.target.value);
                 void loadProducts(1, search, categoryId, stockStatus, e.target.value);
               }}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               <option value="active">Active</option>
               <option value="archived">Archived</option>
@@ -275,7 +276,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             </select>
             <button
               type="submit"
-              className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+              className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors"
             >
               Filter
             </button>
@@ -286,7 +287,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
           <button
             type="button"
             onClick={openCreateModal}
-            className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
           >
             + New Product
           </button>
@@ -294,7 +295,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
       </div>
 
       {statusMsg && (
-        <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">
+        <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">
           {statusMsg}
         </div>
       )}
@@ -304,13 +305,13 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
         </div>
       )}
 
-      <section className="olive-card rounded-2xl overflow-hidden">
+      <Card className="rounded-2xl overflow-hidden">
         <div tabIndex={0} role="region" aria-labelledby="products-table-caption" className="table-wrapper">
           <table className="w-full text-left text-sm">
             <caption id="products-table-caption" className="visually-hidden">
               Product catalog and stock status
             </caption>
-            <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+            <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
                 <th scope="col" className="px-4 py-3">SKU</th>
                 <th scope="col" className="px-4 py-3">Product</th>
@@ -323,49 +324,49 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9EC9A]/70">
+            <tbody className="divide-y divide-line/70">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[#4D6B17]">
+                  <td colSpan={9} className="px-4 py-8 text-center text-muted">
                     Loading products...
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[#4D6B17]">
+                  <td colSpan={9} className="px-4 py-8 text-center text-muted">
                     No matching products found.
                   </td>
                 </tr>
               ) : (
                 products.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                    <td className="px-4 py-3 font-mono text-xs text-[#4D6B17] whitespace-nowrap">{p.sku}</td>
-                    <td className="px-4 py-3 font-medium text-[#2B3A0A]">
+                  <tr key={p.id} className="hover:bg-canvas/60 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-muted whitespace-nowrap">{p.sku}</td>
+                    <td className="px-4 py-3 font-medium text-ink">
                       {p.name}
                       {!p.isActive && (
-                        <span className="ml-2 px-1.5 py-0.5 rounded bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17] text-xs">
+                        <span className="ml-2 px-1.5 py-0.5 rounded bg-canvas border border-line text-muted text-xs">
                           Inactive
                         </span>
                       )}
-                      {p.hsnCode && <span className="block text-xs text-[#4D6B17] font-normal">HSN: {p.hsnCode}</span>}
+                      {p.hsnCode && <span className="block text-xs text-muted font-normal">HSN: {p.hsnCode}</span>}
                     </td>
-                    <td className="px-4 py-3 text-[#4D6B17]">{p.category.name}</td>
-                    <td className="px-4 py-3 text-right text-[#2B3A0A] whitespace-nowrap">{formatInr(p.purchaseCost)}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#2B3A0A] whitespace-nowrap">
+                    <td className="px-4 py-3 text-muted">{p.category.name}</td>
+                    <td className="px-4 py-3 text-right text-ink whitespace-nowrap">{formatInr(p.purchaseCost)}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink whitespace-nowrap">
                       {formatInr(p.sellingPrice)}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#4D6B17] whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
                       {p.taxRate.ratePercent}%
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <span className="font-semibold text-[#2B3A0A]">
+                      <span className="font-semibold text-ink">
                         {p.currentStock} {p.unit.symbol}
                       </span>
-                      <span className="block text-xs text-[#4D6B17]">Min: {p.reorderLevel}</span>
+                      <span className="block text-xs text-muted">Min: {p.reorderLevel}</span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {p.isArchived ? (
-                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-canvas border border-line text-muted">
                           Archived
                         </span>
                       ) : p.stockStatus === 'OUT_OF_STOCK' ? (
@@ -377,7 +378,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                           Low Stock
                         </span>
                       ) : (
-                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#D9EC9A] text-[#2B3A0A]">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-soft-strong text-ink">
                           In Stock
                         </span>
                       )}
@@ -388,14 +389,14 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                            className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleToggleArchive(p)}
-                            className="min-h-8 px-2.5 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                            className="min-h-8 px-2.5 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             {p.isArchived ? 'Restore' : 'Archive'}
                           </button>
@@ -409,14 +410,14 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#D9EC9A] bg-[#F5FAE6]/40 flex items-center justify-between text-xs text-[#4D6B17]">
+        <div className="px-4 py-3 border-t border-line bg-canvas/40 flex items-center justify-between text-xs text-muted">
           <span>Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => void loadProducts(page - 1, search, categoryId, stockStatus, archivedFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Previous
             </button>
@@ -424,30 +425,30 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
               type="button"
               disabled={page >= totalPages}
               onClick={() => void loadProducts(page + 1, search, categoryId, stockStatus, archivedFilter)}
-              className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-[#2B3A0A] hover:bg-[#F5FAE6] disabled:opacity-50"
+              className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-ink hover:bg-canvas disabled:opacity-50"
             >
               Next
             </button>
           </div>
         </div>
-      </section>
+      </Card>
 
       {/* Product Create / Edit Modal */}
       <dialog
         ref={dialogRef}
         aria-labelledby="product-modal-title"
-        className="m-auto w-full max-w-2xl rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-2xl rounded-2xl border border-line p-0 shadow-2xl"
       >
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="product-modal-title" className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="product-modal-title" className="text-lg font-bold text-ink">
               {editing ? 'Edit Product' : 'New Product'}
             </h2>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close dialog"
-              className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+              className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
             >
               ✕
             </button>
@@ -461,7 +462,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-sku" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-sku" className="text-sm font-medium text-ink">
                 SKU / Code <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
@@ -471,12 +472,12 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 autoFocus
                 value={form.sku}
                 onChange={(e) => setForm({ ...form, sku: e.target.value.toUpperCase() })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm font-mono uppercase text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono uppercase text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-name" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-name" className="text-sm font-medium text-ink">
                 Product Name <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
@@ -485,12 +486,12 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-cat" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-cat" className="text-sm font-medium text-ink">
                 Category <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <select
@@ -498,7 +499,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.categoryId}
                 onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -509,7 +510,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-unit" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-unit" className="text-sm font-medium text-ink">
                 Unit of Measure <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <select
@@ -517,7 +518,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.unitId}
                 onChange={(e) => setForm({ ...form, unitId: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
               >
                 {units.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -528,7 +529,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-tax" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-tax" className="text-sm font-medium text-ink">
                 GST Tax Rate <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <select
@@ -536,7 +537,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.taxRateId}
                 onChange={(e) => setForm({ ...form, taxRateId: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
               >
                 {taxRates.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -547,7 +548,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-hsn" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-hsn" className="text-sm font-medium text-ink">
                 HSN / SAC Code
               </label>
               <input
@@ -555,12 +556,12 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 type="text"
                 value={form.hsnCode}
                 onChange={(e) => setForm({ ...form, hsnCode: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm font-mono text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-cost" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-cost" className="text-sm font-medium text-ink">
                 Purchase Cost (₹)
               </label>
               <input
@@ -571,12 +572,12 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.purchaseCost}
                 onChange={(e) => setForm({ ...form, purchaseCost: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-price" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-price" className="text-sm font-medium text-ink">
                 Selling Price (₹)
               </label>
               <input
@@ -587,12 +588,12 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.sellingPrice}
                 onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="prod-reorder" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-reorder" className="text-sm font-medium text-ink">
                 Reorder Threshold
               </label>
               <input
@@ -603,7 +604,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 required
                 value={form.reorderLevel}
                 onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
 
@@ -613,26 +614,26 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="h-4 w-4 accent-[#4D6B17]"
+                className="h-4 w-4 accent-primary"
               />
-              <label htmlFor="prod-active" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="prod-active" className="text-sm font-medium text-ink">
                 Product is active for sales & purchases
               </label>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D9EC9A]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]"
+              className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+              className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong disabled:opacity-60 transition-colors"
             >
               {saving ? 'Saving...' : 'Save Product'}
             </button>

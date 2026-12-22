@@ -5,7 +5,7 @@ const ADMIN_PASS = process.env.SEED_ADMIN_PASSWORD || 'Admin@12345';
 const STAFF_EMAIL = process.env.SEED_STAFF_EMAIL || 'staff@erp.local';
 const STAFF_PASS = process.env.SEED_STAFF_PASSWORD || 'Staff@12345';
 
-test.describe('LedgerLeaf Browser E2E Flows', () => {
+test.describe('Khatavo Browser E2E Flows', () => {
   test('enforces Staff RBAC boundaries in UI and redirects after sign-out', async ({ page }) => {
     await page.goto('/login', { waitUntil: 'networkidle' });
     await page.getByLabel(/Email address/i).fill(STAFF_EMAIL);

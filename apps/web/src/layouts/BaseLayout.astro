@@ -13,11 +13,22 @@ const { title } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2B3A0A" />
+    <meta name="theme-color" content="#1d1a4a" />
+    <script is:inline>
+      // Before first paint, so the page never flashes the wrong theme.
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('erp_theme');
+        } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen antialiased bg-[#F5FAE6] text-[#2B3A0A]">
+  <body class="min-h-screen antialiased bg-canvas text-ink">
     <slot />
   </body>
 </html>

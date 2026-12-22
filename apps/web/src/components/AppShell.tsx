@@ -1,6 +1,10 @@
+import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { AssistantWidget } from './AssistantWidget.js';
-import ShinyText from './reactbits/ShinyText.js';
+import ClickSpark from './reactbits/ClickSpark.js';
+import GradientText from './reactbits/GradientText.js';
+import { AppBackground } from './AppBackground.js';
+import { ThemeToggle } from './ThemeToggle.js';
 import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { cacheUser, readCachedUser } from '../lib/session.js';
@@ -149,9 +153,9 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5FAE6] text-[#2B3A0A]">
-        <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-white border border-[#D9EC9A] shadow-sm">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#7A9F2A] animate-pulse" />
+      <div className="min-h-screen flex items-center justify-center bg-canvas text-ink">
+        <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-surface border border-line shadow-sm">
+          <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
           <p className="text-sm font-medium">Loading workspace...</p>
         </div>
       </div>
@@ -166,18 +170,18 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
   const isAuthorized = !requiredPermission || user.permissions.includes(requiredPermission);
 
   return (
-    <div className="relative isolate min-h-screen flex bg-[#F5FAE6] text-[#2B3A0A]">
-      <div className="app-backdrop" aria-hidden="true" />
+    <div className="relative isolate min-h-screen flex bg-canvas text-ink">
+      <AppBackground />
       <a href="#main-content" className="visually-hidden skip-link">
         Skip to main content
       </a>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-[#2B3A0A] text-[#F5FAE6] shrink-0 shadow-lg">
-        <div className="h-16 flex items-center gap-2.5 px-5 border-b border-[#4D6B17]/60">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col sidebar bg-strong text-on-strong shrink-0 shadow-lg">
+        <div className="h-16 flex items-center gap-2.5 px-5 border-b border-primary/60">
           <img src="/logo.svg" alt="" className="h-8 w-8" />
-          <a href="/" className="text-base font-semibold tracking-tight text-[#F5FAE6]">
-            <ShinyText text="LedgerLeaf" color="#F5FAE6" shineColor="#B4D658" speed={3} delay={4} />
+          <a href="/" className="text-base font-semibold tracking-tight text-on-strong">
+            <GradientText colors={['#f4f3ff', '#67e8f9', '#c4b5fd']} animationSpeed={6}>Khatavo</GradientText>
           </a>
         </div>
         <nav aria-label="Primary" className="flex-1 px-3 py-4 overflow-y-auto">
@@ -191,13 +195,13 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                       isCurrent
-                        ? 'bg-[#4D6B17] text-[#F5FAE6] shadow-xs ring-1 ring-[#B4D658]/50'
-                        : 'text-[#D9EC9A]/85 hover:bg-[#3a4f10] hover:text-[#F5FAE6]'
+                        ? 'bg-primary text-on-strong shadow-xs ring-1 ring-accent/50'
+                        : 'text-on-strong-muted/85 hover:bg-strong-hover hover:text-on-strong'
                     }`}
                   >
                     <svg
                       aria-hidden="true"
-                      className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-[#B4D658]' : 'text-[#D9EC9A]/70 group-hover:text-[#B4D658]'}`}
+                      className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-accent' : 'text-on-strong-muted/70 group-hover:text-accent'}`}
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -212,10 +216,10 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
             })}
           </ul>
         </nav>
-        <div className="p-4 m-3 rounded-xl bg-[#202c07] border border-[#4D6B17]/50 text-xs">
-          <p className="font-semibold text-[#F5FAE6] truncate">{user.fullName}</p>
-          <p className="truncate text-[#D9EC9A]/80 mt-0.5">{user.email}</p>
-          <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#B4D658] text-[#2B3A0A] font-semibold">
+        <div className="p-4 m-3 rounded-xl bg-strong-deep border border-primary/50 text-xs">
+          <p className="font-semibold text-on-strong truncate">{user.fullName}</p>
+          <p className="truncate text-on-strong-muted/80 mt-0.5">{user.email}</p>
+          <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-semibold">
             {user.roleName}
           </span>
         </div>
@@ -235,17 +239,17 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
       >
         <div ref={scrollerRef} className="Drawer-scroller">
           <nav ref={sheetRef} className="Drawer-sheet p-4" aria-label="Mobile">
-            <div className="flex items-center justify-between pb-4 border-b border-[#4D6B17]/60">
+            <div className="flex items-center justify-between pb-4 border-b border-primary/60">
               <div className="flex items-center gap-2">
                 <img src="/logo.svg" alt="" className="h-7 w-7" />
-                <span className="font-semibold text-[#F5FAE6]">LedgerLeaf</span>
+                <span className="font-semibold text-on-strong">Khatavo</span>
               </div>
               <button
                 type="button"
                 onClick={closeDrawer}
                 autoFocus
                 aria-label="Close navigation menu"
-                className="min-w-10 min-h-10 inline-flex items-center justify-center rounded-lg text-[#D9EC9A] hover:bg-[#4D6B17] hover:text-[#F5FAE6]"
+                className="min-w-10 min-h-10 inline-flex items-center justify-center rounded-lg text-on-strong-muted hover:bg-primary hover:text-on-strong"
               >
                 <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -261,7 +265,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
                       href={item.href}
                       aria-current={isCurrent ? 'page' : undefined}
                       className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium ${
-                        isCurrent ? 'bg-[#4D6B17] text-[#F5FAE6] ring-1 ring-[#B4D658]/50' : 'text-[#D9EC9A] hover:bg-[#3a4f10]'
+                        isCurrent ? 'bg-primary text-on-strong ring-1 ring-accent/50' : 'text-on-strong-muted hover:bg-strong-hover'
                       }`}
                     >
                       <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -279,7 +283,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white/90 backdrop-blur border-b border-[#D9EC9A] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-10">
+        <header className="h-16 bg-surface/90 backdrop-blur border-b border-line px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-10">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -287,26 +291,27 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
               aria-label="Open navigation menu"
               aria-expanded={drawerExpanded}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-[#D9EC9A] bg-[#F5FAE6] text-[#2B3A0A] hover:bg-[#D9EC9A]"
+              className="lg:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-line bg-canvas text-ink hover:bg-soft-strong"
             >
               <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <h1 id="main-heading" tabIndex={-1} className="text-lg sm:text-xl font-bold tracking-tight text-[#2B3A0A] truncate">
+            <h1 id="main-heading" tabIndex={-1} className="text-lg sm:text-xl font-bold tracking-tight text-ink truncate">
               {pageTitle}
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col items-end text-xs">
-              <span className="font-semibold text-[#2B3A0A]">{user.fullName}</span>
-              <span className="text-[#4D6B17] font-medium">{user.roleName}</span>
+              <span className="font-semibold text-ink">{user.fullName}</span>
+              <span className="text-muted font-medium">{user.roleName}</span>
             </div>
+            <ThemeToggle />
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-10 px-3.5 py-2 rounded-xl border border-[#D9EC9A] bg-[#F5FAE6] text-sm font-semibold text-[#2B3A0A] hover:bg-[#D9EC9A] transition-colors"
+              className="min-h-10 px-3.5 py-2 rounded-xl border border-line bg-canvas text-sm font-semibold text-ink hover:bg-soft-strong transition-colors"
             >
               Sign out
             </button>
@@ -314,22 +319,24 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
         </header>
 
         <main id="main-content" className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+          <ClickSpark sparkColor={['#7c5cff', '#06b6d4']} sparkSize={9} sparkRadius={18}>
           {isAuthorized ? (
             children(user)
           ) : (
-            <section className="olive-card rounded-2xl p-8 max-w-lg mx-auto text-center">
-              <h2 className="text-lg font-bold text-[#2B3A0A]">Access Restricted</h2>
-              <p className="mt-2 text-sm text-[#4D6B17]">
+            <Card className="rounded-2xl p-8 max-w-lg mx-auto text-center">
+              <h2 className="text-lg font-bold text-ink">Access Restricted</h2>
+              <p className="mt-2 text-sm text-muted">
                 Your current role ({user.roleName}) does not have permission to view this section.
               </p>
               <a
                 href="/"
-                className="mt-5 inline-flex items-center justify-center min-h-11 px-5 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+                className="mt-5 inline-flex items-center justify-center min-h-11 px-5 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
               >
                 Return to Dashboard
               </a>
-            </section>
+            </Card>
           )}
+          </ClickSpark>
         </main>
       </div>
 

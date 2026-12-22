@@ -49,15 +49,15 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen relative isolate olive-auth-bg flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen relative isolate auth-bg flex items-center justify-center px-4 py-10">
       <AuthBackground />
-      <main className="w-full max-w-md olive-card animate-rise rounded-2xl overflow-hidden">
-        <div className="bg-[#2B3A0A] px-6 sm:px-8 py-6 text-[#F5FAE6]">
+      <main className="w-full max-w-md bg-surface border border-line shadow-2xl animate-rise rounded-2xl overflow-hidden">
+        <div className="bg-strong px-6 sm:px-8 py-6 text-on-strong">
           <div className="flex items-center gap-3">
             <img src="/logo.svg" alt="" className="h-10 w-10" />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">LedgerLeaf</h1>
-              <p className="text-xs text-[#D9EC9A]">Sign in to manage operations and records.</p>
+              <h1 className="text-xl font-bold tracking-tight">Khatavo</h1>
+              <p className="text-xs text-on-strong-muted">Sign in to manage operations and records.</p>
             </div>
           </div>
         </div>
@@ -74,10 +74,10 @@ export function LoginForm() {
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div className="erp-field flex flex-col gap-1.5">
-              <label htmlFor="email" className="text-sm font-semibold text-[#2B3A0A]">
+              <label htmlFor="email" className="text-sm font-semibold text-ink">
                 Email address <span aria-hidden="true" className="text-red-600">*</span>
               </label>
-              <span id="email-hint" className="text-xs text-[#4D6B17]">
+              <span id="email-hint" className="text-xs text-muted">
                 Format: name@company.com
               </span>
               <input
@@ -93,7 +93,7 @@ export function LoginForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2.5 text-base text-[#2B3A0A] bg-white"
+                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-base text-ink bg-surface"
               />
               <div id="email-error" className="error-msg">
                 <span role="img" aria-label="Error">❌</span> Enter a valid email address.
@@ -102,7 +102,7 @@ export function LoginForm() {
 
             <div className="erp-field flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="password" className="text-sm font-semibold text-[#2B3A0A]">
+                <label htmlFor="password" className="text-sm font-semibold text-ink">
                   Password <span aria-hidden="true" className="text-red-600">*</span>
                 </label>
                 <button
@@ -110,7 +110,7 @@ export function LoginForm() {
                   aria-pressed={showPassword}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-xs font-semibold text-[#4D6B17] hover:text-[#2B3A0A] hover:underline px-1.5 py-1 rounded"
+                  className="text-xs font-semibold text-muted hover:text-ink hover:underline px-1.5 py-1 rounded"
                 >
                   {showPassword ? 'Hide password' : 'Show password'}
                 </button>
@@ -125,7 +125,7 @@ export function LoginForm() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-[#7A9F2A]/50 px-3.5 py-2.5 text-base text-[#2B3A0A] bg-white"
+                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-base text-ink bg-surface"
               />
               <div id="password-error" className="error-msg">
                 <span role="img" aria-label="Error">❌</span> Enter your password.
@@ -133,7 +133,7 @@ export function LoginForm() {
             </div>
 
             <div className="flex items-center justify-between text-sm">
-              <a href="/forgot-password" className="font-semibold text-[#4D6B17] hover:text-[#2B3A0A] hover:underline py-1">
+              <a href="/forgot-password" className="font-semibold text-muted hover:text-ink hover:underline py-1">
                 Forgot password?
               </a>
             </div>
@@ -141,7 +141,7 @@ export function LoginForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-12 w-full rounded-xl bg-[#4D6B17] px-4 py-2.5 text-base font-semibold text-[#F5FAE6] hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors shadow-xs"
+              className="min-h-12 w-full rounded-xl bg-primary px-4 py-2.5 text-base font-semibold text-on-strong hover:bg-strong disabled:opacity-60 transition-colors shadow-xs"
             >
               {submitting ? 'Signing In...' : 'Sign In'}
             </button>

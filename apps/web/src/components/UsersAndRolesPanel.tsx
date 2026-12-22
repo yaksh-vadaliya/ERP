@@ -1,3 +1,4 @@
+import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -196,14 +197,14 @@ function UsersAndRolesInner() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="User and role sections" className="inline-flex flex-wrap rounded-xl bg-[#E5F2BE] border border-[#D9EC9A] p-1 gap-1">
+        <div role="tablist" aria-label="User and role sections" className="inline-flex flex-wrap rounded-xl bg-soft border border-line p-1 gap-1">
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'users'}
             onClick={() => setTab('users')}
             className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              tab === 'users' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'
+              tab === 'users' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'
             }`}
           >
             Users ({users.length})
@@ -214,7 +215,7 @@ function UsersAndRolesInner() {
             aria-selected={tab === 'roles'}
             onClick={() => setTab('roles')}
             className={`min-h-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              tab === 'roles' ? 'bg-white text-[#2B3A0A] shadow-xs font-semibold' : 'text-[#4D6B17] hover:text-[#2B3A0A]'
+              tab === 'roles' ? 'bg-surface text-ink shadow-xs font-semibold' : 'text-muted hover:text-ink'
             }`}
           >
             Roles & Permissions ({roles.length})
@@ -225,7 +226,7 @@ function UsersAndRolesInner() {
           <button
             type="button"
             onClick={() => createUserDialogRef.current?.showModal()}
-            className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
           >
             + New User
           </button>
@@ -233,7 +234,7 @@ function UsersAndRolesInner() {
           <button
             type="button"
             onClick={() => createRoleDialogRef.current?.showModal()}
-            className="min-h-11 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
           >
             + New Role
           </button>
@@ -241,7 +242,7 @@ function UsersAndRolesInner() {
       </div>
 
       {statusMessage && (
-        <div role="status" className="rounded-xl border border-[#7A9F2A]/50 bg-[#D9EC9A]/45 px-4 py-3 text-sm font-medium text-[#2B3A0A]">
+        <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">
           {statusMessage}
         </div>
       )}
@@ -252,8 +253,8 @@ function UsersAndRolesInner() {
       )}
 
       {tab === 'users' && (
-        <section className="olive-card rounded-2xl overflow-hidden">
-          <div className="p-4 border-b border-[#D9EC9A] bg-[#F5FAE6]/50">
+        <Card className="rounded-2xl overflow-hidden">
+          <div className="p-4 border-b border-line bg-canvas/50">
             <search>
               <form
                 onSubmit={(e) => {
@@ -271,11 +272,11 @@ function UsersAndRolesInner() {
                   placeholder="Search name or email..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="min-h-11 flex-1 min-w-56 rounded-xl border border-[#7A9F2A]/50 bg-white px-3.5 py-2 text-sm text-[#2B3A0A]"
+                  className="min-h-11 flex-1 min-w-56 rounded-xl border border-line-strong/50 bg-surface px-3.5 py-2 text-sm text-ink"
                 />
                 <button
                   type="submit"
-                  className="min-h-11 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                  className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors"
                 >
                   Search
                 </button>
@@ -286,7 +287,7 @@ function UsersAndRolesInner() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <caption className="visually-hidden">ERP system user accounts</caption>
-              <thead className="bg-[#EFF6DA] border-b border-[#D9EC9A] text-xs uppercase text-[#2B3A0A]">
+              <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
                   <th scope="col" className="px-4 py-3">Name</th>
                   <th scope="col" className="px-4 py-3">Email</th>
@@ -295,24 +296,24 @@ function UsersAndRolesInner() {
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D9EC9A]/70">
+              <tbody className="divide-y divide-line/70">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-[#4D6B17]">
+                    <td colSpan={5} className="px-4 py-6 text-center text-muted">
                       Loading users...
                     </td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-[#4D6B17]">
+                    <td colSpan={5} className="px-4 py-6 text-center text-muted">
                       No matching users found.
                     </td>
                   </tr>
                 ) : (
                   users.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#F5FAE6]/60 transition-colors">
-                      <td className="px-4 py-3 font-medium text-[#2B3A0A]">{u.fullName}</td>
-                      <td className="px-4 py-3 text-[#4D6B17]">{u.email}</td>
+                    <tr key={u.id} className="hover:bg-canvas/60 transition-colors">
+                      <td className="px-4 py-3 font-medium text-ink">{u.fullName}</td>
+                      <td className="px-4 py-3 text-muted">{u.email}</td>
                       <td className="px-4 py-3">
                         <label htmlFor={`role-${u.id}`} className="visually-hidden">
                           Role for {u.fullName}
@@ -321,7 +322,7 @@ function UsersAndRolesInner() {
                           id={`role-${u.id}`}
                           value={u.role.id}
                           onChange={(e) => void handleChangeUserRole(u, e.target.value)}
-                          className="min-h-9 rounded-lg border border-[#7A9F2A]/50 px-2.5 py-1 text-sm bg-white text-[#2B3A0A]"
+                          className="min-h-9 rounded-lg border border-line-strong/50 px-2.5 py-1 text-sm bg-surface text-ink"
                         >
                           {roles.map((r) => (
                             <option key={r.id} value={r.id}>
@@ -333,7 +334,7 @@ function UsersAndRolesInner() {
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            u.isActive ? 'bg-[#D9EC9A] text-[#2B3A0A]' : 'bg-[#F5FAE6] border border-[#D9EC9A] text-[#4D6B17]'
+                            u.isActive ? 'bg-soft-strong text-ink' : 'bg-canvas border border-line text-muted'
                           }`}
                         >
                           {u.isActive ? 'Active' : 'Inactive'}
@@ -344,7 +345,7 @@ function UsersAndRolesInner() {
                           <button
                             type="button"
                             onClick={() => void handleToggleUserStatus(u)}
-                            className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                            className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             {u.isActive ? 'Deactivate' : 'Activate'}
                           </button>
@@ -356,7 +357,7 @@ function UsersAndRolesInner() {
                               setResetNewPassword('');
                               resetPwdDialogRef.current?.showModal();
                             }}
-                            className="min-h-9 px-3 py-1 rounded-lg border border-[#7A9F2A]/50 bg-white text-xs font-medium text-[#2B3A0A] hover:bg-[#F5FAE6] transition-colors"
+                            className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             Reset Password
                           </button>
@@ -368,13 +369,13 @@ function UsersAndRolesInner() {
               </tbody>
             </table>
           </div>
-        </section>
+        </Card>
       )}
 
       {tab === 'roles' && (
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="olive-card rounded-2xl p-4 space-y-2 h-fit">
-            <h2 className="text-sm font-bold text-[#2B3A0A] px-2">Roles</h2>
+          <Card className="rounded-2xl p-4 space-y-2 h-fit">
+            <h2 className="text-sm font-bold text-ink px-2">Roles</h2>
             <ul className="space-y-1">
               {roles.map((role) => (
                 <li key={role.id}>
@@ -383,29 +384,29 @@ function UsersAndRolesInner() {
                     onClick={() => handleSelectRole(role)}
                     className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition-colors ${
                       role.id === selectedRoleId
-                        ? 'border-[#4D6B17] bg-[#EFF6DA] text-[#2B3A0A] font-semibold'
-                        : 'border-transparent hover:bg-[#F5FAE6] text-[#2B3A0A]'
+                        ? 'border-primary bg-soft text-ink font-semibold'
+                        : 'border-transparent hover:bg-canvas text-ink'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span>{role.name}</span>
-                      <span className="text-xs text-[#4D6B17]">{role.userCount} users</span>
+                      <span className="text-xs text-muted">{role.userCount} users</span>
                     </div>
-                    <p className="text-xs text-[#4D6B17] font-normal mt-0.5">{role.description}</p>
+                    <p className="text-xs text-muted font-normal mt-0.5">{role.description}</p>
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
 
           {selectedRole && (
-            <div className="lg:col-span-2 olive-card rounded-2xl p-5 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9EC9A] pb-4">
+            <Card className="lg:col-span-2 rounded-2xl p-5 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#2B3A0A]">
+                  <h2 className="text-base font-bold text-ink">
                     Permissions: {selectedRole.name}
                   </h2>
-                  <p className="text-xs text-[#4D6B17] mt-0.5">
+                  <p className="text-xs text-muted mt-0.5">
                     {selectedRole.name === 'ADMIN'
                       ? 'Administrator retains all system permissions.'
                       : 'Select module permissions granted to users in this role.'}
@@ -415,7 +416,7 @@ function UsersAndRolesInner() {
                   <button
                     type="button"
                     onClick={() => void handleSaveRolePermissions()}
-                    className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+                    className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
                   >
                     Save Permissions
                   </button>
@@ -424,8 +425,8 @@ function UsersAndRolesInner() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {permissionsByModule.map(([moduleName, perms]) => (
-                  <fieldset key={moduleName} className="border border-[#D9EC9A] bg-[#F5FAE6]/30 rounded-xl p-3.5 space-y-2">
-                    <legend className="px-1.5 text-xs font-semibold uppercase tracking-wide text-[#4D6B17]">
+                  <fieldset key={moduleName} className="border border-line bg-canvas/30 rounded-xl p-3.5 space-y-2">
+                    <legend className="px-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
                       {moduleName}
                     </legend>
                     {perms.map((perm) => {
@@ -444,11 +445,11 @@ function UsersAndRolesInner() {
                               else next.delete(perm.key);
                               setDraftRolePerms(next);
                             }}
-                            className="mt-0.5 h-4 w-4 accent-[#4D6B17]"
+                            className="mt-0.5 h-4 w-4 accent-primary"
                           />
-                          <label htmlFor={`perm-${perm.key}`} className="text-xs text-[#2B3A0A] leading-snug">
+                          <label htmlFor={`perm-${perm.key}`} className="text-xs text-ink leading-snug">
                             <span className="font-mono font-medium block">{perm.key}</span>
-                            <span className="text-[#4D6B17]">{perm.description}</span>
+                            <span className="text-muted">{perm.description}</span>
                           </label>
                         </div>
                       );
@@ -456,7 +457,7 @@ function UsersAndRolesInner() {
                   </fieldset>
                 ))}
               </div>
-            </div>
+            </Card>
           )}
         </section>
       )}
@@ -465,18 +466,18 @@ function UsersAndRolesInner() {
       <dialog
         ref={createUserDialogRef}
         aria-labelledby="create-user-title"
-        className="m-auto w-full max-w-md rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-2xl border border-line p-0 shadow-2xl"
       >
         <form onSubmit={handleCreateUser} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="create-user-title" className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="create-user-title" className="text-lg font-bold text-ink">
               Create User
             </h2>
             <button
               type="button"
               onClick={() => createUserDialogRef.current?.close()}
               aria-label="Close dialog"
-              className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+              className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
             >
               ✕
             </button>
@@ -488,7 +489,7 @@ function UsersAndRolesInner() {
           )}
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-full-name" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-full-name" className="text-sm font-medium text-ink">
               Full name
             </label>
             <input
@@ -498,12 +499,12 @@ function UsersAndRolesInner() {
               autoComplete="name"
               value={newFullName}
               onChange={(e) => setNewFullName(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-email" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-email" className="text-sm font-medium text-ink">
               Email address
             </label>
             <input
@@ -514,19 +515,19 @@ function UsersAndRolesInner() {
               autoCapitalize="none"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-role" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-role" className="text-sm font-medium text-ink">
               Role
             </label>
             <select
               id="new-role"
               value={newRoleId}
               onChange={(e) => setNewRoleId(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm bg-white text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -537,10 +538,10 @@ function UsersAndRolesInner() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-user-password" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-user-password" className="text-sm font-medium text-ink">
               Temporary password
             </label>
-            <span className="text-xs text-[#4D6B17]">
+            <span className="text-xs text-muted">
               Min 8 chars with uppercase, lowercase, number, and symbol.
             </span>
             <input
@@ -550,7 +551,7 @@ function UsersAndRolesInner() {
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
             />
           </div>
 
@@ -558,14 +559,14 @@ function UsersAndRolesInner() {
             <button
               type="button"
               onClick={() => createUserDialogRef.current?.close()}
-              className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]"
+              className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingUser}
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+              className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong disabled:opacity-60 transition-colors"
             >
               {savingUser ? 'Creating...' : 'Create User'}
             </button>
@@ -577,18 +578,18 @@ function UsersAndRolesInner() {
       <dialog
         ref={createRoleDialogRef}
         aria-labelledby="create-role-title"
-        className="m-auto w-full max-w-md rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-2xl border border-line p-0 shadow-2xl"
       >
         <form onSubmit={handleCreateRole} className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-            <h2 id="create-role-title" className="text-lg font-bold text-[#2B3A0A]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <h2 id="create-role-title" className="text-lg font-bold text-ink">
               Create Custom Role
             </h2>
             <button
               type="button"
               onClick={() => createRoleDialogRef.current?.close()}
               aria-label="Close dialog"
-              className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+              className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
             >
               ✕
             </button>
@@ -600,7 +601,7 @@ function UsersAndRolesInner() {
           )}
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-role-name" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-role-name" className="text-sm font-medium text-ink">
               Role name
             </label>
             <input
@@ -610,12 +611,12 @@ function UsersAndRolesInner() {
               placeholder="e.g. BILLING_CLERK"
               value={newRoleName}
               onChange={(e) => setNewRoleName(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="new-role-desc" className="text-sm font-medium text-[#2B3A0A]">
+            <label htmlFor="new-role-desc" className="text-sm font-medium text-ink">
               Description
             </label>
             <input
@@ -623,7 +624,7 @@ function UsersAndRolesInner() {
               type="text"
               value={newRoleDesc}
               onChange={(e) => setNewRoleDesc(e.target.value)}
-              className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+              className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
             />
           </div>
 
@@ -631,13 +632,13 @@ function UsersAndRolesInner() {
             <button
               type="button"
               onClick={() => createRoleDialogRef.current?.close()}
-              className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]"
+              className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] transition-colors"
+              className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
             >
               Create Role
             </button>
@@ -649,7 +650,7 @@ function UsersAndRolesInner() {
       <dialog
         ref={resetPwdDialogRef}
         aria-labelledby="admin-reset-pwd-title"
-        className="m-auto w-full max-w-md rounded-2xl border border-[#D9EC9A] p-0 shadow-2xl"
+        className="m-auto w-full max-w-md rounded-2xl border border-line p-0 shadow-2xl"
       >
         {resetTargetUser && (
           <form
@@ -672,15 +673,15 @@ function UsersAndRolesInner() {
             }}
             className="p-6 space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#D9EC9A] pb-3">
-              <h2 id="admin-reset-pwd-title" className="text-lg font-bold text-[#2B3A0A]">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 id="admin-reset-pwd-title" className="text-lg font-bold text-ink">
                 Reset Password — {resetTargetUser.fullName}
               </h2>
               <button
                 type="button"
                 onClick={() => resetPwdDialogRef.current?.close()}
                 aria-label="Close dialog"
-                className="min-w-9 min-h-9 rounded-lg text-[#4D6B17] hover:bg-[#F5FAE6]"
+                className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas"
               >
                 ✕
               </button>
@@ -691,10 +692,10 @@ function UsersAndRolesInner() {
               </div>
             )}
             <div className="flex flex-col gap-1">
-              <label htmlFor="admin-new-pwd" className="text-sm font-medium text-[#2B3A0A]">
+              <label htmlFor="admin-new-pwd" className="text-sm font-medium text-ink">
                 New Password
               </label>
-              <span className="text-xs text-[#4D6B17]">
+              <span className="text-xs text-muted">
                 Min 8 chars with uppercase, lowercase, number, and symbol.
               </span>
               <input
@@ -704,21 +705,21 @@ function UsersAndRolesInner() {
                 minLength={8}
                 value={resetNewPassword}
                 onChange={(e) => setResetNewPassword(e.target.value)}
-                className="min-h-11 rounded-xl border border-[#7A9F2A]/50 px-3 py-2 text-sm text-[#2B3A0A]"
+                className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => resetPwdDialogRef.current?.close()}
-                className="min-h-10 px-4 py-2 rounded-xl border border-[#7A9F2A]/50 bg-white text-sm font-medium text-[#2B3A0A] hover:bg-[#F5FAE6]"
+                className="min-h-10 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={resettingPwd}
-                className="min-h-10 px-4 py-2 rounded-xl bg-[#4D6B17] text-[#F5FAE6] text-sm font-semibold hover:bg-[#2B3A0A] disabled:opacity-60 transition-colors"
+                className="min-h-10 px-4 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong disabled:opacity-60 transition-colors"
               >
                 {resettingPwd ? 'Updating...' : 'Update Password'}
               </button>
