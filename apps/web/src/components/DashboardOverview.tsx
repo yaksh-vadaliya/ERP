@@ -79,11 +79,15 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadSummary = async (f = from, t = to) => {
-    setLoading(true);
     setErrorMsg(null);
+    const key = `erp_dash:${user.id}:${f}:${t}`;
+    const saved = sessionStorage.getItem(key);
+    if (saved) setSummary(JSON.parse(saved) as DashboardSummary);
+    setLoading(!saved);
     try {
       const res = await apiFetch<DashboardSummary>(`/dashboard/summary?from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}`);
       setSummary(res.data);
+      sessionStorage.setItem(key, JSON.stringify(res.data));
     } catch (err) {
       setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to load dashboard');
     } finally {

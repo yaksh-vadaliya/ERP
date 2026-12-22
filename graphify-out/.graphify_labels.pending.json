@@ -23,7 +23,7 @@
   "21": "shared/package.json",
   "22": "ProductsPanel.tsx",
   "23": "3. Core Business Workflows",
-  "24": "ExpensesPanel.tsx",
+  "24": "AppShell",
   "25": "scripts",
   "26": "DotField.tsx",
   "27": "environment",
@@ -50,10 +50,13 @@
   "48": "\"GoodsReceipt\"",
   "49": "AGENTS.md",
   "50": "CLAUDE.md",
-  "51": "lib/assistant.ts",
+  "51": "seed.ts",
   "52": "ShinyText.tsx",
   "53": "SpotlightCard.tsx",
-  "54": "api/package.json",
+  "54": "app.ts",
   "55": "LICENSE.md",
-  "56": "GradientText.tsx"
+  "56": "GradientText.tsx",
+  "57": "Aurora.tsx",
+  "58": "cache.ts",
+  "59": "PartyDirectoryInner"
 }

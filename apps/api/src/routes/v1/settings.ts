@@ -16,11 +16,10 @@ settingsRouter.use(requireAuth);
 settingsRouter.get(
   '/business',
   asyncHandler(async (_req, res) => {
-    const settings = await prisma.businessSettings.upsert({
-      where: { id: 'default' },
-      update: {},
-      create: { id: 'default' },
-    });
+    // Read first: an upsert costs several round trips, and the row almost always exists.
+    const settings =
+      (await prisma.businessSettings.findUnique({ where: { id: 'default' } })) ??
+      (await prisma.businessSettings.upsert({ where: { id: 'default' }, update: {}, create: { id: 'default' } }));
 
     res.json({
       data: {

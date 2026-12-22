@@ -1,3 +1,5 @@
+import { invalidateOnWrite } from './lib/cache.js';
+import { noteActivity } from './lib/keepAlive.js';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -20,6 +22,8 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
+  app.use(noteActivity);
+  app.use(invalidateOnWrite);
   app.use('/api/v1', v1Router);
 
   app.use((_req, res) => {

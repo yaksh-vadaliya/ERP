@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import type { PermissionKey } from '@erp/shared';
 import { SESSION_COOKIE_NAME } from '../config/env.js';
 import { ForbiddenError, UnauthorizedError } from '../lib/errors.js';
+import { createCache } from '../lib/cache.js';
 import { prisma } from '../lib/prisma.js';
 import { hashOpaqueToken } from '../lib/tokens.js';
 
@@ -24,6 +25,9 @@ declare global {
   }
 }
 
+const sessions = createCache<AuthContext>();
+const responses = createCache<unknown>();
+
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   authenticate(req, res, next).catch(next);
 }
@@ -36,6 +40,14 @@ async function authenticate(req: Request, res: Response, next: NextFunction): Pr
   }
 
   const tokenHash = hashOpaqueToken(rawToken);
+  const known = sessions.get(tokenHash);
+  if (known && known.sessionExpiresAt > new Date()) {
+    req.auth = known;
+    respondFromCache(tokenHash, req, res, next);
+    return;
+  }
+
+  const mark = sessions.mark();
   const session = await prisma.session.findUnique({
     where: { tokenHash },
     include: {
@@ -81,7 +93,32 @@ async function authenticate(req: Request, res: Response, next: NextFunction): Pr
     sessionId: session.id,
     sessionExpiresAt: session.expiresAt,
   };
+  sessions.set(tokenHash, req.auth, mark);
 
+  respondFromCache(tokenHash, req, res, next);
+}
+
+/**
+ * Replays a recent successful GET for the same session and address. Permissions
+ * can't have changed in between, because any change empties the cache.
+ */
+function respondFromCache(tokenHash: string, req: Request, res: Response, next: NextFunction): void {
+  if (req.method !== 'GET') {
+    next();
+    return;
+  }
+  const key = `${tokenHash} ${req.originalUrl}`;
+  const hit = responses.get(key);
+  if (hit !== undefined) {
+    res.json(hit);
+    return;
+  }
+  const mark = responses.mark();
+  const send = res.json.bind(res);
+  res.json = (body: unknown) => {
+    if (res.statusCode === 200) responses.set(key, body, mark);
+    return send(body);
+  };
   next();
 }
 

@@ -10,7 +10,7 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 function databaseUrl(): string | undefined {
   let url = process.env.DATABASE_URL;
   if (!url) return url;
-  for (const [key, value] of [['connect_timeout', 15], ['pool_timeout', 30], ['connection_limit', 8]] as const) {
+  for (const [key, value] of [['connect_timeout', 15], ['pool_timeout', 30], ['connection_limit', 4], ['max_idle_connection_lifetime', 35]] as const) {
     if (!url.includes(`${key}=`)) url += `${url.includes('?') ? '&' : '?'}${key}=${value}`;
   }
   return url;

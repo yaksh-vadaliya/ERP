@@ -66,8 +66,10 @@ authRouter.post(
     const tokenHash = hashOpaqueToken(rawToken);
     const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 60 * 60 * 1000);
 
-    await prisma.$transaction(async (tx) => {
-      await tx.session.create({
+    // Side by side, not in a transaction: each step would otherwise be another
+    // round trip to the database.
+    await Promise.all([
+      prisma.session.create({
         data: {
           userId: user.id,
           tokenHash,
@@ -75,23 +77,21 @@ authRouter.post(
           userAgent: req.get('user-agent') ?? null,
           ipAddress: req.ip ?? null,
         },
-      });
-      await tx.user.update({
+      }),
+      prisma.user.update({
         where: { id: user.id },
         data: { lastLoginAt: new Date() },
-      });
-      await recordAuditEvent(
-        {
-          actorUserId: user.id,
-          action: 'AUTH_LOGIN',
-          entityType: 'User',
-          entityId: user.id,
-          metadata: { role: user.role.name },
-          ipAddress: req.ip,
-        },
-        tx
-      );
-    });
+        select: { id: true },
+      }),
+      recordAuditEvent({
+        actorUserId: user.id,
+        action: 'AUTH_LOGIN',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { role: user.role.name },
+        ipAddress: req.ip,
+      }),
+    ]);
 
     res.cookie(SESSION_COOKIE_NAME, rawToken, buildCookieOptions(expiresAt));
 

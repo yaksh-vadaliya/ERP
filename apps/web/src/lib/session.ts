@@ -17,7 +17,7 @@ export function readCachedUser(): AuthenticatedUser | null {
 export function cacheUser(user: AuthenticatedUser | null): void {
   try {
     if (user) sessionStorage.setItem(KEY, JSON.stringify(user));
-    else sessionStorage.removeItem(KEY);
+    else sessionStorage.clear(); // also drops saved screen data on sign-out
   } catch {
     // Storage can be unavailable; the app then just waits for /auth/me.
   }
