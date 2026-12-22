@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
+import { AuthBackground } from './AuthBackground.js';
 import { cacheUser } from '../lib/session.js';
 
 export function LoginForm() {
@@ -48,8 +49,9 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen olive-auth-bg flex items-center justify-center px-4 py-10">
-      <main className="w-full max-w-md olive-card rounded-2xl overflow-hidden">
+    <div className="min-h-screen relative isolate olive-auth-bg flex items-center justify-center px-4 py-10">
+      <AuthBackground />
+      <main className="w-full max-w-md olive-card animate-rise rounded-2xl overflow-hidden">
         <div className="bg-[#2B3A0A] px-6 sm:px-8 py-6 text-[#F5FAE6]">
           <div className="flex items-center gap-3">
             <img src="/logo.svg" alt="" className="h-10 w-10" />

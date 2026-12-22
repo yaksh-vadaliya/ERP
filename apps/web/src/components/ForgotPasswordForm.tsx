@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ApiClientError, apiFetch } from '../lib/api.js';
+import { AuthBackground } from './AuthBackground.js';
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState('');
@@ -32,8 +33,9 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="min-h-screen olive-auth-bg flex items-center justify-center px-4 py-10">
-      <main className="w-full max-w-md olive-card rounded-2xl p-6 sm:p-8">
+    <div className="min-h-screen relative isolate olive-auth-bg flex items-center justify-center px-4 py-10">
+      <AuthBackground />
+      <main className="w-full max-w-md olive-card animate-rise rounded-2xl p-6 sm:p-8">
         <h1 className="text-2xl font-bold text-[#2B3A0A]">Reset your password</h1>
         <p className="mt-1 text-sm text-[#4D6B17]">Enter your account email to request a password reset token.</p>
 

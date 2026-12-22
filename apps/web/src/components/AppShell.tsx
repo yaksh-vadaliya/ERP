@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AssistantWidget } from './AssistantWidget.js';
+import ShinyText from './reactbits/ShinyText.js';
 import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { cacheUser, readCachedUser } from '../lib/session.js';
@@ -165,7 +166,8 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
   const isAuthorized = !requiredPermission || user.permissions.includes(requiredPermission);
 
   return (
-    <div className="min-h-screen flex bg-[#F5FAE6] text-[#2B3A0A]">
+    <div className="relative isolate min-h-screen flex bg-[#F5FAE6] text-[#2B3A0A]">
+      <div className="app-backdrop" aria-hidden="true" />
       <a href="#main-content" className="visually-hidden skip-link">
         Skip to main content
       </a>
@@ -175,7 +177,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-[#4D6B17]/60">
           <img src="/logo.svg" alt="" className="h-8 w-8" />
           <a href="/" className="text-base font-semibold tracking-tight text-[#F5FAE6]">
-            LedgerLeaf
+            <ShinyText text="LedgerLeaf" color="#F5FAE6" shineColor="#B4D658" speed={3} delay={4} />
           </a>
         </div>
         <nav aria-label="Primary" className="flex-1 px-3 py-4 overflow-y-auto">

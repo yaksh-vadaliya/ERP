@@ -2,7 +2,7 @@
   "0": "sales.ts",
   "1": "20261217171116_add_m2_settings_masters_parties_products/migration.sql",
   "2": "web/package.json",
-  "3": "PartyDirectoryPanel.tsx",
+  "3": "BaseLayout.astro",
   "4": "PaymentsPanel.tsx",
   "5": "compilerOptions",
   "6": "m3-m6.ts",
@@ -28,6 +28,7 @@
   "26": "app.ts",
   "27": "environment",
   "28": "Small Business ERP (MVP) — Screen Wireframes",
+  "29": "lib/api.ts",
   "30": "Small Business ERP — User Handover Guide",
   "31": "demo-data.mjs",
   "32": "PartyDirectoryPanel.tsx",
@@ -50,5 +51,8 @@
   "49": "AGENTS.md",
   "50": "CLAUDE.md",
   "51": "lib/assistant.ts",
-  "52": "InventoryPanel.tsx"
+  "52": "ShinyText.tsx",
+  "53": "SpotlightCard.tsx",
+  "54": "permissions.ts",
+  "55": "LICENSE.md"
 }

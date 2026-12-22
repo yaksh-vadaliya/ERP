@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PERMISSIONS, type AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import SpotlightCard from './reactbits/SpotlightCard.js';
+import { useCountUp } from './useCountUp.js';
 import { localDate, localMonthStart } from '../lib/date.js';
 
 interface DashboardSummary {
@@ -42,6 +44,25 @@ interface DashboardSummary {
 }
 
 const formatInr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
+
+function Money({ value }: { value: number }) {
+  return <>{formatInr(useCountUp(value))}</>;
+}
+
+/** A KPI card with a soft light that follows the pointer. */
+function KpiCard({ dark, className, children }: { dark?: boolean; className: string; children: React.ReactNode }) {
+  return (
+    <SpotlightCard
+      theme={dark ? 'dark' : 'light'}
+      spotlightColor={dark ? '#B4D658' : '#7A9F2A'}
+      intensity={0.18}
+      style={dark ? ({ '--spotlight-card-surface': '#2B3A0A' } as React.CSSProperties) : undefined}
+      className={`animate-rise rounded-2xl p-5 transition-transform hover:-translate-y-0.5 ${className}`}
+    >
+      {children}
+    </SpotlightCard>
+  );
+}
 
 function DashboardInner({ user }: { user: AuthenticatedUser }) {
   const monthStart = localMonthStart();
@@ -113,34 +134,34 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
       ) : (
         <>
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="olive-card rounded-2xl p-5 border-t-4 border-t-[#4D6B17]">
+            <KpiCard className="border-t-4 border-t-[#4D6B17]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Period Sales ({summary.kpis.salesCount})</p>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9EC9A] text-[#2B3A0A] text-xs font-bold">₹</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums">{formatInr(summary.kpis.salesTotal)}</p>
+              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums"><Money value={summary.kpis.salesTotal} /></p>
               <p className="mt-1 text-xs text-[#4D6B17]">Expenses: {formatInr(summary.kpis.expensesTotal)}</p>
-            </div>
+            </KpiCard>
 
-            <div className="olive-card rounded-2xl p-5 border-t-4 border-t-[#7A9F2A]">
+            <KpiCard className="border-t-4 border-t-[#7A9F2A]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Receivables</p>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] text-xs font-bold">IN</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#4D6B17] tabular-nums">{formatInr(summary.kpis.totalReceivables)}</p>
+              <p className="mt-3 text-2xl font-bold text-[#4D6B17] tabular-nums"><Money value={summary.kpis.totalReceivables} /></p>
               <p className="mt-1 text-xs text-[#4D6B17]">Total customer dues</p>
-            </div>
+            </KpiCard>
 
-            <div className="olive-card rounded-2xl p-5 border-t-4 border-t-[#B4D658]">
+            <KpiCard className="border-t-4 border-t-[#B4D658]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#4D6B17]">Payables</p>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5FAE6] border border-[#D9EC9A] text-[#2B3A0A] text-xs font-bold">OUT</span>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums">{formatInr(summary.kpis.totalPayables)}</p>
+              <p className="mt-3 text-2xl font-bold text-[#2B3A0A] tabular-nums"><Money value={summary.kpis.totalPayables} /></p>
               <p className="mt-1 text-xs text-[#4D6B17]">Period purchases: {formatInr(summary.kpis.purchasesTotal)}</p>
-            </div>
+            </KpiCard>
 
-            <div className="rounded-2xl p-5 bg-[#2B3A0A] text-[#F5FAE6] shadow-md">
+            <KpiCard dark className="text-[#F5FAE6]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#D9EC9A]">Inventory ({summary.inventory.totalProducts} SKUs)</p>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#B4D658] text-[#2B3A0A] text-xs font-bold">!</span>
@@ -149,7 +170,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
                 {summary.inventory.lowStockCount} Low / {summary.inventory.outOfStockCount} Out
               </p>
               <p className="mt-1 text-xs text-[#B4D658] font-medium">{summary.inventory.inStockCount} healthy items</p>
-            </div>
+            </KpiCard>
           </section>
 
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">

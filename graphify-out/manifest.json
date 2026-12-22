@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1797944966.5240815,
-    "seen": 1797945034.763009,
-    "ast_hash": "22728aeca603efdeebb66afaa15d4933",
+    "mtime": 1797945321.0855427,
+    "seen": 1797945388.230756,
+    "ast_hash": "9cc13e8d60a764af46f20c887adf5da0",
     "semantic_hash": ""
   },
   "apps/web/src/components/AuditLogsPanel.tsx": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/DashboardOverview.tsx": {
-    "mtime": 1797938362.8953304,
-    "seen": 1797940951.00418,
-    "ast_hash": "85dadec0efa5c52855b8600a3e25b56c",
+    "mtime": 1797945321.0850902,
+    "seen": 1797945388.230759,
+    "ast_hash": "919b87efeddf21602eb1d6c2be6691d7",
     "semantic_hash": ""
   },
   "apps/web/src/components/ExpensesPanel.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/ForgotPasswordForm.tsx": {
-    "mtime": 1797801400.8001037,
-    "seen": 1797940951.004181,
-    "ast_hash": "df216dbdce823ca84f655da8a05c02cb",
+    "mtime": 1797945321.084037,
+    "seen": 1797945388.230761,
+    "ast_hash": "1aacc19afd8c15a5f25dfcec1045608c",
     "semantic_hash": ""
   },
   "apps/web/src/components/InventoryPanel.tsx": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/LoginForm.tsx": {
-    "mtime": 1797944966.5238414,
-    "seen": 1797945034.7630138,
-    "ast_hash": "39d3c6da4afe8c85864f0bdddf34e313",
+    "mtime": 1797945321.0836778,
+    "seen": 1797945388.230762,
+    "ast_hash": "4dd5b70a80b346ae24cef5e883e7865b",
     "semantic_hash": ""
   },
   "apps/web/src/components/Pager.tsx": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/ResetPasswordForm.tsx": {
-    "mtime": 1797801400.8153112,
-    "seen": 1797940951.0041862,
-    "ast_hash": "6455674c3f615716fe3d793bf6cc32c0",
+    "mtime": 1797945321.0842857,
+    "seen": 1797945388.230767,
+    "ast_hash": "34b85384646eaae9dacf8f7ac128595f",
     "semantic_hash": ""
   },
   "apps/web/src/components/SalesPanel.tsx": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/styles/global.css": {
-    "mtime": 1797801400.7363753,
-    "seen": 1797940951.004199,
-    "ast_hash": "98c874ec7e52cfe4ab4c0da000627096",
+    "mtime": 1797945335.5575645,
+    "seen": 1797945388.2307851,
+    "ast_hash": "8ce8df069f48408065a23efa6d3ac058",
     "semantic_hash": ""
   },
   "apps/web/tsconfig.json": {
@@ -735,6 +735,42 @@
     "mtime": 1797944966.4867177,
     "seen": 1797945034.763053,
     "ast_hash": "901f00d9d5341f8bc43c7c72572fd5d7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/AuthBackground.tsx": {
+    "mtime": 1797945321.0347214,
+    "seen": 1797945388.230758,
+    "ast_hash": "173eab62930d57a62b63f3c9d09c870f",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/reactbits/Aurora.tsx": {
+    "mtime": 1797945320.5523007,
+    "seen": 1797945388.230769,
+    "ast_hash": "c4bc4a74181ce3c1a4b4682f7a67ef63",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/reactbits/ShinyText.tsx": {
+    "mtime": 1797945320.5528824,
+    "seen": 1797945388.2307699,
+    "ast_hash": "949a1dd1473273773aafb5fb64fe2b7c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/reactbits/SpotlightCard.tsx": {
+    "mtime": 1797945321.0834033,
+    "seen": 1797945388.2307708,
+    "ast_hash": "7ee03d8015da7914555cd927ee2c5541",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/useCountUp.ts": {
+    "mtime": 1797945321.030408,
+    "seen": 1797945388.2307708,
+    "ast_hash": "9fb107106c639234b0e62f1854147c8c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/reactbits/LICENSE.md": {
+    "mtime": 1797945321.0195303,
+    "seen": 1797945388.2308009,
+    "ast_hash": "76ea3eb714a18822bf30e0d6bf204abc",
     "semantic_hash": ""
   }
 }
