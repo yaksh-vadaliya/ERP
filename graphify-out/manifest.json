@@ -688,5 +688,23 @@
     "seen": 1797940951.004213,
     "ast_hash": "874fdc53c5eedc5eb69eea7b13d43eee",
     "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1797940960.054829,
+    "seen": 1797941007.1789079,
+    "ast_hash": "005ac71c84af2cae38e255e2b9de2411",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797940968.085053,
+    "seen": 1797941007.178986,
+    "ast_hash": "b1f432eb8dc35d80359e3328cd79718b",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797940968.085009,
+    "seen": 1797941007.178986,
+    "ast_hash": "14579568ae3d708ddf5f8b85696ce72e",
+    "semantic_hash": ""
   }
 }

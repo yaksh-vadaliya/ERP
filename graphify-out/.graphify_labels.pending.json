@@ -1,6 +1,6 @@
 {
   "0": "sales.ts",
-  "1": "20261220204326_add_m3_to_m6_transactions/migration.sql",
+  "1": "20261217171116_add_m2_settings_masters_parties_products/migration.sql",
   "2": "web/package.json",
   "3": "PartyDirectoryPanel.tsx",
   "4": "PaymentsPanel.tsx",
@@ -44,5 +44,10 @@
   "42": "Milestone M8 — Test & Technical Acceptance Report",
   "43": "backup-db.sh",
   "44": "restore-db.sh",
-  "45": "set-database-url.sh"
+  "45": "set-database-url.sh",
+  "46": "20261220204326_add_m3_to_m6_transactions/migration.sql",
+  "47": "\"Expense\"",
+  "48": "\"GoodsReceipt\"",
+  "49": "AGENTS.md",
+  "50": "CLAUDE.md"
 }
