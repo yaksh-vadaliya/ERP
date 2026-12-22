@@ -31,7 +31,7 @@
   "29": "AppShell",
   "30": "Small Business ERP — User Handover Guide",
   "31": "demo-data.mjs",
-  "32": "PartyDirectoryInner",
+  "32": "PartyDirectoryPanel.tsx",
   "33": "web/tsconfig.json",
   "34": "services",
   "35": "caddy",
@@ -49,5 +49,8 @@
   "47": "\"Expense\"",
   "48": "\"GoodsReceipt\"",
   "49": "AGENTS.md",
-  "50": "CLAUDE.md"
+  "50": "CLAUDE.md",
+  "51": "lib/assistant.ts",
+  "52": "InventoryPanel.tsx",
+  "53": "permissions.ts"
 }

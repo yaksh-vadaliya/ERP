@@ -1,17 +1,17 @@
 # Graph Report - ERP  (2026-12-22)
 
 ## Corpus Check
-- 118 files · ~60,061 words
+- 122 files · ~62,203 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .toml 1, .prisma 1)
 
 ## Summary
-- 848 nodes · 1844 edges · 51 communities (45 shown, 6 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.85)
+- 878 nodes · 1908 edges · 54 communities (48 shown, 6 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1cc90a0f`
+- Built from commit: `39f05750`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,7 +48,7 @@
 - AppShell
 - Small Business ERP — User Handover Guide
 - demo-data.mjs
-- PartyDirectoryInner
+- PartyDirectoryPanel.tsx
 - web/tsconfig.json
 - services
 - caddy
@@ -67,39 +67,42 @@
 - "GoodsReceipt"
 - AGENTS.md
 - CLAUDE.md
+- lib/assistant.ts
+- InventoryPanel.tsx
+- permissions.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `apiFetch()` - 55 edges
-2. `AppShell()` - 31 edges
-3. `PERMISSIONS` - 31 edges
-4. `express` - 30 edges
-5. `prisma` - 22 edges
-6. `@prisma/client` - 21 edges
-7. `AppError` - 21 edges
-8. `asyncHandler()` - 19 edges
-9. `requirePermission()` - 19 edges
-10. `ApiClientError` - 19 edges
+1. `apiFetch()` - 56 edges
+2. `AppShell()` - 32 edges
+3. `express` - 31 edges
+4. `PERMISSIONS` - 29 edges
+5. `prisma` - 23 edges
+6. `AppError` - 21 edges
+7. `@prisma/client` - 21 edges
+8. `asyncHandler()` - 20 edges
+9. `ApiClientError` - 19 edges
+10. `round2()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `AuthContext` --references--> `PermissionKey`  [EXTRACTED]
-  apps/api/src/middleware/auth.ts → packages/shared/src/permissions.ts
 - `PartyRouterConfig` --references--> `PermissionKey`  [EXTRACTED]
   apps/api/src/routes/v1/parties.ts → packages/shared/src/permissions.ts
-- `NavItem` --references--> `PermissionKey`  [EXTRACTED]
-  apps/web/src/components/AppShell.tsx → packages/shared/src/permissions.ts
+- `AuthContext` --references--> `PermissionKey`  [EXTRACTED]
+  apps/api/src/middleware/auth.ts → packages/shared/src/permissions.ts
 - `RoleRow` --references--> `PermissionKey`  [EXTRACTED]
   apps/web/src/components/UsersAndRolesPanel.tsx → packages/shared/src/permissions.ts
-- `createApp()` --indirect_call--> `errorHandler()`  [INFERRED]
-  apps/api/src/app.ts → apps/api/src/middleware/errorHandler.ts
+- `handleAdd()` --calls--> `apiFetch()`  [EXTRACTED]
+  apps/web/src/components/SettingsPanel.tsx → apps/web/src/lib/api.ts
+- `handleArchiveToggle()` --calls--> `apiFetch()`  [EXTRACTED]
+  apps/web/src/components/SettingsPanel.tsx → apps/web/src/lib/api.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 6 thin omitted)
+## Communities (54 total, 6 thin omitted)
 
 ### Community 0 - "sales.ts"
 Cohesion: 0.07
-Nodes (79): SESSION_COOKIE_NAME, asyncHandler(), AuditInput, recordAuditEvent(), AppError, ConflictError, ForbiddenError, NotFoundError (+71 more)
+Nodes (85): SESSION_COOKIE_NAME, asyncHandler(), AuditInput, recordAuditEvent(), AppError, ConflictError, ForbiddenError, NotFoundError (+77 more)
 
 ### Community 1 - "20261217171116_add_m2_settings_masters_parties_products/migration.sql"
 Cohesion: 0.15
@@ -110,12 +113,12 @@ Cohesion: 0.08
 Nodes (32): dependencies, astro@^5.5.2, @astrojs/react@^4.2.1, @erp/shared@*, react@^19.0.0, react-dom@^19.0.0, tailwindcss@^4.0.12, @tailwindcss/vite@^4.0.12 (+24 more)
 
 ### Community 3 - "PartyDirectoryPanel.tsx"
-Cohesion: 0.12
-Nodes (13): ForgotPasswordForm(), EMPTY_FORM, InnerProps, PartyDirectoryPanel(), PartyFormState, PartyLedgerData, PartyRow, ResetPasswordForm() (+5 more)
+Cohesion: 0.19
+Nodes (5): ForgotPasswordForm(), ResetPasswordForm(), handleSubmit(), Props, ApiClientError
 
 ### Community 4 - "PaymentsPanel.tsx"
-Cohesion: 0.12
-Nodes (24): AlertRow, InventoryInner(), handleAdjustSubmit(), loadAll(), InventoryPanel(), MovementRow, ProductOption, PageMeta (+16 more)
+Cohesion: 0.18
+Nodes (14): formatInr(), MethodOption, OpenDoc, PartyOption, PaymentsInner(), handleReverse(), handleSave(), loadAll() (+6 more)
 
 ### Community 5 - "compilerOptions"
 Cohesion: 0.07
@@ -126,12 +129,12 @@ Cohesion: 0.07
 Nodes (27): allocationInputSchema, ConfirmGoodsReceiptInput, confirmGoodsReceiptSchema, CreateCreditNoteInput, createCreditNoteSchema, CreateCustomerReceiptInput, createCustomerReceiptSchema, CreateExpenseInput (+19 more)
 
 ### Community 7 - "AppShell.tsx"
-Cohesion: 0.12
-Nodes (22): AuthContext, PartyRouterConfig, handleLogout(), AppShellProps, NAV_ITEMS, NavItem, LoginForm(), handleSubmit() (+14 more)
+Cohesion: 0.13
+Nodes (17): handleLogout(), AppShellProps, NAV_ITEMS, NavItem, AssistantWidget(), GREETING, Message, LoginForm() (+9 more)
 
 ### Community 8 - "m2.ts"
-Cohesion: 0.08
-Nodes (25): CreateCustomerInput, createCustomerSchema, CreateProductInput, createProductSchema, CreateSupplierInput, createSupplierSchema, optionalGstin, optionalStateCode (+17 more)
+Cohesion: 0.05
+Nodes (40): BusinessSettingsData, SequenceRow, SettingsInner(), handleAddTaxRate(), handleAddUnit(), handleSaveSequence(), loadAll(), SettingsPanel() (+32 more)
 
 ### Community 9 - "api/package.json"
 Cohesion: 0.10
@@ -142,12 +145,12 @@ Cohesion: 0.14
 Nodes (25): "AuditEvent", AuditEvent_actorUserId_createdAt_idx, AuditEvent_createdAt_idx, AuditEvent_entityType_entityId_idx, "BusinessSettings", "IdempotencyRecord", IdempotencyRecord_createdAt_idx, IdempotencyRecord_key_key (+17 more)
 
 ### Community 11 - "schemas/auth.ts"
-Cohesion: 0.10
-Nodes (19): hashPassword(), verifyPassword(), generateOpaqueToken(), CreateRoleInput, createRoleSchema, CreateUserInput, createUserSchema, LoginInput (+11 more)
+Cohesion: 0.13
+Nodes (14): CreateRoleInput, CreateUserInput, createUserSchema, LoginInput, passwordPolicySchema, PasswordResetConfirmInput, passwordResetConfirmSchema, PasswordResetRequestInput (+6 more)
 
 ### Community 12 - "seed.ts"
-Cohesion: 0.28
-Nodes (10): prisma, seedDatabase(), createApp(), runDbTests, runDbTests, runDbTests, runDbTests, dotenv (+2 more)
+Cohesion: 0.24
+Nodes (12): prisma, seedDatabase(), createApp(), errorHandler(), v1Router, runDbTests, runDbTests, runDbTests (+4 more)
 
 ### Community 13 - "DashboardOverview.tsx"
 Cohesion: 0.20
@@ -158,8 +161,8 @@ Cohesion: 0.15
 Nodes (13): CreditNoteRow, CustomerOption, formatInr(), InvoiceLineRow, InvoiceRow, ProductOption, SalesInner(), handleCancel() (+5 more)
 
 ### Community 15 - "apiFetch"
-Cohesion: 0.14
-Nodes (22): BusinessSettingsData, SequenceRow, SettingsInner(), handleAddTaxRate(), handleAddUnit(), handleSaveSequence(), loadAll(), SettingsPanel() (+14 more)
+Cohesion: 0.32
+Nodes (10): UserRow, UsersAndRolesInner(), handleChangeUserRole(), handleCreateRole(), handleCreateUser(), handleSaveRolePermissions(), handleToggleUserStatus(), loadData() (+2 more)
 
 ### Community 16 - "postgres"
 Cohesion: 0.11
@@ -170,8 +173,8 @@ Cohesion: 0.11
 Nodes (18): 1. Entity-Relationship Diagram, 2.1 Auth, RBAC & Settings, 2.2 Master Data & Inventory, 2.3 Purchasing, 2.4 Sales & Credit Notes, 2.5 Payments & Expenses, 2.6 Critical Indexes, 2. Core Data Schema Design (PostgreSQL / Prisma) (+10 more)
 
 ### Community 18 - "dependencies"
-Cohesion: 0.12
-Nodes (16): dependencies, argon2@^0.43.0, cors@^2.8.5, decimal.js@^10.6.0, dotenv@^16.4.7, @erp/shared@*, express@^4.21.2, helmet@^8.1.0 (+8 more)
+Cohesion: 0.11
+Nodes (18): dependencies, argon2@^0.43.0, cookie-parser@^1.4.7, cors@^2.8.5, decimal.js@^10.6.0, dotenv@^16.4.7, @erp/shared@*, express@^4.21.2 (+10 more)
 
 ### Community 19 - "PurchasesPanel.tsx"
 Cohesion: 0.16
@@ -186,24 +189,24 @@ Cohesion: 0.13
 Nodes (16): dependencies, zod@^3.24.2, devDependencies, typescript@^5.8.2, exports, typescript, zod, main (+8 more)
 
 ### Community 22 - "ProductsPanel.tsx"
-Cohesion: 0.32
-Nodes (6): formatInr(), ProductsInner(), handleSave(), handleToggleArchive(), loadMasters(), loadProducts()
+Cohesion: 0.18
+Nodes (11): formatInr(), MasterItem, ProductRow, ProductsInner(), handleSave(), handleToggleArchive(), loadMasters(), loadProducts() (+3 more)
 
 ### Community 23 - "3. Core Business Workflows"
 Cohesion: 0.14
 Nodes (13): 1. Confirmed Scope & Discovery Decisions, 2. User Roles & Access Control (RBAC), 3.1 Inventory & Low-Stock Alerts, 3.2 Purchasing & Goods Receiving, 3.3 Sales, GST Calculation & Invoicing, 3.4 Payments, Allocations & Party Ledgers, 3.5 Expenses, 3.6 Reports & CSV Exports (+5 more)
 
 ### Community 24 - "ExpensesPanel.tsx"
-Cohesion: 0.24
-Nodes (8): ExpenseRow, ExpensesInner(), handleSave(), loadAll(), runAction(), ExpensesPanel(), formatInr(), MasterOption
+Cohesion: 0.21
+Nodes (10): ExpenseRow, ExpensesInner(), handleSave(), loadAll(), runAction(), ExpensesPanel(), formatInr(), MasterOption (+2 more)
 
 ### Community 25 - "scripts"
 Cohesion: 0.20
 Nodes (10): scripts, build, dev, prisma:deploy, prisma:generate, prisma:migrate, prisma:seed, start (+2 more)
 
 ### Community 26 - "app.ts"
-Cohesion: 0.24
-Nodes (7): cookie-parser@^1.4.7, env, envSchema, errorHandler(), app, server, cookie-parser
+Cohesion: 0.33
+Nodes (4): env, envSchema, app, server
 
 ### Community 27 - "environment"
 Cohesion: 0.20
@@ -214,8 +217,8 @@ Cohesion: 0.20
 Nodes (9): 1. App Shell & Navigation, 2. Sign-In & Password Reset, 3. Dashboard (`/` — `dashboard:view`), 4. Customers & Suppliers List + Party Ledger, 5. Products, Stock On Hand & Movement History, 6. Purchase Order & Goods Receiving, 7. Sales & GST Invoice Builder, 8. Payments & Allocation + Expenses + Reports (+1 more)
 
 ### Community 29 - "AppShell"
-Cohesion: 0.17
-Nodes (9): AppShell(), AuditLogsInner(), AuditLogsPanel(), AuditRow, MasterItem, ProductRow, ProductsPanel(), TaxRateItem (+1 more)
+Cohesion: 0.31
+Nodes (4): AppShell(), AuditLogsInner(), AuditLogsPanel(), AuditRow
 
 ### Community 30 - "Small Business ERP — User Handover Guide"
 Cohesion: 0.22
@@ -225,9 +228,9 @@ Nodes (8): 1. Signing In & Roles, 2. Initial Configuration (`/settings`), 3. Cus
 Cohesion: 0.31
 Nodes (7): call(), customers, daysAgo(), invoice(), post(), products, suppliers
 
-### Community 32 - "PartyDirectoryInner"
-Cohesion: 0.32
-Nodes (5): formatInr(), PartyDirectoryInner(), handleSave(), handleToggleArchive(), loadRows()
+### Community 32 - "PartyDirectoryPanel.tsx"
+Cohesion: 0.12
+Nodes (15): AuthContext, PartyRouterConfig, EMPTY_FORM, formatInr(), InnerProps, PartyDirectoryInner(), handleSave(), handleToggleArchive() (+7 more)
 
 ### Community 33 - "web/tsconfig.json"
 Cohesion: 0.25
@@ -277,25 +280,37 @@ Nodes (12): "PaymentMethod", PaymentMethod_name_key, "Expense", Expense_category
 Cohesion: 0.18
 Nodes (12): "GoodsReceipt", GoodsReceipt_purchaseOrderId_idx, GoodsReceipt_receiptNumber_key, GoodsReceipt_supplierId_receiptDate_idx, "GoodsReceiptLine", GoodsReceiptLine_goodsReceiptId_idx, "PurchaseOrder", PurchaseOrder_orderDate_idx (+4 more)
 
+### Community 51 - "lib/assistant.ts"
+Cohesion: 0.11
+Nodes (11): answerQuestion(), balanceReply(), DATA, denied, HOW_TO, howTo(), Intent, productStock() (+3 more)
+
+### Community 52 - "InventoryPanel.tsx"
+Cohesion: 0.29
+Nodes (8): AlertRow, InventoryInner(), handleAdjustSubmit(), loadAll(), InventoryPanel(), MovementRow, ProductOption, apiFetchAll()
+
+### Community 53 - "permissions.ts"
+Cohesion: 0.50
+Nodes (3): DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG, PermissionDefinition
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `astro/tsconfigs/strict`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 327 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 344 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PERMISSIONS` connect `AppShell.tsx` to `sales.ts`, `PartyDirectoryPanel.tsx`, `PaymentsPanel.tsx`, `schemas/auth.ts`, `seed.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `apiFetch`, `PurchasesPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `PERMISSIONS` connect `sales.ts` to `PaymentsPanel.tsx`, `m2.ts`, `schemas/auth.ts`, `seed.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `apiFetch`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`, `PartyDirectoryPanel.tsx`, `InventoryPanel.tsx`, `permissions.ts`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **What connects `astro/tsconfigs/strict` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sales.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07335137444808432 - nodes in this community are weakly interconnected._
-- **Why does `apiFetch()` connect `apiFetch` to `PartyDirectoryPanel.tsx`, `PaymentsPanel.tsx`, `AppShell.tsx`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`, `PartyDirectoryInner`?**
+  _Cohesion score 0.06702444841979725 - nodes in this community are weakly interconnected._
+- **Why does `apiFetch()` connect `apiFetch` to `PartyDirectoryPanel.tsx`, `PaymentsPanel.tsx`, `AppShell.tsx`, `m2.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`, `PartyDirectoryPanel.tsx`, `InventoryPanel.tsx`?**
   _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `web/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08021390374331551 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `PartyDirectoryPanel.tsx` to `web/package.json`, `PaymentsPanel.tsx`, `AppShell.tsx`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `apiFetch`, `PurchasesPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Should `PartyDirectoryPanel.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `AppShell.tsx` to `web/package.json`, `PartyDirectoryPanel.tsx`, `PaymentsPanel.tsx`, `m2.ts`, `DashboardOverview.tsx`, `SalesPanel.tsx`, `apiFetch`, `PurchasesPanel.tsx`, `ProductsPanel.tsx`, `ExpensesPanel.tsx`, `AppShell`, `PartyDirectoryPanel.tsx`, `InventoryPanel.tsx`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._

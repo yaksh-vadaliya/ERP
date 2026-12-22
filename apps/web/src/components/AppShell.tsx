@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AssistantWidget } from './AssistantWidget.js';
 import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { cacheUser, readCachedUser } from '../lib/session.js';
@@ -333,6 +334,8 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           )}
         </main>
       </div>
+
+      <AssistantWidget />
     </div>
   );
 }

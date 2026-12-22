@@ -29,3 +29,10 @@ export interface AuthenticatedUser {
   permissions: PermissionKey[];
   sessionExpiresAt: string;
 }
+
+export interface AssistantReply {
+  answer: string;
+  items?: Array<{ label: string; value: string }>;
+  link?: { href: string; label: string };
+  suggestions?: string[];
+}

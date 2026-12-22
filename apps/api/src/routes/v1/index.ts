@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { DocumentType } from '@prisma/client';
 import { PERMISSIONS } from '@erp/shared';
+import { assistantRouter } from './assistant.js';
 import { auditRouter } from './audit.js';
 import { authRouter } from './auth.js';
 import { dashboardRouter } from './dashboard.js';
@@ -21,6 +22,7 @@ import { usersRouter } from './users.js';
 export const v1Router = Router();
 
 v1Router.use('/health', healthRouter);
+v1Router.use('/assistant', assistantRouter);
 v1Router.use('/auth', authRouter);
 v1Router.use('/users', usersRouter);
 v1Router.use('/roles', rolesRouter);
