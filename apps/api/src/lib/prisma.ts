@@ -18,7 +18,8 @@ function databaseUrl(): string | undefined {
   return url;
 }
 
-const MAX_ATTEMPTS = 15;
+const MAX_ATTEMPTS = 40;
+const FREE_ATTEMPTS = 2;
 
 /** MongoDB rejects, rather than queues, a transaction that touches a record another one just changed. */
 function isWriteConflict(err: unknown): boolean {
@@ -26,10 +27,19 @@ function isWriteConflict(err: unknown): boolean {
   return err instanceof Error && /WriteConflict|TransientTransactionError/.test(err.message);
 }
 
+/** Transactions that keep colliding finish one at a time instead of racing each other. */
+let line: Promise<unknown> = Promise.resolve();
+
+function inLine<T>(run: () => Promise<T>): Promise<T> {
+  const turn = line.then(run, run);
+  line = turn.catch(() => undefined);
+  return turn;
+}
+
 async function withRetry<T>(run: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      return await run();
+      return await (attempt <= FREE_ATTEMPTS ? run() : inLine(run));
     } catch (err) {
       if (attempt >= MAX_ATTEMPTS || !isWriteConflict(err)) throw err;
       // Wait a random, growing time so the competing requests spread out.

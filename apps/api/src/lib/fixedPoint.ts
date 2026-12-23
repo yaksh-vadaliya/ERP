@@ -90,10 +90,19 @@ function skipEmpty(key: string, value: unknown): unknown {
   return { ...value, not: null };
 }
 
+/**
+ * MongoDB runs a case-insensitive "contains" as a regular expression, so characters like
+ * ( or + have to be escaped to be searched for. It cannot search for a null character.
+ */
+const literalText = (text: string) => text.replace(/\0/g, '').replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
 /** Converts query arguments from the app's numbers to stored numbers. */
 export function encodeArgs(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(encodeArgs);
   if (!isPlainObject(value)) return value;
+  if (value.mode === 'insensitive' && typeof value.contains === 'string') {
+    return { ...value, contains: literalText(value.contains) };
+  }
   return Object.fromEntries(
     Object.entries(value).map(([key, v]) => {
       if (JSON_FIELDS.has(key)) return [key, v];

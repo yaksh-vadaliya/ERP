@@ -86,3 +86,14 @@ export const DEFAULT_STAFF_PERMISSIONS: PermissionKey[] = [
   PERMISSIONS.EXPENSES_MANAGE,
   PERMISSIONS.REPORTS_VIEW,
 ];
+
+export const SUPER_ADMIN_ROLE = 'SUPER_ADMIN';
+
+/** These roles always keep every permission. */
+export const isFullAccessRole = (roleName: string): boolean => roleName === 'ADMIN' || roleName === SUPER_ADMIN_ROLE;
+
+/** People can only manage users at or below their own level, and only give out roles up to it. */
+export function roleLevel(roleName: string): number {
+  if (roleName === SUPER_ADMIN_ROLE) return 2;
+  return roleName === 'ADMIN' ? 1 : 0;
+}

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import { SortHeader } from './SortHeader.js';
 
 interface MasterItem {
   id: string;
@@ -57,6 +58,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
   const [stockStatus, setStockStatus] = useState('ALL');
   const [archivedFilter, setArchivedFilter] = useState('active');
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState('');
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -97,7 +99,8 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
     q = search,
     cat = categoryId,
     stock = stockStatus,
-    arch = archivedFilter
+    arch = archivedFilter,
+    order = sort
   ) => {
     setLoading(true);
     setErrorMsg(null);
@@ -110,6 +113,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
       });
       if (q.trim()) params.set('search', q.trim());
       if (cat) params.set('categoryId', cat);
+      if (order) params.set('sort', order);
       const res = await apiFetch<ProductRow[]>(`/products?${params.toString()}`);
       setProducts(res.data);
       setPage(res.meta?.page ?? nextPage);
@@ -119,6 +123,11 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const changeSort = (order: string) => {
+    setSort(order);
+    void loadProducts(1, search, categoryId, stockStatus, archivedFilter, order);
   };
 
   useEffect(() => {
@@ -313,13 +322,13 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             </caption>
             <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
-                <th scope="col" className="px-4 py-3">SKU</th>
-                <th scope="col" className="px-4 py-3">Product</th>
-                <th scope="col" className="px-4 py-3">Category</th>
-                <th scope="col" className="px-4 py-3 text-right">Cost</th>
-                <th scope="col" className="px-4 py-3 text-right">Price</th>
+                <SortHeader label="SKU" field="sku" sort={sort} onSort={changeSort} />
+                <SortHeader label="Product" field="name" sort={sort} onSort={changeSort} />
+                <SortHeader label="Category" field="category" sort={sort} onSort={changeSort} />
+                <SortHeader label="Cost" field="purchaseCost" sort={sort} onSort={changeSort} align="right" />
+                <SortHeader label="Price" field="sellingPrice" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">GST</th>
-                <th scope="col" className="px-4 py-3 text-right">Stock (Min)</th>
+                <SortHeader label="Stock (Min)" field="currentStock" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">Status</th>
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>

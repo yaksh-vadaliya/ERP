@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import { SortHeader } from './SortHeader.js';
 import { Pager, type PageMeta } from './Pager.js';
 import { localDate } from '../lib/date.js';
 
@@ -57,6 +58,9 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
   const [orders, setOrders] = useState<PoRow[]>([]);
   const [receipts, setReceipts] = useState<GoodsReceiptRow[]>([]);
   const [pages, setPages] = useState({ orders: 1, receipts: 1 });
+  const [sort, setSort] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [meta, setMeta] = useState<{ orders?: PageMeta; receipts?: PageMeta }>({});
   const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);
   const [products, setProducts] = useState<ProductOption[]>([]);
@@ -90,8 +94,12 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
     setLoading(true);
     setErrorMsg(null);
     try {
+      const poParams = new URLSearchParams({ limit: '50', page: String(pages.orders) });
+      if (search.trim()) poParams.set('search', search.trim());
+      if (statusFilter) poParams.set('status', statusFilter);
+      if (sort) poParams.set('sort', sort);
       const [poRes, grRes, supRes, prodRes] = await Promise.all([
-        apiFetch<PoRow[]>(`/purchases/orders?limit=50&page=${pages.orders}`),
+        apiFetch<PoRow[]>(`/purchases/orders?${poParams.toString()}`),
         apiFetch<GoodsReceiptRow[]>(`/purchases/receipts?limit=50&page=${pages.receipts}`),
         apiFetchAll<SupplierOption>('/suppliers?status=active'),
         apiFetchAll<ProductOption>('/products?archived=active'),
@@ -132,6 +140,12 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
     } finally {
       setLoading(false);
     }
+  };
+
+  const showFirstPage = () => setPages((prev) => ({ ...prev, orders: 1 }));
+  const changeSort = (order: string) => {
+    setSort(order);
+    showFirstPage();
   };
 
   useEffect(() => {
@@ -306,16 +320,44 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
 
       {tab === 'orders' && (
         <Card className="rounded-2xl overflow-hidden">
+          <search className="block p-4 border-b border-line bg-canvas/50">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                showFirstPage();
+              }}
+              className="flex flex-wrap gap-2"
+            >
+              <input type="search" aria-label="Search purchase orders" placeholder="Search PO # or supplier..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-10 flex-1 min-w-48 rounded-xl border border-line-strong/50 bg-surface px-3 py-1.5 text-sm text-ink" />
+              <select
+                aria-label="Filter purchase order status"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  showFirstPage();
+                }}
+                className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink"
+              >
+                <option value="">All Statuses</option>
+                <option value="DRAFT">Draft</option>
+                <option value="ORDERED">Ordered</option>
+                <option value="PARTIALLY_RECEIVED">Partially Received</option>
+                <option value="RECEIVED">Received</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+              <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">Search</button>
+            </form>
+          </search>
           <div tabIndex={0} role="region" aria-labelledby="po-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="po-caption" className="visually-hidden">Purchase orders</caption>
               <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
-                  <th scope="col" className="px-4 py-3">PO #</th>
-                  <th scope="col" className="px-4 py-3">Date</th>
-                  <th scope="col" className="px-4 py-3">Supplier</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right">Total</th>
+                  <SortHeader label="PO #" field="number" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Date" field="date" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Supplier" field="supplier" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Status" field="status" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Total" field="total" sort={sort} onSort={changeSort} align="right" />
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>
               </thead>

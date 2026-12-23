@@ -14,7 +14,8 @@ export async function recordAuditEvent(
   input: AuditInput,
   tx: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<void> {
-  await tx.auditEvent.create({
+  // createMany is one trip to the database; create would read the record back as well.
+  await tx.auditEvent.createMany({
     data: {
       actorUserId: input.actorUserId ?? null,
       action: input.action,

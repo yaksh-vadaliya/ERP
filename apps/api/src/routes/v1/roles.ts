@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { createRoleSchema, PERMISSIONS, updateRoleSchema } from '@erp/shared';
+import { createRoleSchema, PERMISSIONS, updateRoleSchema, isFullAccessRole } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors.js';
@@ -9,6 +9,11 @@ import { requireAuth, requirePermission } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
 
 export const rolesRouter = Router();
+
+/** A custom role must not gain a protected role's level by taking its name. */
+function requireUnreservedName(name: string): void {
+  if (isFullAccessRole(name)) throw new ConflictError('This role name is reserved');
+}
 
 rolesRouter.use(requireAuth, requirePermission(PERMISSIONS.USERS_MANAGE));
 
@@ -61,6 +66,7 @@ rolesRouter.post(
     };
 
     const normalizedName = name.toUpperCase();
+    requireUnreservedName(normalizedName);
     const existing = await prisma.role.findUnique({ where: { name: normalizedName } });
     if (existing) {
       throw new ConflictError('A role with this name already exists');
@@ -130,13 +136,15 @@ rolesRouter.patch(
       throw new NotFoundError('Role not found');
     }
 
-    if (role.name === 'ADMIN' && permissions !== undefined) {
+    if (isFullAccessRole(role.name) && permissions !== undefined) {
       throw new AppError(400, 'SYSTEM_ROLE_PROTECTED', 'Administrator role permissions cannot be restricted');
     }
 
     if (role.isSystem && name !== undefined && name.toUpperCase() !== role.name) {
       throw new AppError(400, 'SYSTEM_ROLE_PROTECTED', 'System role names cannot be renamed');
     }
+
+    if (!role.isSystem && name !== undefined) requireUnreservedName(name.toUpperCase());
 
     const dbPermissions =
       permissions !== undefined

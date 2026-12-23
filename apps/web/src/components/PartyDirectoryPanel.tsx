@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import { SortHeader } from './SortHeader.js';
 
 interface PartyRow {
   id: string;
@@ -81,6 +82,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'active' | 'archived' | 'all'>('active');
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState('');
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -110,7 +112,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
     }
   };
 
-  const loadRows = async (nextPage = page, q = search, status = statusFilter) => {
+  const loadRows = async (nextPage = page, q = search, status = statusFilter, order = sort) => {
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -120,6 +122,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
         status,
       });
       if (q.trim()) params.set('search', q.trim());
+      if (order) params.set('sort', order);
       const res = await apiFetch<PartyRow[]>(`/${kind}?${params.toString()}`);
       setRows(res.data);
       setPage(res.meta?.page ?? nextPage);
@@ -129,6 +132,11 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
     } finally {
       setLoading(false);
     }
+  };
+
+  const changeSort = (order: string) => {
+    setSort(order);
+    void loadRows(1, search, statusFilter, order);
   };
 
   useEffect(() => {
@@ -283,11 +291,11 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             </caption>
             <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
-                <th scope="col" className="px-4 py-3">Code</th>
-                <th scope="col" className="px-4 py-3">Name</th>
+                <SortHeader label="Code" field="code" sort={sort} onSort={changeSort} />
+                <SortHeader label="Name" field="name" sort={sort} onSort={changeSort} />
                 <th scope="col" className="px-4 py-3">Phone</th>
                 <th scope="col" className="px-4 py-3">GSTIN / State</th>
-                <th scope="col" className="px-4 py-3 text-right">Opening Bal.</th>
+                <SortHeader label="Opening Bal." field="openingBalance" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">Status</th>
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>

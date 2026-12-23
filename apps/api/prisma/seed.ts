@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import argon2 from 'argon2';
 import { DocumentType, type PrismaClient } from '@prisma/client';
-import { DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG } from '@erp/shared';
+import { DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG, SUPER_ADMIN_ROLE } from '@erp/shared';
 import { prisma } from '../src/lib/prisma.js';
+import { SUPER_ADMIN_DESCRIPTION, ensureFullAccessRole } from './roles.js';
 
 export async function seedDatabase(client: PrismaClient = prisma) {
   // 1. Upsert all canonical permissions
@@ -17,29 +18,15 @@ export async function seedDatabase(client: PrismaClient = prisma) {
   const allPermissions = await client.permission.findMany();
   const permissionByKey = new Map(allPermissions.map((p) => [p.key, p.id]));
 
-  // 2. Upsert ADMIN and STAFF roles
-  const adminRole = await client.role.upsert({
-    where: { name: 'ADMIN' },
-    update: { description: 'Full unrestricted system administrator access', isSystem: true },
-    create: { name: 'ADMIN', description: 'Full unrestricted system administrator access', isSystem: true },
-  });
+  // 2. Upsert the system roles
+  await ensureFullAccessRole(client, SUPER_ADMIN_ROLE, SUPER_ADMIN_DESCRIPTION);
+  const adminRole = await ensureFullAccessRole(client, 'ADMIN', 'Full unrestricted system administrator access');
 
   const staffRole = await client.role.upsert({
     where: { name: 'STAFF' },
     update: { description: 'Operational staff access based on assigned permissions', isSystem: true },
     create: { name: 'STAFF', description: 'Operational staff access based on assigned permissions', isSystem: true },
   });
-
-  // Ensure ADMIN always has every permission
-  const adminHas = new Set(
-    (await client.rolePermission.findMany({ where: { roleId: adminRole.id } })).map((rp) => rp.permissionId)
-  );
-  const missing = allPermissions.filter((p) => !adminHas.has(p.id));
-  if (missing.length > 0) {
-    await client.rolePermission.createMany({
-      data: missing.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
-    });
-  }
 
   // Seed STAFF defaults only if it currently has no permissions assigned
   const existingStaffPermCount = await client.rolePermission.count({ where: { roleId: staffRole.id } });

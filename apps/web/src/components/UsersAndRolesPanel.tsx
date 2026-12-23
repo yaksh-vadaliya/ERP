@@ -1,6 +1,6 @@
 import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey } from '@erp/shared';
+import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey, isFullAccessRole, roleLevel } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 
@@ -23,7 +23,7 @@ interface RoleRow {
   permissions: PermissionKey[];
 }
 
-function UsersAndRolesInner() {
+function UsersAndRolesInner({ myRole }: { myRole: string }) {
   const [tab, setTab] = useState<'users' | 'roles'>('users');
   const [users, setUsers] = useState<UserRow[]>([]);
   const [roles, setRoles] = useState<RoleRow[]>([]);
@@ -90,6 +90,8 @@ function UsersAndRolesInner() {
     }
     return Array.from(groups.entries());
   }, []);
+
+  const canManage = (roleName: string) => roleLevel(roleName) <= roleLevel(myRole);
 
   const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? null;
 
@@ -321,10 +323,11 @@ function UsersAndRolesInner() {
                         <select
                           id={`role-${u.id}`}
                           value={u.role.id}
+                          disabled={!canManage(u.role.name)}
                           onChange={(e) => void handleChangeUserRole(u, e.target.value)}
-                          className="min-h-9 rounded-lg border border-line-strong/50 px-2.5 py-1 text-sm bg-surface text-ink"
+                          className="disabled:opacity-60 min-h-9 rounded-lg border border-line-strong/50 px-2.5 py-1 text-sm bg-surface text-ink"
                         >
-                          {roles.map((r) => (
+                          {roles.filter((r) => canManage(r.name) || r.id === u.role.id).map((r) => (
                             <option key={r.id} value={r.id}>
                               {r.name}
                             </option>
@@ -344,20 +347,22 @@ function UsersAndRolesInner() {
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            disabled={!canManage(u.role.name)}
                             onClick={() => void handleToggleUserStatus(u)}
-                            className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
+                            className="disabled:opacity-50 min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             {u.isActive ? 'Deactivate' : 'Activate'}
                           </button>
                           <button
                             type="button"
+                            disabled={!canManage(u.role.name)}
                             onClick={() => {
                               setErrorMessage(null);
                               setResetTargetUser(u);
                               setResetNewPassword('');
                               resetPwdDialogRef.current?.showModal();
                             }}
-                            className="min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
+                            className="disabled:opacity-50 min-h-9 px-3 py-1 rounded-lg border border-line-strong/50 bg-surface text-xs font-medium text-ink hover:bg-canvas transition-colors"
                           >
                             Reset Password
                           </button>
@@ -407,12 +412,12 @@ function UsersAndRolesInner() {
                     Permissions: {selectedRole.name}
                   </h2>
                   <p className="text-xs text-muted mt-0.5">
-                    {selectedRole.name === 'ADMIN'
-                      ? 'Administrator retains all system permissions.'
+                    {isFullAccessRole(selectedRole.name)
+                      ? 'This role always keeps every permission.'
                       : 'Select module permissions granted to users in this role.'}
                   </p>
                 </div>
-                {selectedRole.name !== 'ADMIN' && (
+                {!isFullAccessRole(selectedRole.name) && (
                   <button
                     type="button"
                     onClick={() => void handleSaveRolePermissions()}
@@ -431,7 +436,7 @@ function UsersAndRolesInner() {
                     </legend>
                     {perms.map((perm) => {
                       const checked = draftRolePerms.has(perm.key);
-                      const disabled = selectedRole.name === 'ADMIN';
+                      const disabled = isFullAccessRole(selectedRole.name);
                       return (
                         <div key={perm.key} className="flex items-start gap-2.5">
                           <input
@@ -529,7 +534,7 @@ function UsersAndRolesInner() {
               onChange={(e) => setNewRoleId(e.target.value)}
               className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm bg-surface text-ink"
             >
-              {roles.map((r) => (
+              {roles.filter((r) => canManage(r.name)).map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
                 </option>
@@ -734,7 +739,7 @@ function UsersAndRolesInner() {
 export function UsersAndRolesPanel() {
   return (
     <AppShell pageTitle="Users & Roles" activePath="/users" requiredPermission={PERMISSIONS.USERS_MANAGE}>
-      {() => <UsersAndRolesInner />}
+      {(user) => <UsersAndRolesInner myRole={user.roleName} />}
     </AppShell>
   );
 }

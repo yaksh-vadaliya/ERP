@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { money } from './fields.js';
 import { partialForUpdate } from './partial.js';
 
 export const INDIAN_STATES = [
@@ -123,7 +124,7 @@ const partyBaseSchema = z.object({
   stateCode: optionalStateCode.optional().default(''),
   gstin: optionalGstin.optional().default(''),
   notes: z.string().trim().max(1000).optional().default(''),
-  openingBalance: z.coerce.number().min(0, 'Opening balance cannot be negative').max(999_999_999).optional().default(0),
+  openingBalance: money('Opening balance cannot be negative').optional().default(0),
 });
 
 export const createCustomerSchema = partyBaseSchema;
@@ -139,8 +140,8 @@ export const createProductSchema = z.object({
   unitId: z.string().uuid('Select a unit of measure'),
   taxRateId: z.string().uuid('Select a tax rate'),
   hsnCode: z.string().trim().max(20).optional().default(''),
-  purchaseCost: z.coerce.number().min(0, 'Purchase cost cannot be negative').max(999_999_999),
-  sellingPrice: z.coerce.number().min(0, 'Selling price cannot be negative').max(999_999_999),
+  purchaseCost: money('Purchase cost cannot be negative'),
+  sellingPrice: money('Selling price cannot be negative'),
   reorderLevel: z.coerce.number().min(0, 'Reorder level cannot be negative').max(999_999_999).optional(),
   isActive: z.boolean().optional().default(true),
 });

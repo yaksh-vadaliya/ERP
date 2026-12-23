@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import { SortHeader } from './SortHeader.js';
 import { Pager, type PageMeta } from './Pager.js';
 import { localDate } from '../lib/date.js';
 
@@ -24,6 +25,12 @@ const formatInr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'curren
 function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: boolean }) {
   const [rows, setRows] = useState<ExpenseRow[]>([]);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState('');
+  const [dates, setDates] = useState({ from: '', to: '' });
+  const changeSort = (order: string) => {
+    setSort(order);
+    setPage(1);
+  };
   const [meta, setMeta] = useState<PageMeta>();
   const [categories, setCategories] = useState<MasterOption[]>([]);
   const [methods, setMethods] = useState<MasterOption[]>([]);
@@ -54,6 +61,9 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
       const params = new URLSearchParams({ limit: '50', page: String(page) });
       if (q.trim()) params.set('search', q.trim());
       if (cat) params.set('categoryId', cat);
+      if (sort) params.set('sort', sort);
+      if (dates.from) params.set('from', dates.from);
+      if (dates.to) params.set('to', dates.to);
       const [expRes, catRes, methRes] = await Promise.all([
         apiFetch<ExpenseRow[]>(`/expenses?${params.toString()}`),
         apiFetch<MasterOption[]>('/masters/expense-categories'),
@@ -72,7 +82,7 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
 
   useEffect(() => {
     void loadAll();
-  }, [page]);
+  }, [page, sort, dates]);
 
   const runAction = async (path: string, init: RequestInit, message: string) => {
     setErrorMsg(null);
@@ -179,6 +189,14 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
               <option value="">All Categories</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+            <label className="flex items-center gap-1.5 text-xs text-muted">
+              From
+              <input type="date" value={dates.from} onChange={(e) => { setDates({ ...dates, from: e.target.value }); setPage(1); }} className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink" />
+            </label>
+            <label className="flex items-center gap-1.5 text-xs text-muted">
+              To
+              <input type="date" value={dates.to} onChange={(e) => { setDates({ ...dates, to: e.target.value }); setPage(1); }} className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink" />
+            </label>
             <button type="submit" className="min-h-11 px-4 py-2 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">Search</button>
           </form>
         </search>
@@ -199,12 +217,12 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
             <caption id="exp-caption" className="visually-hidden">Expense entries</caption>
             <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
               <tr>
-                <th scope="col" className="px-4 py-3">Expense #</th>
-                <th scope="col" className="px-4 py-3">Date</th>
-                <th scope="col" className="px-4 py-3">Category</th>
+                <SortHeader label="Expense #" field="number" sort={sort} onSort={changeSort} />
+                <SortHeader label="Date" field="date" sort={sort} onSort={changeSort} />
+                <SortHeader label="Category" field="category" sort={sort} onSort={changeSort} />
                 <th scope="col" className="px-4 py-3">Description</th>
                 <th scope="col" className="px-4 py-3">Method</th>
-                <th scope="col" className="px-4 py-3 text-right">Amount</th>
+                <SortHeader label="Amount" field="amount" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">Status</th>
                 <th scope="col" className="px-4 py-3">Actions</th>
               </tr>

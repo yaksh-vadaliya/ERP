@@ -9,6 +9,7 @@ import {
   updatePurchaseOrderSchema,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { readSort } from '../../lib/sort.js';
 import { lockRows } from '../../lib/locks.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, NotFoundError } from '../../lib/errors.js';
@@ -141,7 +142,13 @@ purchasesRouter.get(
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: readSort<Prisma.PurchaseOrderOrderByWithRelationInput>(req, {
+          number: (dir) => ({ poNumber: dir }),
+          date: (dir) => ({ orderDate: dir }),
+          supplier: (dir) => ({ supplier: { name: dir } }),
+          status: (dir) => ({ status: dir }),
+          total: (dir) => ({ grandTotal: dir }),
+        }, [{ createdAt: 'desc' }]),
         include: {
           supplier: { select: { id: true, code: true, name: true } },
           lines: {
@@ -503,6 +510,11 @@ purchasesRouter.post(
       }
 
       if (input.purchaseOrderId) await lockRows(tx, 'PurchaseOrder', [input.purchaseOrderId]);
+      else {
+        const ids = [...new Set(input.lines.map((l) => l.productId))];
+        const found = await tx.product.count({ where: { id: { in: ids }, isArchived: false } });
+        if (found !== ids.length) throw new AppError(400, 'INVALID_PRODUCT', 'One or more selected products are invalid or archived');
+      }
 
       let po: { id: string; poNumber: string; supplierId: string; status: PurchaseOrderStatus; lines: Array<{ id: string; productId: string; orderedQty: number; receivedQty: number; discountAmount: number }> } | null = null;
       if (input.purchaseOrderId) {
@@ -629,7 +641,7 @@ purchasesRouter.post(
         });
 
         if (line.purchaseOrderLineId) {
-          await tx.purchaseOrderLine.update({
+          await tx.purchaseOrderLine.updateMany({
             where: { id: line.purchaseOrderLineId },
             data: { receivedQty: { increment: line.receivedQty } },
           });
@@ -646,7 +658,7 @@ purchasesRouter.post(
           : anyReceived
             ? PurchaseOrderStatus.PARTIALLY_RECEIVED
             : po.status;
-        await tx.purchaseOrder.update({ where: { id: po.id }, data: { status: nextStatus } });
+        await tx.purchaseOrder.updateMany({ where: { id: po.id }, data: { status: nextStatus } });
       }
 
       await recordAuditEvent(

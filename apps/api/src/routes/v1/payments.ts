@@ -110,9 +110,13 @@ paymentsRouter.post(
         throw new AppError(400, 'OVER_ALLOCATED', 'Total allocated amount cannot exceed receipt amount');
       }
 
-      await lockRows(tx, 'SalesInvoice', normalizedAllocs.map((a) => a.documentId));
+      const documentIds = normalizedAllocs.map((a) => a.documentId);
+      await lockRows(tx, 'SalesInvoice', documentIds);
+      const invoices = new Map(
+        documentIds.length > 0 ? (await tx.salesInvoice.findMany({ where: { id: { in: documentIds } } })).map((i) => [i.id, i]) : []
+      );
       for (const alloc of normalizedAllocs) {
-        const inv = await tx.salesInvoice.findUnique({ where: { id: alloc.documentId } });
+        const inv = invoices.get(alloc.documentId);
         if (!inv || inv.customerId !== input.customerId) {
           throw new AppError(400, 'INVALID_INVOICE', 'Allocated invoice does not belong to this customer');
         }
@@ -149,21 +153,19 @@ paymentsRouter.post(
           },
         },
         include: {
-          customer: { select: { id: true, code: true, name: true } },
-          paymentMethod: { select: { id: true, name: true } },
           allocations: true,
         },
       });
 
       for (const alloc of normalizedAllocs) {
-        const inv = await tx.salesInvoice.findUniqueOrThrow({ where: { id: alloc.documentId } });
+        const inv = invoices.get(alloc.documentId)!;
         const nextPaid = round2(Number(inv.paidAmount) + alloc.allocatedAmount);
         const nextStatus = computeInvoiceStatusAfterPayment(
           Number(inv.grandTotal),
           nextPaid,
           Number(inv.creditedAmount)
         );
-        await tx.salesInvoice.update({
+        await tx.salesInvoice.updateMany({
           where: { id: inv.id },
           data: { paidAmount: nextPaid, status: nextStatus },
         });
@@ -183,6 +185,8 @@ paymentsRouter.post(
 
       return {
         ...receipt,
+        customer: { id: customer.id, code: customer.code, name: customer.name },
+        paymentMethod: { id: method.id, name: method.name },
         receiptDate: receipt.receiptDate.toISOString().slice(0, 10),
         amount: Number(receipt.amount),
         allocations: receipt.allocations.map((a) => ({ ...a, allocatedAmount: Number(a.allocatedAmount) })),
@@ -219,7 +223,7 @@ paymentsRouter.post(
           nextPaid,
           Number(inv.creditedAmount)
         );
-        await tx.salesInvoice.update({
+        await tx.salesInvoice.updateMany({
           where: { id: inv.id },
           data: { paidAmount: nextPaid, status: nextStatus },
         });
@@ -321,9 +325,13 @@ paymentsRouter.post(
         throw new AppError(400, 'OVER_ALLOCATED', 'Total allocated amount cannot exceed payment amount');
       }
 
-      await lockRows(tx, 'GoodsReceipt', normalizedAllocs.map((a) => a.documentId));
+      const documentIds = normalizedAllocs.map((a) => a.documentId);
+      await lockRows(tx, 'GoodsReceipt', documentIds);
+      const bills = new Map(
+        documentIds.length > 0 ? (await tx.goodsReceipt.findMany({ where: { id: { in: documentIds } } })).map((g) => [g.id, g]) : []
+      );
       for (const alloc of normalizedAllocs) {
-        const gr = await tx.goodsReceipt.findUnique({ where: { id: alloc.documentId } });
+        const gr = bills.get(alloc.documentId);
         if (!gr || gr.supplierId !== input.supplierId || gr.status !== 'CONFIRMED') {
           throw new AppError(400, 'INVALID_GOODS_RECEIPT', 'Allocated goods receipt is invalid for this supplier');
         }
@@ -357,14 +365,12 @@ paymentsRouter.post(
           },
         },
         include: {
-          supplier: { select: { id: true, code: true, name: true } },
-          paymentMethod: { select: { id: true, name: true } },
           allocations: true,
         },
       });
 
       for (const alloc of normalizedAllocs) {
-        await tx.goodsReceipt.update({
+        await tx.goodsReceipt.updateMany({
           where: { id: alloc.documentId },
           data: { paidAmount: { increment: round2(alloc.allocatedAmount) } },
         });
@@ -384,6 +390,8 @@ paymentsRouter.post(
 
       return {
         ...payment,
+        supplier: { id: supplier.id, code: supplier.code, name: supplier.name },
+        paymentMethod: { id: method.id, name: method.name },
         paymentDate: payment.paymentDate.toISOString().slice(0, 10),
         amount: Number(payment.amount),
         allocations: payment.allocations.map((a) => ({ ...a, allocatedAmount: Number(a.allocatedAmount) })),
@@ -415,7 +423,7 @@ paymentsRouter.post(
       for (const alloc of payment.allocations) {
         const gr = await tx.goodsReceipt.findUniqueOrThrow({ where: { id: alloc.goodsReceiptId } });
         const nextPaid = Math.max(0, round2(Number(gr.paidAmount) - Number(alloc.allocatedAmount)));
-        await tx.goodsReceipt.update({
+        await tx.goodsReceipt.updateMany({
           where: { id: gr.id },
           data: { paidAmount: nextPaid },
         });

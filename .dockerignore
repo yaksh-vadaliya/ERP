@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.astro
+**/.env
+**/.env.*
+.git
+.claude
+graphify-out
+backups
+apps/api/backups
+docs
+tests
+test-results
+playwright-report

@@ -117,8 +117,8 @@ All endpoints return consistent JSON envelope:
 - `POST /api/v1/auth/login` — verify email/password (Argon2), set HTTP-only session cookie
 - `POST /api/v1/auth/logout` — revoke session, clear cookie
 - `GET  /api/v1/auth/me` — current user profile + permission keys
-- `POST /api/v1/auth/password-reset/request` — generate reset token
-- `POST /api/v1/auth/password-reset/confirm` — verify token & update Argon2 password
+- `POST /api/v1/auth/password-reset/request` — email a 6-digit reset code
+- `POST /api/v1/auth/password-reset/confirm` — verify the code & update Argon2 password
 - `GET/POST/PATCH /api/v1/users` — user CRUD & role assignment (`users:manage`)
 - `GET/POST/PATCH /api/v1/roles` — role & permission matrix management (`users:manage`)
 - `GET /api/v1/audit-logs` — paginated audit events with entity/user/date filters (`audit:view`)

@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { createUserSchema, PERMISSIONS, updateUserSchema } from '@erp/shared';
+import { createUserSchema, PERMISSIONS, roleLevel, updateUserSchema } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
-import { AppError, ConflictError, NotFoundError } from '../../lib/errors.js';
+import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import { prisma } from '../../lib/prisma.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
@@ -12,6 +12,13 @@ import { validateBody } from '../../middleware/validate.js';
 export const usersRouter = Router();
 
 usersRouter.use(requireAuth, requirePermission(PERMISSIONS.USERS_MANAGE));
+
+/** Stops people from managing someone above them, or handing out a role above their own. */
+function requireLevel(actorRole: string, otherRole: string): void {
+  if (roleLevel(otherRole) > roleLevel(actorRole)) {
+    throw new ForbiddenError(`Only a ${otherRole} can manage ${otherRole} users`);
+  }
+}
 
 usersRouter.get(
   '/',
@@ -84,6 +91,7 @@ usersRouter.post(
     if (!role) {
       throw new NotFoundError('Selected role not found');
     }
+    requireLevel(req.auth!.roleName, role.name);
 
     const passwordHash = await hashPassword(password);
 
@@ -137,10 +145,11 @@ usersRouter.patch(
       password?: string;
     };
 
-    const target = await prisma.user.findUnique({ where: { id } });
+    const target = await prisma.user.findUnique({ where: { id }, include: { role: true } });
     if (!target) {
       throw new NotFoundError('User not found');
     }
+    requireLevel(req.auth!.roleName, target.role.name);
 
     if (id === req.auth!.userId && isActive === false) {
       throw new AppError(400, 'SELF_DEACTIVATION_BLOCKED', 'You cannot deactivate your own active account');
@@ -155,6 +164,7 @@ usersRouter.patch(
       if (!role) {
         throw new NotFoundError('Selected role not found');
       }
+      requireLevel(req.auth!.roleName, role.name);
     }
 
     const passwordHash = password ? await hashPassword(password) : undefined;

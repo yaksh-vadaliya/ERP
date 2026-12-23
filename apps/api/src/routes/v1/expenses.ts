@@ -3,6 +3,7 @@ import { DocumentType, ExpenseStatus, Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { createExpenseSchema, PERMISSIONS, updateExpenseSchema } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { readSort } from '../../lib/sort.js';
 import { lockRows } from '../../lib/locks.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, NotFoundError } from '../../lib/errors.js';
@@ -17,6 +18,15 @@ export const expensesRouter = Router();
 const uuidParam = z.string().uuid('Invalid expense id');
 
 expensesRouter.use(requireAuth);
+
+async function requireUsable(categoryId?: string, paymentMethodId?: string): Promise<void> {
+  const [category, method] = await Promise.all([
+    categoryId ? prisma.expenseCategory.findUnique({ where: { id: categoryId } }) : undefined,
+    paymentMethodId ? prisma.paymentMethod.findUnique({ where: { id: paymentMethodId } }) : undefined,
+  ]);
+  if (categoryId && (!category || category.isArchived)) throw new AppError(400, 'INVALID_CATEGORY', 'Invalid expense category');
+  if (paymentMethodId && (!method || method.isArchived)) throw new AppError(400, 'INVALID_METHOD', 'Invalid payment method');
+}
 
 expensesRouter.get(
   '/',
@@ -58,7 +68,12 @@ expensesRouter.get(
         where,
         skip,
         take: limit,
-        orderBy: [{ expenseDate: 'desc' }, { createdAt: 'desc' }],
+        orderBy: readSort<Prisma.ExpenseOrderByWithRelationInput>(req, {
+          number: (dir) => ({ expenseNumber: dir }),
+          date: (dir) => ({ expenseDate: dir }),
+          category: (dir) => ({ category: { name: dir } }),
+          amount: (dir) => ({ amount: dir }),
+        }, [{ expenseDate: 'desc' }, { createdAt: 'desc' }]),
         include: {
           category: { select: { id: true, name: true } },
           paymentMethod: { select: { id: true, name: true } },
@@ -89,12 +104,7 @@ expensesRouter.post(
       throw new AppError(403, 'FORBIDDEN', 'You lack permission to post expenses immediately');
     }
 
-    const [category, method] = await Promise.all([
-      prisma.expenseCategory.findUnique({ where: { id: input.categoryId } }),
-      prisma.paymentMethod.findUnique({ where: { id: input.paymentMethodId } }),
-    ]);
-    if (!category || category.isArchived) throw new AppError(400, 'INVALID_CATEGORY', 'Invalid expense category');
-    if (!method || method.isArchived) throw new AppError(400, 'INVALID_METHOD', 'Invalid payment method');
+    await requireUsable(input.categoryId, input.paymentMethodId);
 
     const status = input.postImmediately ? ExpenseStatus.POSTED : ExpenseStatus.DRAFT;
 
@@ -155,25 +165,46 @@ expensesRouter.patch(
 
     const existing = await prisma.expense.findUnique({ where: { id } });
     if (!existing) throw new NotFoundError('Expense not found');
-    if (existing.status !== ExpenseStatus.DRAFT) {
-      throw new AppError(400, 'EXPENSE_NOT_DRAFT', 'Only DRAFT expenses can be edited');
-    }
+    // An unchanged category or method may have been archived since, and that is fine.
+    await requireUsable(
+      input.categoryId === existing.categoryId ? undefined : input.categoryId,
+      input.paymentMethodId === existing.paymentMethodId ? undefined : input.paymentMethodId
+    );
 
-    const updated = await prisma.expense.update({
-      where: { id },
-      data: {
-        ...(input.expenseDate ? { expenseDate: new Date(input.expenseDate) } : {}),
-        ...(input.categoryId ? { categoryId: input.categoryId } : {}),
-        ...(input.amount !== undefined ? { amount: round2(input.amount) } : {}),
-        ...(input.paymentMethodId ? { paymentMethodId: input.paymentMethodId } : {}),
-        ...(input.reference !== undefined ? { reference: input.reference } : {}),
-        ...(input.description !== undefined ? { description: input.description } : {}),
-        ...(input.attachmentPath !== undefined ? { attachmentPath: input.attachmentPath } : {}),
-      },
-      include: {
-        category: { select: { id: true, name: true } },
-        paymentMethod: { select: { id: true, name: true } },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      await lockRows(tx, 'Expense', [id]);
+      const current = await tx.expense.findUniqueOrThrow({ where: { id }, select: { status: true } });
+      if (current.status !== ExpenseStatus.DRAFT) {
+        throw new AppError(400, 'EXPENSE_NOT_DRAFT', 'Only DRAFT expenses can be edited');
+      }
+      const expense = await tx.expense.update({
+        where: { id },
+        data: {
+          ...(input.expenseDate ? { expenseDate: new Date(input.expenseDate) } : {}),
+          ...(input.categoryId ? { categoryId: input.categoryId } : {}),
+          ...(input.amount !== undefined ? { amount: round2(input.amount) } : {}),
+          ...(input.paymentMethodId ? { paymentMethodId: input.paymentMethodId } : {}),
+          ...(input.reference !== undefined ? { reference: input.reference } : {}),
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(input.attachmentPath !== undefined ? { attachmentPath: input.attachmentPath } : {}),
+        },
+        include: {
+          category: { select: { id: true, name: true } },
+          paymentMethod: { select: { id: true, name: true } },
+        },
+      });
+      await recordAuditEvent(
+        {
+          actorUserId: req.auth!.userId,
+          action: 'EXPENSE_UPDATED',
+          entityType: 'Expense',
+          entityId: id,
+          metadata: { expenseNumber: expense.expenseNumber, amount: Number(expense.amount) },
+          ipAddress: req.ip,
+        },
+        tx
+      );
+      return expense;
     });
 
     res.json({
@@ -237,11 +268,13 @@ expensesRouter.post(
     const id = uuidParam.parse(req.params.id);
     const existing = await prisma.expense.findUnique({ where: { id } });
     if (!existing) throw new NotFoundError('Expense not found');
-    if (existing.status === ExpenseStatus.CANCELLED) {
-      throw new AppError(400, 'ALREADY_CANCELLED', 'Expense is already cancelled');
-    }
 
     const cancelled = await prisma.$transaction(async (tx) => {
+      await lockRows(tx, 'Expense', [id]);
+      const current = await tx.expense.findUniqueOrThrow({ where: { id }, select: { status: true } });
+      if (current.status === ExpenseStatus.CANCELLED) {
+        throw new AppError(400, 'ALREADY_CANCELLED', 'Expense is already cancelled');
+      }
       const exp = await tx.expense.update({
         where: { id },
         data: { status: ExpenseStatus.CANCELLED },

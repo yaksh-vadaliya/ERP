@@ -26,7 +26,8 @@ export const passwordResetRequestSchema = z.object({
 });
 
 export const passwordResetConfirmSchema = z.object({
-  token: z.string().trim().min(16, 'Invalid reset token'),
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
   newPassword: passwordPolicySchema,
 });
 

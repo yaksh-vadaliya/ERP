@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import type { Response } from 'express';
+import { registerFonts, textHeight, writeText } from './pdfText.js';
 
 export interface InvoicePdfData {
   invoiceNumber: string;
@@ -52,129 +53,150 @@ export interface InvoicePdfData {
   }>;
 }
 
-const fmtMoney = (n: number) => `INR ${n.toFixed(2)}`;
+const LEFT = 40;
+const RIGHT = 555;
+const PAGE_END = 755; // the footer goes below this
+const INK = '#0F172A';
+const money = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rupees = (n: number) => `₹${money(n)}`;
 const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
+const COLUMNS = [
+  { title: '#', x: 46, width: 18, align: 'left' },
+  { title: 'Item / HSN', x: 66, width: 160, align: 'left' },
+  { title: 'Qty', x: 230, width: 50, align: 'right' },
+  { title: 'Rate', x: 284, width: 62, align: 'right' },
+  { title: 'Disc', x: 350, width: 46, align: 'right' },
+  { title: 'GST', x: 400, width: 66, align: 'right' },
+  { title: 'Total', x: 470, width: 79, align: 'right' },
+] as const;
+
 export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
-  const doc = new PDFDocument({ size: 'A4', margin: 40 });
+  const doc = new PDFDocument({ size: 'A4', margin: 40, bufferPages: true, info: { Title: `Invoice ${data.invoiceNumber}` } });
+  registerFonts(doc);
 
+  // Numbering prefixes are free text, so keep the file name to safe characters.
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename="${data.invoiceNumber}.pdf"`);
+  res.setHeader('Content-Disposition', `inline; filename="${data.invoiceNumber.replace(/[^\w.-]+/g, '_')}.pdf"`);
   doc.pipe(res);
+  doc.fillColor(INK);
 
-  // Header
-  let headerTop = 40;
-  if (data.business.logoUrl.startsWith('data:image/png;base64,') || data.business.logoUrl.startsWith('data:image/jpeg;base64,')) {
+  // Business, beside its logo if it has one
+  const { business, customer } = data;
+  let businessX = LEFT;
+  if (/^data:image\/(png|jpe?g);base64,/.test(business.logoUrl)) {
     try {
-      const base64 = data.business.logoUrl.split(',')[1];
-      const buf = Buffer.from(base64, 'base64');
-      doc.image(buf, 40, headerTop, { fit: [64, 48] });
+      doc.image(Buffer.from(business.logoUrl.split(',')[1]!, 'base64'), LEFT, 40, { fit: [64, 48] });
+      businessX = 115;
     } catch {
-      // Ignore invalid logo buffer cleanly
+      // A damaged logo should not stop the invoice.
     }
   }
-
-  doc.fontSize(16).font('Helvetica-Bold').text(data.business.businessName, 115, headerTop);
-  doc.fontSize(9).font('Helvetica');
-  if (data.business.legalName) doc.text(data.business.legalName, 115);
-  if (data.business.address) doc.text(data.business.address, 115, undefined, { width: 260 });
-  if (data.business.gstin) doc.text(`GSTIN: ${data.business.gstin}${data.business.stateCode ? ` (State ${data.business.stateCode})` : ''}`, 115);
-  if (data.business.phone || data.business.email) {
-    doc.text([data.business.phone, data.business.email].filter(Boolean).join(' | '), 115);
+  const businessWidth = 370 - businessX;
+  let y = writeText(doc, business.businessName, businessX, 38, { width: businessWidth, size: 16, bold: true }) + 2;
+  for (const text of [
+    business.legalName,
+    business.address,
+    business.gstin && `GSTIN: ${business.gstin}${business.stateCode ? ` (State ${business.stateCode})` : ''}`,
+    [business.phone, business.email].filter(Boolean).join(' | '),
+  ]) {
+    y = writeText(doc, text, businessX, y, { width: businessWidth });
   }
 
-  // Invoice Title Box (Right)
-  doc.fontSize(18).font('Helvetica-Bold').text('TAX INVOICE', 380, 40, { align: 'right' });
-  doc.fontSize(10).font('Helvetica');
-  doc.text(`Invoice #: ${data.invoiceNumber}`, 380, 66, { align: 'right' });
-  doc.text(`Date: ${fmtDate(data.invoiceDate)}`, { align: 'right' });
-  if (data.dueDate) doc.text(`Due Date: ${fmtDate(data.dueDate)}`, { align: 'right' });
-  doc.text(`Status: ${data.status}`, { align: 'right' });
+  // Invoice details
+  const side = { width: RIGHT - 380, align: 'right' } as const;
+  let sideY = writeText(doc, 'TAX INVOICE', 380, 38, { ...side, size: 18, bold: true }) + 2;
+  for (const text of [
+    `Invoice #: ${data.invoiceNumber}`,
+    `Date: ${fmtDate(data.invoiceDate)}`,
+    data.dueDate ? `Due date: ${fmtDate(data.dueDate)}` : '',
+    `Status: ${data.status.replace(/_/g, ' ')}`,
+  ]) {
+    sideY = writeText(doc, text, 380, sideY, { ...side, size: 10 });
+  }
 
-  doc.moveTo(40, 128).lineTo(555, 128).stroke('#CBD5E1');
+  y = Math.max(y, sideY, 90) + 10;
+  doc.moveTo(LEFT, y).lineTo(RIGHT, y).stroke('#CBD5E1');
+  y += 12;
 
-  // Bill To
-  doc.fontSize(9).font('Helvetica-Bold').text('BILL TO:', 40, 140);
-  doc.font('Helvetica').fontSize(10).text(data.customer.name, 40, 154);
-  doc.fontSize(9);
-  if (data.customer.address) doc.text(data.customer.address, 40, undefined, { width: 280 });
-  if (data.customer.phone) doc.text(`Phone: ${data.customer.phone}`);
-  if (data.customer.gstin) doc.text(`GSTIN: ${data.customer.gstin}`);
-  doc.text(
-    `Supply Type: ${data.isInterState ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}`,
-    350,
-    154,
-    { align: 'right' }
-  );
+  // Customer
+  writeText(doc, `Supply type: ${data.isInterState ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}`, 350, y, { width: RIGHT - 350, align: 'right' });
+  y = writeText(doc, 'BILL TO', LEFT, y, { width: 300, bold: true });
+  y = writeText(doc, customer.name, LEFT, y, { width: 300, size: 11, bold: true });
+  for (const text of [customer.address, customer.phone && `Phone: ${customer.phone}`, customer.gstin && `GSTIN: ${customer.gstin}`]) {
+    y = writeText(doc, text, LEFT, y, { width: 300 });
+  }
+  y += 14;
 
-  // Table Header
-  let y = Math.max(doc.y + 18, 220);
-  doc.rect(40, y, 515, 22).fill('#F1F5F9');
-  doc.fillColor('#0F172A').font('Helvetica-Bold').fontSize(8.5);
-  doc.text('#', 46, y + 7, { width: 18 });
-  doc.text('Item / HSN', 66, y + 7, { width: 165 });
-  doc.text('Qty', 235, y + 7, { width: 45, align: 'right' });
-  doc.text('Rate', 284, y + 7, { width: 58, align: 'right' });
-  doc.text('Disc', 346, y + 7, { width: 45, align: 'right' });
-  doc.text('GST', 395, y + 7, { width: 68, align: 'right' });
-  doc.text('Total', 468, y + 7, { width: 80, align: 'right' });
-
-  y += 28;
-  doc.font('Helvetica').fontSize(8.5);
-
-  data.lines.forEach((line, idx) => {
-    if (y > 700) {
-      doc.addPage();
-      y = 50;
+  // Lines. The heading repeats on every page.
+  const heading = () => {
+    doc.rect(LEFT, y, RIGHT - LEFT, 22).fill('#F1F5F9').fillColor(INK);
+    for (const c of COLUMNS) writeText(doc, c.title, c.x, y + 5, { width: c.width, align: c.align, size: 8.5, bold: true });
+    y += 28;
+  };
+  const newPage = () => {
+    doc.addPage();
+    doc.fillColor(INK);
+    y = 40;
+  };
+  heading();
+  data.lines.forEach((line, i) => {
+    const cells = [
+      String(i + 1),
+      `${line.name} (${line.sku})${line.hsnCode ? ` [HSN ${line.hsnCode}]` : ''}`,
+      `${line.quantity} ${line.unitSymbol}`,
+      money(line.unitPrice),
+      money(line.discountAmount),
+      `${line.taxRatePercent}% (${money(line.cgstAmount + line.sgstAmount + line.igstAmount)})`,
+      money(line.lineTotal),
+    ];
+    const height = Math.max(...COLUMNS.map((c, n) => textHeight(doc, cells[n]!, { width: c.width, size: 8.5 })));
+    if (y + height + 10 > PAGE_END) {
+      newPage();
+      heading();
     }
-    const taxSum = line.cgstAmount + line.sgstAmount + line.igstAmount;
-    doc.text(String(idx + 1), 46, y, { width: 18 });
-    doc.text(`${line.name} (${line.sku})${line.hsnCode ? ` [HSN ${line.hsnCode}]` : ''}`, 66, y, { width: 165 });
-    doc.text(`${line.quantity} ${line.unitSymbol}`, 235, y, { width: 45, align: 'right' });
-    doc.text(line.unitPrice.toFixed(2), 284, y, { width: 58, align: 'right' });
-    doc.text(line.discountAmount.toFixed(2), 346, y, { width: 45, align: 'right' });
-    doc.text(`${line.taxRatePercent}% (${taxSum.toFixed(2)})`, 395, y, { width: 68, align: 'right' });
-    doc.text(line.lineTotal.toFixed(2), 468, y, { width: 80, align: 'right' });
-    y += 22;
-    doc.moveTo(40, y - 4).lineTo(555, y - 4).stroke('#E2E8F0');
+    COLUMNS.forEach((c, n) => writeText(doc, cells[n]!, c.x, y, { width: c.width, align: c.align, size: 8.5 }));
+    y += height + 4;
+    doc.moveTo(LEFT, y).lineTo(RIGHT, y).stroke('#E2E8F0');
+    y += 6;
   });
 
-  // Totals
-  y += 12;
-  const summaryRows: Array<[string, string, boolean?]> = [
-    ['Subtotal (Taxable):', fmtMoney(data.subtotal)],
-    ...(data.discountTotal > 0 ? [['Discount:', fmtMoney(data.discountTotal)] as [string, string]] : []),
-    ...(data.isInterState
-      ? [['IGST:', fmtMoney(data.igstTotal)] as [string, string]]
-      : [
-          ['CGST:', fmtMoney(data.cgstTotal)] as [string, string],
-          ['SGST:', fmtMoney(data.sgstTotal)] as [string, string],
-        ]),
-    ...(data.roundOff !== 0 ? [['Round Off:', fmtMoney(data.roundOff)] as [string, string]] : []),
-    ['Grand Total:', fmtMoney(data.grandTotal), true],
-    ['Paid:', fmtMoney(data.paidAmount)],
-    ...(data.creditedAmount > 0 ? [['Credited:', fmtMoney(data.creditedAmount)] as [string, string]] : []),
-    ['Balance Due:', fmtMoney(Math.max(0, data.grandTotal - data.paidAmount - data.creditedAmount)), true],
+  // Totals stay together on one page.
+  const balance = data.status === 'CANCELLED' ? 0 : Math.max(0, Math.round((data.grandTotal - data.paidAmount - data.creditedAmount) * 100) / 100);
+  const totals: Array<[label: string, amount: number, bold?: boolean]> = [
+    ['Taxable amount', data.subtotal],
+    ...(data.isInterState ? ([['IGST', data.igstTotal]] as Array<[string, number]>) : ([['CGST', data.cgstTotal], ['SGST', data.sgstTotal]] as Array<[string, number]>)),
+    ...(data.roundOff !== 0 ? ([['Round off', data.roundOff]] as Array<[string, number]>) : []),
+    ['Grand total', data.grandTotal, true],
+    ['Paid', data.paidAmount],
+    ...(data.creditedAmount > 0 ? ([['Credited', data.creditedAmount]] as Array<[string, number]>) : []),
+    ['Balance due', balance, true],
   ];
-
-  for (const [label, val, bold] of summaryRows) {
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(bold ? 10 : 9);
-    doc.text(label, 350, y, { width: 110, align: 'right' });
-    doc.text(val, 465, y, { width: 85, align: 'right' });
-    y += 16;
+  y += 6;
+  if (y + totals.length * 17 > PAGE_END) newPage();
+  if (data.discountTotal > 0) writeText(doc, `Includes ${rupees(data.discountTotal)} discount`, LEFT, y, { width: 280 });
+  for (const [label, amount, bold] of totals) {
+    const style = { bold, size: bold ? 10.5 : 9, align: 'right' } as const;
+    writeText(doc, label, 320, y, { ...style, width: 110 });
+    writeText(doc, rupees(amount), 435, y, { ...style, width: RIGHT - 441 });
+    y += 17;
   }
 
   if (data.notes) {
     y += 10;
-    doc.font('Helvetica-Bold').fontSize(8.5).text('Notes:', 40, y);
-    doc.font('Helvetica').text(data.notes, 40, y + 12, { width: 320 });
+    if (y + textHeight(doc, data.notes, { width: 515, size: 8.5 }) + 14 > PAGE_END) newPage();
+    y = writeText(doc, 'Notes', LEFT, y, { width: 515, size: 8.5, bold: true });
+    writeText(doc, data.notes, LEFT, y, { width: 515, size: 8.5 });
   }
 
-  if (data.business.invoiceFooter) {
-    doc.font('Helvetica').fontSize(8.5).fillColor('#475569').text(data.business.invoiceFooter, 40, 770, {
-      width: 515,
-      align: 'center',
-    });
+  // Footer and page number on every page. No margin, or writing this low would add a page.
+  const pages = doc.bufferedPageRange().count;
+  for (let page = 0; page < pages; page += 1) {
+    doc.switchToPage(page);
+    doc.page.margins.bottom = 0;
+    doc.fillColor('#475569');
+    writeText(doc, business.invoiceFooter, LEFT, 768, { width: 515, size: 8.5, align: 'center' });
+    if (pages > 1) writeText(doc, `${data.invoiceNumber}, page ${page + 1} of ${pages}`, LEFT, 808, { width: 515, size: 7.5, align: 'center' });
   }
 
   doc.end();

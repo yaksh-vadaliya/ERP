@@ -111,8 +111,31 @@
   backdrop-filter: blur(10px);
 }
 
-.auth-bg {
-  background-color: var(--canvas);
+/* Sign-in page: a ledger sheet, with the red margin rule of a paper account book. */
+.ledger {
+  rotate: -2.5deg;
+}
+
+.ledger-sheet {
+  border-radius: 6px;
+  background: #fffdf8;
+  box-shadow: 0 30px 60px -20px rgba(4, 3, 20, 0.7);
+}
+
+/* Its own layer, because a gradient line turns jagged when the sheet is tilted. */
+.ledger-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 52px;
+  width: 1.5px;
+  background: #f0a3b0;
+  will-change: transform;
+}
+
+.ledger-under {
+  rotate: 4deg;
+  translate: 10px 8px;
+  filter: brightness(0.86);
 }
 
 @media (forced-colors: active) {
@@ -300,6 +323,19 @@ dialog::backdrop {
   main#main-content .surface-card {
     animation: rise 0.45s ease-out backwards;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Written from left to right, one entry after another. */
+  .ledger-line {
+    animation: ledger-write 0.7s ease-out calc(0.5s + var(--i) * 0.55s) backwards;
+  }
+}
+
+@keyframes ledger-write {
+  from { clip-path: inset(0 100% 0 -3.5rem); opacity: 0; }
+  30% { opacity: 1; }
+  to { clip-path: inset(0 0 0 -3.5rem); opacity: 1; }
 }
 
 @keyframes rise {

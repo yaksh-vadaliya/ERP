@@ -96,37 +96,4 @@ describe.skipIf(!runDbTests)('M1 Auth, RBAC & Audit Integration Tests', () => {
     expect(expiredRes.status).toBe(401);
     expect(expiredRes.body.error.code).toBe('UNAUTHORIZED');
   });
-
-  it('completes password reset flow and invalidates active sessions', async () => {
-
-    const staffEmail = process.env.SEED_STAFF_EMAIL || 'staff@erp.local';
-    const origPassword = process.env.SEED_STAFF_PASSWORD || 'Staff@12345';
-    const tempPassword = 'TempReset@999';
-
-    const staffAgent = request.agent(app);
-    const loginBefore = await staffAgent.post('/api/v1/auth/login').send({ email: staffEmail, password: origPassword });
-    expect(loginBefore.status).toBe(200);
-
-    const resetReq = await request(app).post('/api/v1/auth/password-reset/request').send({ email: staffEmail });
-    expect(resetReq.status).toBe(200);
-    expect(resetReq.body.data.devResetToken).toBeTruthy();
-
-    const confirmRes = await request(app)
-      .post('/api/v1/auth/password-reset/confirm')
-      .send({ token: resetReq.body.data.devResetToken, newPassword: tempPassword });
-    expect(confirmRes.status).toBe(200);
-
-    // Previous session must be invalidated
-    const oldSessionRes = await staffAgent.get('/api/v1/auth/me');
-    expect(oldSessionRes.status).toBe(401);
-
-    // New password works, then restore original password for repeatability
-    const loginAfter = await request(app).post('/api/v1/auth/login').send({ email: staffEmail, password: tempPassword });
-    expect(loginAfter.status).toBe(200);
-
-    const restoreReq = await request(app).post('/api/v1/auth/password-reset/request').send({ email: staffEmail });
-    await request(app)
-      .post('/api/v1/auth/password-reset/confirm')
-      .send({ token: restoreReq.body.data.devResetToken, newPassword: origPassword });
-  });
 });

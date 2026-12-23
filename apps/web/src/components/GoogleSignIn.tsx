@@ -77,7 +77,7 @@ export function GoogleSignIn({ disabled, onStart, onSuccess, onFailure }: Props)
   };
 
   return (
-    <div className="mt-5 space-y-5">
+    <div className="mt-6 space-y-6">
       <div className="flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-line" />
         or
@@ -87,7 +87,7 @@ export function GoogleSignIn({ disabled, onStart, onSuccess, onFailure }: Props)
         type="button"
         disabled={disabled}
         onClick={() => void signIn()}
-        className="min-h-12 w-full rounded-xl border border-line-strong/50 bg-surface px-4 py-2.5 text-base font-semibold text-ink hover:bg-soft disabled:opacity-60 transition-colors flex items-center justify-center gap-3"
+        className="min-h-12 w-full rounded-xl border border-line-strong/60 bg-surface px-4 py-2.5 text-base font-semibold text-ink hover:bg-soft active:scale-[0.99] disabled:opacity-60 transition-colors flex items-center justify-center gap-3"
       >
         <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />

@@ -1,107 +1,155 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ApiClientError, apiFetch } from '../lib/api.js';
-import { AuthBackground } from './AuthBackground.js';
+import { AuthError, PasswordField, authButton, authInput } from './AuthFields.js';
+import { AuthLayout } from './AuthLayout.js';
 
+const RESEND_SECONDS = 60;
+
+/** Password reset on one page: ask for a code by email, then enter it with a new password. */
 export function ForgotPasswordForm() {
+  const [step, setStep] = useState<'email' | 'code' | 'done'>('email');
   const [email, setEmail] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ message: string; devResetToken?: string } | null>(null);
+  const [message, setMessage] = useState('');
+  const [wait, setWait] = useState(0);
+  const codeRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    if (step === 'code') codeRef.current?.focus();
+  }, [step]);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  const run = async (work: () => Promise<void>) => {
     setError(null);
+    setBusy(true);
+    try {
+      await work();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to reach the server. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendCode = () =>
+    run(async () => {
+      const res = await apiFetch<{ message: string }>('/auth/password-reset/request', { method: 'POST', body: JSON.stringify({ email }) });
+      setMessage(res.data.message);
+      setCode('');
+      setWait(RESEND_SECONDS);
+      setStep('code');
+    });
+
+  const savePassword = () =>
+    run(async () => {
+      await apiFetch('/auth/password-reset/confirm', { method: 'POST', body: JSON.stringify({ email, code, newPassword }) });
+      setStep('done');
+    });
+
+  const submit = (work: () => Promise<void>) => (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const form = event.currentTarget;
     if (!form.checkValidity()) {
       form.querySelector<HTMLElement>(':invalid')?.focus();
       form.reportValidity();
       return;
     }
+    void work();
+  };
 
-    setSubmitting(true);
-    try {
-      const res = await apiFetch<{ message: string; devResetToken?: string }>('/auth/password-reset/request', {
-        method: 'POST',
-        body: JSON.stringify({ email }),
-      });
-      setResult(res.data);
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Request failed.');
-    } finally {
-      setSubmitting(false);
-    }
+  const titles = { email: 'Reset your password', code: 'Enter your code', done: 'Password changed' };
+  const intros = {
+    email: 'Enter your account email and we will send you a 6-digit code.',
+    code: <span role="status">{message} It works for 10 minutes. Check your spam folder too.</span>,
+    done: 'You can now sign in with your new password. Any other devices have been signed out.',
   };
 
   return (
-    <div className="min-h-screen relative isolate auth-bg flex items-center justify-center px-4 py-10">
-      <AuthBackground />
-      <main className="w-full max-w-md bg-surface border border-line shadow-2xl animate-rise rounded-2xl p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-ink">Reset your password</h1>
-        <p className="mt-1 text-sm text-muted">Enter your account email to request a password reset token.</p>
+    <AuthLayout title={titles[step]} intro={intros[step]}>
+      {error && <AuthError>{error}</AuthError>}
 
-        {error && (
-          <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            ❌ {error}
+      {step === 'email' && (
+        <form onSubmit={submit(sendCode)} className="mt-7 space-y-5" noValidate>
+          <div className="erp-field flex flex-col gap-1.5">
+            <label htmlFor="reset-email" className="text-sm font-semibold text-ink">
+              Email address
+            </label>
+            <input id="reset-email" type="email" autoComplete="email" spellCheck={false} autoCapitalize="none" required value={email} onChange={(e) => setEmail(e.target.value)} className={authInput} />
+            <div className="error-msg">Enter a valid email address.</div>
           </div>
-        )}
+          <button type="submit" disabled={busy} className={authButton}>
+            {busy ? 'Sending...' : 'Send Code'}
+          </button>
+        </form>
+      )}
 
-        {result ? (
-          <div role="status" className="mt-5 space-y-4 rounded-xl border border-line-strong/50 bg-canvas p-4 text-sm text-ink">
-            <p>{result.message}</p>
-            {result.devResetToken && (
-              <div className="rounded-lg bg-surface border border-line p-3 text-xs text-ink break-all">
-                <p className="font-semibold mb-1">Development Reset Link:</p>
-                <a
-                  href={`/reset-password?token=${encodeURIComponent(result.devResetToken)}`}
-                  className="text-muted font-semibold underline"
-                >
-                  Open Password Reset Form
-                </a>
-              </div>
-            )}
-            <a href="/login" className="inline-block font-semibold text-muted hover:underline">
-              Back to Sign In
-            </a>
+      {step === 'code' && (
+        <form onSubmit={submit(savePassword)} className="mt-7 space-y-5" noValidate>
+          <div className="erp-field flex flex-col gap-1.5">
+            <label htmlFor="reset-code" className="text-sm font-semibold text-ink">
+              6-digit code
+            </label>
+            <input
+              ref={codeRef}
+              id="reset-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              pattern="\d{6}"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className={`${authInput} text-center text-2xl font-mono tracking-[0.5em]`}
+            />
+            <div className="error-msg">Enter all 6 digits.</div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
-            <div className="erp-field flex flex-col gap-1.5">
-              <label htmlFor="reset-email" className="text-sm font-semibold text-ink">
-                Email address <span aria-hidden="true" className="text-red-600">*</span>
-              </label>
-              <input
-                id="reset-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                spellCheck={false}
-                autoCapitalize="none"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="min-h-12 w-full rounded-xl border border-line-strong/50 px-3.5 py-2.5 text-base bg-surface"
-              />
-              <div className="error-msg">
-                <span role="img" aria-label="Error">❌</span> Enter a valid email address.
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="min-h-12 w-full rounded-xl bg-primary px-4 py-2.5 text-base font-semibold text-on-strong hover:bg-strong disabled:opacity-60 transition-colors"
-            >
-              {submitting ? 'Sending...' : 'Request Reset'}
+          <PasswordField
+            id="new-password"
+            label="New password"
+            error="The password must meet all the rules above."
+            autoComplete="new-password"
+            minLength={8}
+            pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}"
+            aria-describedby="password-rules"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+          >
+            <p id="password-rules" className="rules-list text-xs text-muted">
+              At least 8 characters, with a capital letter, a small letter, a number and a symbol.
+            </p>
+          </PasswordField>
+          <button type="submit" disabled={busy} className={authButton}>
+            {busy ? 'Saving...' : 'Change Password'}
+          </button>
+          <div className="flex justify-between text-sm">
+            <button type="button" disabled={busy || wait > 0} onClick={() => void sendCode()} className="font-semibold text-muted hover:text-ink hover:underline disabled:no-underline disabled:opacity-60">
+              {wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}
             </button>
+            <button type="button" onClick={() => { setStep('email'); setError(null); }} className="font-semibold text-muted hover:text-ink hover:underline">
+              Change email
+            </button>
+          </div>
+        </form>
+      )}
 
-            <div className="text-center text-sm">
-              <a href="/login" className="text-muted font-semibold hover:underline">
-                Back to Sign In
-              </a>
-            </div>
-          </form>
-        )}
-      </main>
-    </div>
+      {step === 'done' ? (
+        <a href="/login" className={`${authButton} mt-7 inline-flex items-center justify-center`}>
+          Sign In
+        </a>
+      ) : (
+        <p className="mt-6 text-center text-sm">
+          <a href="/login" className="font-semibold text-muted hover:text-ink hover:underline">
+            Back to Sign In
+          </a>
+        </p>
+      )}
+    </AuthLayout>
   );
 }

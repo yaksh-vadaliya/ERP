@@ -25,7 +25,7 @@ declare global {
   }
 }
 
-const sessions = createCache<AuthContext>();
+const sessions = createCache<AuthContext>(undefined, 'access');
 const responses = createCache<unknown>();
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {

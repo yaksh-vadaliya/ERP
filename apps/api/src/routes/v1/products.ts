@@ -8,6 +8,7 @@ import {
   updateProductSchema,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { readSort } from '../../lib/sort.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';
@@ -106,7 +107,14 @@ productsRouter.get(
         where,
         skip,
         take: limit,
-        orderBy: [{ isArchived: 'asc' }, { name: 'asc' }],
+        orderBy: readSort<Prisma.ProductOrderByWithRelationInput>(req, {
+          sku: (dir) => ({ sku: dir }),
+          name: (dir) => ({ name: dir }),
+          category: (dir) => ({ category: { name: dir } }),
+          purchaseCost: (dir) => ({ purchaseCost: dir }),
+          sellingPrice: (dir) => ({ sellingPrice: dir }),
+          currentStock: (dir) => ({ currentStock: dir }),
+        }, [{ isArchived: 'asc' }, { name: 'asc' }]),
         include: {
           category: { select: { id: true, name: true } },
           unit: { select: { id: true, name: true, symbol: true } },

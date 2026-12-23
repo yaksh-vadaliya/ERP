@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
+import { SortHeader } from './SortHeader.js';
 import { Pager, type PageMeta } from './Pager.js';
 import { localDate } from '../lib/date.js';
 
@@ -85,6 +86,8 @@ function SalesInner({
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [creditNotes, setCreditNotes] = useState<CreditNoteRow[]>([]);
   const [pages, setPages] = useState({ invoices: 1, creditNotes: 1 });
+  const [sort, setSort] = useState('');
+  const [dates, setDates] = useState({ from: '', to: '' });
   const [meta, setMeta] = useState<{ invoices?: PageMeta; creditNotes?: PageMeta }>({});
   const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [products, setProducts] = useState<ProductOption[]>([]);
@@ -124,6 +127,9 @@ function SalesInner({
       const invParams = new URLSearchParams({ limit: '50', page: String(pages.invoices) });
       if (q.trim()) invParams.set('search', q.trim());
       if (st) invParams.set('status', st);
+      if (sort) invParams.set('sort', sort);
+      if (dates.from) invParams.set('from', dates.from);
+      if (dates.to) invParams.set('to', dates.to);
 
       const [invRes, cnRes, custRes, prodRes, bizRes] = await Promise.all([
         apiFetch<InvoiceRow[]>(`/sales/invoices?${invParams.toString()}`),
@@ -143,6 +149,12 @@ function SalesInner({
     } finally {
       setLoading(false);
     }
+  };
+
+  const showFirstPage = () => setPages((prev) => ({ ...prev, invoices: 1 }));
+  const changeSort = (order: string) => {
+    setSort(order);
+    showFirstPage();
   };
 
   useEffect(() => {
@@ -389,6 +401,14 @@ function SalesInner({
                   <option value="OVERDUE">Overdue</option>
                   <option value="CANCELLED">Cancelled</option>
                 </select>
+                <label className="flex items-center gap-1.5 text-xs text-muted">
+                  From
+                  <input type="date" value={dates.from} onChange={(e) => { setDates({ ...dates, from: e.target.value }); showFirstPage(); }} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink" />
+                </label>
+                <label className="flex items-center gap-1.5 text-xs text-muted">
+                  To
+                  <input type="date" value={dates.to} onChange={(e) => { setDates({ ...dates, to: e.target.value }); showFirstPage(); }} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink" />
+                </label>
                 <button type="submit" className="min-h-10 px-4 py-1.5 rounded-xl border border-line-strong/50 bg-surface text-sm font-medium text-ink hover:bg-canvas transition-colors">Search</button>
               </form>
             </search>
@@ -399,11 +419,11 @@ function SalesInner({
               <caption id="sales-inv-caption" className="visually-hidden">Sales invoices</caption>
               <thead className="bg-soft border-b border-line text-xs uppercase text-ink">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Invoice #</th>
-                  <th scope="col" className="px-4 py-3">Date</th>
-                  <th scope="col" className="px-4 py-3">Customer</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right">Total</th>
+                  <SortHeader label="Invoice #" field="number" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Date" field="date" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Customer" field="customer" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Status" field="status" sort={sort} onSort={changeSort} />
+                  <SortHeader label="Total" field="total" sort={sort} onSort={changeSort} align="right" />
                   <th scope="col" className="px-4 py-3 text-right">Balance Due</th>
                   <th scope="col" className="px-4 py-3">Actions</th>
                 </tr>

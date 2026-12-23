@@ -8,6 +8,7 @@ import {
   type PermissionKey,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { readSort } from '../../lib/sort.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { ConflictError, NotFoundError } from '../../lib/errors.js';
 import { getCustomerBalances, getSupplierBalances } from '../../lib/ledger.js';
@@ -88,7 +89,11 @@ export function createPartyRouter(config: PartyRouterConfig): Router {
           where,
           skip,
           take: limit,
-          orderBy: [{ isArchived: 'asc' }, { name: 'asc' }],
+          orderBy: readSort<Prisma.CustomerOrderByWithRelationInput>(req, {
+          code: (dir) => ({ code: dir }),
+          name: (dir) => ({ name: dir }),
+          openingBalance: (dir) => ({ openingBalance: dir }),
+        }, [{ isArchived: 'asc' }, { name: 'asc' }]),
         }),
         delegate.count({ where }),
       ]);

@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { PERMISSIONS, updateBusinessSettingsSchema, updateNumberSequenceSchema } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
-import { NotFoundError } from '../../lib/errors.js';
+import { AppError, NotFoundError } from '../../lib/errors.js';
+import { lowestFreeNumber } from '../../lib/sequence.js';
 import { prisma } from '../../lib/prisma.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -96,6 +97,11 @@ settingsRouter.patch(
     const existing = await prisma.numberSequence.findUnique({ where: { docType } });
     if (!existing) {
       throw new NotFoundError('Number sequence not found');
+    }
+    // Going back would repeat a number, and then every new document of this kind would be refused.
+    const lowest = await lowestFreeNumber(prisma, docType, body.prefix);
+    if (body.nextNumber < lowest) {
+      throw new AppError(400, 'NUMBER_ALREADY_USED', `Numbers up to ${lowest - 1} are already used with "${body.prefix}". Use ${lowest} or higher.`);
     }
 
     const updated = await prisma.$transaction(async (tx) => {

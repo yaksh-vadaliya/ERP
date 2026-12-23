@@ -9,27 +9,30 @@ import type { RequestHandler } from 'express';
 const TTL_MS = Number(process.env.CACHE_TTL_SECONDS ?? (process.env.NODE_ENV === 'test' ? 0 : 30)) * 1000;
 const MAX_ENTRIES = 500;
 
-let generation = 0;
-const stores: Array<Map<string, unknown>> = [];
+/** 'data' is emptied by every change; 'access' only by changes to users, roles or sign-ins. */
+type Kind = 'data' | 'access';
+const generation: Record<Kind, number> = { data: 0, access: 0 };
+const stores: Array<{ kind: Kind; entries: Map<string, unknown> }> = [];
+const CHANGES_ACCESS = /^\/api\/v1\/(users|roles|auth)(\/|$)/;
 
-export function clearCaches(): void {
-  generation += 1;
-  stores.forEach((s) => s.clear());
+export function clearCaches(kinds: Kind[] = ['data', 'access']): void {
+  kinds.forEach((kind) => (generation[kind] += 1));
+  stores.filter((s) => kinds.includes(s.kind)).forEach((s) => s.entries.clear());
 }
 
-export function createCache<T>(ttlMs = TTL_MS) {
+export function createCache<T>(ttlMs = TTL_MS, kind: Kind = 'data') {
   const entries = new Map<string, { value: T; expires: number }>();
-  stores.push(entries);
+  stores.push({ kind, entries });
   return {
     get(key: string): T | undefined {
       const hit = entries.get(key);
       return hit && hit.expires > Date.now() ? hit.value : undefined;
     },
     /** Take this before reading the database, and pass it to set(). */
-    mark: () => generation,
+    mark: () => generation[kind],
     set(key: string, value: T, mark: number): void {
       // A write happened while we were reading, so this value may be out of date.
-      if (ttlMs <= 0 || mark !== generation) return;
+      if (ttlMs <= 0 || mark !== generation[kind]) return;
       if (entries.size >= MAX_ENTRIES) entries.clear();
       entries.set(key, { value, expires: Date.now() + ttlMs });
     },
@@ -39,8 +42,9 @@ export function createCache<T>(ttlMs = TTL_MS) {
 /** Empties the caches before and after every request that can change data. */
 export const invalidateOnWrite: RequestHandler = (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS' && !req.path.startsWith('/api/v1/assistant')) {
-    clearCaches();
-    res.on('close', clearCaches);
+    const clear = () => clearCaches(CHANGES_ACCESS.test(req.path.toLowerCase()) ? ['data', 'access'] : ['data']);
+    clear();
+    res.on('close', clear);
   }
   next();
 };

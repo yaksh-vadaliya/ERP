@@ -35,7 +35,7 @@ export async function executeIdempotent<T>(
     data = await prisma.$transaction(async (tx) => {
       const result = await work(tx);
       if (rawKey) {
-        await tx.idempotencyRecord.create({
+        await tx.idempotencyRecord.createMany({
           data: {
             key: rawKey,
             endpoint,

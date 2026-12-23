@@ -7,8 +7,10 @@ import {
   createSalesInvoiceSchema,
   PERMISSIONS,
   updateSalesInvoiceSchema,
+  inOrder,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { readSort } from '../../lib/sort.js';
 import { lockRows } from '../../lib/locks.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, NotFoundError } from '../../lib/errors.js';
@@ -117,6 +119,16 @@ function serializeInvoice(inv: {
   };
 }
 
+function requireDatesInOrder(invoiceDate: string, dueDate?: string): void {
+  if (!inOrder(invoiceDate, dueDate)) throw new AppError(400, 'INVALID_DUE_DATE', 'The due date cannot be before the invoice date');
+}
+
+async function requireSellableProducts(lines: Array<{ productId: string }>): Promise<void> {
+  const ids = [...new Set(lines.map((l) => l.productId))];
+  const found = await prisma.product.count({ where: { id: { in: ids }, isArchived: false, isActive: true } });
+  if (found !== ids.length) throw new AppError(400, 'INVALID_PRODUCT', 'One or more selected products are inactive or archived');
+}
+
 function buildInvoiceTotals(
   lines: z.infer<typeof createSalesInvoiceSchema>['lines'],
   isInterState: boolean,
@@ -210,7 +222,13 @@ salesRouter.get(
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: readSort<Prisma.SalesInvoiceOrderByWithRelationInput>(req, {
+          number: (dir) => ({ invoiceNumber: dir }),
+          date: (dir) => ({ invoiceDate: dir }),
+          customer: (dir) => ({ customer: { name: dir } }),
+          status: (dir) => ({ status: dir }),
+          total: (dir) => ({ grandTotal: dir }),
+        }, [{ createdAt: 'desc' }]),
         include: {
           customer: { select: { id: true, code: true, name: true, stateCode: true, gstin: true } },
         },
@@ -325,13 +343,8 @@ salesRouter.post(
       throw new AppError(400, 'INVALID_CUSTOMER', 'Selected customer is invalid or archived');
     }
 
-    const productIds = Array.from(new Set(input.lines.map((l) => l.productId)));
-    const foundProducts = await prisma.product.findMany({
-      where: { id: { in: productIds }, isArchived: false, isActive: true },
-    });
-    if (foundProducts.length !== productIds.length) {
-      throw new AppError(400, 'INVALID_PRODUCT', 'One or more selected products are inactive or archived');
-    }
+    requireDatesInOrder(input.invoiceDate, input.dueDate);
+    await requireSellableProducts(input.lines);
 
     const isInterState = Boolean(
       settings?.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
@@ -408,6 +421,12 @@ salesRouter.patch(
     if (!customer || customer.isArchived) {
       throw new AppError(400, 'INVALID_CUSTOMER', 'Selected customer is invalid or archived');
     }
+
+    requireDatesInOrder(
+      input.invoiceDate ?? existing.invoiceDate.toISOString().slice(0, 10),
+      input.dueDate ?? existing.dueDate?.toISOString().slice(0, 10)
+    );
+    if (input.lines) await requireSellableProducts(input.lines);
 
     const isInterState = Boolean(
       settings?.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
@@ -490,8 +509,14 @@ salesRouter.post(
       const invoice = await tx.salesInvoice.findUnique({
         where: { id },
         include: {
-          lines: { include: { product: { select: { id: true, sku: true, isActive: true, isArchived: true } } } },
-          customer: true,
+          lines: {
+            include: {
+              product: {
+                select: { id: true, sku: true, name: true, hsnCode: true, isActive: true, isArchived: true, unit: { select: { symbol: true } } },
+              },
+            },
+          },
+          customer: { select: { id: true, code: true, name: true, stateCode: true, gstin: true, isArchived: true } },
         },
       });
       if (!invoice) throw new NotFoundError('Sales invoice not found');
@@ -524,23 +549,14 @@ salesRouter.post(
         });
       }
 
-      const finalized = await tx.salesInvoice.update({
-        where: { id },
-        data: {
-          invoiceNumber,
-          status: SalesInvoiceStatus.ISSUED,
-          finalizedById: req.auth!.userId,
-          finalizedAt: new Date(),
-        },
-        include: {
-          customer: { select: { id: true, code: true, name: true, stateCode: true, gstin: true } },
-          lines: {
-            include: {
-              product: { select: { id: true, sku: true, name: true, hsnCode: true, unit: { select: { symbol: true } } } },
-            },
-          },
-        },
-      });
+      const changes = {
+        invoiceNumber,
+        status: SalesInvoiceStatus.ISSUED,
+        finalizedById: req.auth!.userId,
+        finalizedAt: new Date(),
+      };
+      await tx.salesInvoice.updateMany({ where: { id }, data: changes });
+      const finalized = { ...invoice, ...changes };
 
       await recordAuditEvent(
         {
@@ -879,7 +895,7 @@ salesRouter.post(
             ? SalesInvoiceStatus.PARTIALLY_PAID
             : SalesInvoiceStatus.ISSUED;
 
-      await tx.salesInvoice.update({
+      await tx.salesInvoice.updateMany({
         where: { id: invoice.id },
         data: {
           creditedAmount: finalCreditedAmount,

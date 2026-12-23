@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 
 type LockableTable =
   | 'SalesInvoice'
@@ -8,10 +8,6 @@ type LockableTable =
   | 'GoodsReceipt'
   | 'Expense';
 
-type Lockable = {
-  updateMany(args: { where: { id: string }; data: { lockVersion: { increment: number } } }): Promise<unknown>;
-};
-
 /**
  * Claims records for the surrounding transaction, so a status or balance that is read
  * afterwards cannot be changed by a concurrent request. MongoDB has no row locks, but two
@@ -19,8 +15,10 @@ type Lockable = {
  * runs it again from the start with the new values. Ids that don't exist are ignored.
  */
 export async function lockRows(tx: Prisma.TransactionClient, table: LockableTable, ids: string[]): Promise<void> {
-  const delegate = tx[(table[0]!.toLowerCase() + table.slice(1)) as Uncapitalize<LockableTable>] as unknown as Lockable;
-  for (const id of [...new Set(ids)].sort()) {
-    await delegate.updateMany({ where: { id }, data: { lockVersion: { increment: 1 } } });
-  }
+  if (ids.length === 0) return;
+  // A direct command, because it claims every record in one trip to the database.
+  await (tx as PrismaClient).$runCommandRaw({
+    update: table,
+    updates: [{ q: { _id: { $in: [...new Set(ids)] } }, u: { $inc: { lockVersion: 1 } }, multi: true }],
+  });
 }

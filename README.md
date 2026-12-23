@@ -55,6 +55,27 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
    ```
    Caddy automatically provisions TLS/HTTPS certificates and routes `/api/*` to the Express API and all other traffic to the static Astro web build.
 
+## Password Reset Codes (free with Gmail)
+
+**Forgot password?** emails a 6-digit code. It works for 10 minutes and 5 tries.
+
+1. Turn on [2-Step Verification](https://myaccount.google.com/security) for the Gmail account that will send the codes.
+2. Create an [app password](https://myaccount.google.com/apppasswords) for it. Your normal Gmail password does not work here.
+3. Set `MAIL_USER` (the Gmail address) and `MAIL_PASSWORD` (the app password) in `apps/api/.env`, and restart the API.
+4. Run `npm run mail:check --workspace=@erp/api` to check the settings. It sends nothing.
+
+For another email provider, also set `MAIL_HOST` and `MAIL_PORT`. Without these settings, an administrator resets passwords under **Users & Roles**.
+
+## Super Admin
+
+A `SUPER_ADMIN` has every permission, and other admins cannot deactivate them, change their role, reset their password or hand out the role. Make an existing user the first one with:
+
+```bash
+npm run make-super-admin --workspace=@erp/api -- person@example.com
+```
+
+After that, super admins can appoint others under **Users & Roles**.
+
 ## Google Sign-In (Firebase, optional)
 
 Firebase confirms who someone is. The ERP still decides who may enter and what they can do, so only people already listed under **Users & Roles** can sign in, matched by email. Password sign-in keeps working.
@@ -65,9 +86,21 @@ Firebase confirms who someone is. The ERP still decides who may enter and what t
 4. Put the web app's `projectId` and `apiKey` in `apps/api/.env` as `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY`, then restart the API. Neither is a secret, and no service account key is needed.
 
 ## Database Backup & Restore
+
+Both commands use `DATABASE_URL` and need no extra tools.
+
 ```bash
-chmod +x scripts/backup-db.sh scripts/restore-db.sh
-export DATABASE_URL="mongodb+srv://..."   # needs the MongoDB Database Tools
-./scripts/backup-db.sh ./backups
-./scripts/restore-db.sh ./backups/erp_mvp_YYYYMMDD_HHMMSS.archive.gz
+npm run db:backup --workspace=@erp/api -- backups
+npm run db:restore --workspace=@erp/api -- backups/khatavo_YYYY-MM-DD-HH-MM-SS.jsonl.gz
 ```
+
+- Restore refuses to change a database that already has records. Add `--replace` to delete them first.
+- To restore into a new database, run `db:setup` on it first so it has the right indexes.
+- Backups contain business data and password hashes. Keep them private, and keep a copy away from the server.
+- MongoDB Atlas's free tier makes no backups, so run this daily and before every upgrade. Practise a restore into a separate database from time to time.
+
+## Hosting Notes
+
+- The sample passwords in `.env.example` cannot be used to sign in when `NODE_ENV=production`.
+- Serve the website and the API from the same site over HTTPS, and set `COOKIE_SECURE=true`.
+- The cache and the sign-in limits live in the API's memory. On hosting that runs several copies or stops between requests (such as serverless functions), set `CACHE_TTL_SECONDS=0`, move the limits to a shared store, and wait for the reset code to be sent before answering.

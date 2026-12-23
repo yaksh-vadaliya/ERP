@@ -15,6 +15,13 @@ export class ApiClientError extends Error {
   }
 }
 
+/** For a form with mistakes, says what they are instead of only that there are some. */
+function explain(error: ApiErrorBody['error'] | null): string | undefined {
+  if (error?.code !== 'VALIDATION_ERROR' || !Array.isArray(error.details)) return error?.message;
+  const messages = (error.details as Array<{ message?: string }>).map((d) => d.message).filter(Boolean);
+  return messages.length > 0 ? [...new Set(messages)].slice(0, 3).join('. ') : error.message;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<ApiSuccess<T>> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -35,7 +42,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     throw new ApiClientError(
       response.status,
       errBody?.code || 'REQUEST_FAILED',
-      errBody?.message || `Request failed (${response.status})`,
+      explain(errBody) || `Request failed (${response.status})`,
       errBody?.details
     );
   }

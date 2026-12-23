@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Prisma, StockMovementType } from '@prisma/client';
 import { AppError, NotFoundError } from './errors.js';
 import { round3 } from './money.js';
@@ -45,23 +46,21 @@ export async function applyStockMovement(tx: Prisma.TransactionClient, input: Ap
     );
   }
 
-  await tx.product.update({
-    where: { id: product.id },
-    data: { currentStock: nextStock },
-  });
+  await tx.product.updateMany({ where: { id: product.id }, data: { currentStock: nextStock } });
 
-  const movement = await tx.stockMovement.create({
-    data: {
-      productId: product.id,
-      movementType: input.movementType,
-      quantityDelta: delta,
-      balanceAfter: nextStock,
-      referenceType: input.referenceType ?? '',
-      referenceId: input.referenceId ?? '',
-      reason: input.reason ?? '',
-      actorUserId: input.actorUserId,
-    },
-  });
+  const movement = {
+    id: randomUUID(),
+    createdAt: new Date(),
+    productId: product.id,
+    movementType: input.movementType,
+    quantityDelta: delta,
+    balanceAfter: nextStock,
+    referenceType: input.referenceType ?? '',
+    referenceId: input.referenceId ?? '',
+    reason: input.reason ?? '',
+    actorUserId: input.actorUserId,
+  };
+  await tx.stockMovement.createMany({ data: movement });
 
   return {
     productId: product.id,
