@@ -68,7 +68,14 @@ export function ForgotPasswordForm() {
   const titles = { email: 'Reset your password', code: 'Enter your code', done: 'Password changed' };
   const intros = {
     email: 'Enter your account email and we will send you a 6-digit code.',
-    code: <span role="status">{message} It works for 10 minutes. Check your spam folder too.</span>,
+    code: (
+      <div role="status" className="space-y-2">
+        <p>{message} It works for 10 minutes.</p>
+        <p>
+          <strong className="text-ink">Nothing after a minute?</strong> Check your spam folder and the spelling above. Codes only go to people an administrator has added.
+        </p>
+      </div>
+    ),
     done: 'You can now sign in with your new password. Any other devices have been signed out.',
   };
 

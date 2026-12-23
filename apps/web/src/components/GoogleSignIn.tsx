@@ -13,7 +13,8 @@ interface FirebaseWebConfig {
 const CANCELLED = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled']);
 
 const MESSAGES: Record<string, string> = {
-  'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+  'auth/popup-blocked':
+    'Your browser blocked the Google window. Click the button again. If it still does not open, allow pop-ups for this site, or pause your ad blocker here.',
   'auth/network-request-failed': 'Cannot reach Google. Check your connection and try again.',
   'auth/unauthorized-domain':
     'This web address is not allowed yet. Add it in Firebase under Authentication > Settings > Authorized domains.',
@@ -48,7 +49,13 @@ export function GoogleSignIn({ disabled, onStart, onSuccess, onFailure }: Props)
             persistence: inMemoryPersistence,
             popupRedirectResolver: browserPopupRedirectResolver,
           });
-      if (active) setAuth(ready);
+      if (!active) return;
+      setAuth(ready);
+      // Firebase otherwise fetches Google's helper files only after the click. On a slow
+      // connection that takes seconds, and browsers block a window that opens so late.
+      // Firebase does this itself for Safari, and has no public way to ask for it elsewhere.
+      const internals = ready as unknown as { _popupRedirectResolver?: { _initialize?: (auth: Auth) => Promise<unknown> } };
+      await internals._popupRedirectResolver?._initialize?.(ready);
     })().catch(() => undefined); // The password form still works without it.
     return () => {
       active = false;
