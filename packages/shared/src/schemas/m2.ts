@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { partialForUpdate } from './partial.js';
 
 export const INDIAN_STATES = [
   { code: '01', name: 'Jammu & Kashmir' },
@@ -95,6 +96,8 @@ export const taxRateSchema = z.object({
   isDefault: z.boolean().optional().default(false),
 });
 
+export const updateTaxRateSchema = partialForUpdate(taxRateSchema);
+
 export const simpleMasterNameSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(80),
 });
@@ -124,10 +127,10 @@ const partyBaseSchema = z.object({
 });
 
 export const createCustomerSchema = partyBaseSchema;
-export const updateCustomerSchema = partyBaseSchema.partial();
+export const updateCustomerSchema = partialForUpdate(partyBaseSchema);
 
 export const createSupplierSchema = partyBaseSchema;
-export const updateSupplierSchema = partyBaseSchema.partial();
+export const updateSupplierSchema = partialForUpdate(partyBaseSchema);
 
 export const createProductSchema = z.object({
   sku: z.string().trim().toUpperCase().min(1, 'SKU is required').max(50),
@@ -142,7 +145,7 @@ export const createProductSchema = z.object({
   isActive: z.boolean().optional().default(true),
 });
 
-export const updateProductSchema = createProductSchema.partial();
+export const updateProductSchema = partialForUpdate(createProductSchema);
 
 export const archiveToggleSchema = z.object({
   isArchived: z.boolean(),

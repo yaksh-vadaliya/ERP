@@ -7,6 +7,7 @@ import {
   simpleMasterNameSchema,
   taxRateSchema,
   unitOfMeasureSchema,
+  updateTaxRateSchema,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
@@ -204,7 +205,7 @@ mastersRouter.post(
 mastersRouter.patch(
   '/tax-rates/:id',
   requirePermission(PERMISSIONS.SETTINGS_MANAGE),
-  validateBody(taxRateSchema.partial()),
+  validateBody(updateTaxRateSchema),
   asyncHandler(async (req, res) => {
     const id = uuidParam.parse(req.params.id);
     const body = req.body as Partial<z.infer<typeof taxRateSchema>>;

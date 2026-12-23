@@ -8,6 +8,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
+    // Astro's default target drops the -webkit- prefixes that older Safari versions need.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
   },
   server: {
     port: 4321,

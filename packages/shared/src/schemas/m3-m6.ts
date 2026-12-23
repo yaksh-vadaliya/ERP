@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import { partialForUpdate } from './partial.js';
+
+// Every list needs a limit: Zod checks it before reading the rows, so a huge list cannot use up the server's memory.
+const MAX_ROWS = 1000;
+const MAX_ROWS_MESSAGE = `Use at most ${MAX_ROWS} rows`;
 
 // --- M3: Inventory & Stock Movements ---
 export const STOCK_MOVEMENT_TYPES = [
@@ -35,7 +40,7 @@ export const createPurchaseOrderSchema = z.object({
   expectedDate: z.string().optional().default(''),
   notes: z.string().trim().max(1000).optional().default(''),
   status: z.enum(['DRAFT', 'ORDERED']).optional().default('DRAFT'),
-  lines: z.array(purchaseLineInputSchema).min(1, 'Add at least one line item'),
+  lines: z.array(purchaseLineInputSchema).min(1, 'Add at least one line item').max(MAX_ROWS, MAX_ROWS_MESSAGE),
 });
 
 export const updatePurchaseOrderSchema = z.object({
@@ -43,7 +48,7 @@ export const updatePurchaseOrderSchema = z.object({
   orderDate: z.string().min(1).optional(),
   expectedDate: z.string().optional(),
   notes: z.string().trim().max(1000).optional(),
-  lines: z.array(purchaseLineInputSchema).min(1).optional(),
+  lines: z.array(purchaseLineInputSchema).min(1).max(MAX_ROWS, MAX_ROWS_MESSAGE).optional(),
 });
 
 export const goodsReceiptLineInputSchema = z.object({
@@ -60,7 +65,7 @@ export const confirmGoodsReceiptSchema = z.object({
   receiptDate: z.string().min(1, 'Receipt date is required'),
   supplierInvoiceRef: z.string().trim().max(100).optional().default(''),
   notes: z.string().trim().max(1000).optional().default(''),
-  lines: z.array(goodsReceiptLineInputSchema).min(1, 'Receive at least one line item'),
+  lines: z.array(goodsReceiptLineInputSchema).min(1, 'Receive at least one line item').max(MAX_ROWS, MAX_ROWS_MESSAGE),
 });
 
 export const cancelReasonSchema = z.object({
@@ -82,10 +87,10 @@ export const createSalesInvoiceSchema = z.object({
   invoiceDate: z.string().min(1, 'Invoice date is required'),
   dueDate: z.string().optional().default(''),
   notes: z.string().trim().max(1000).optional().default(''),
-  lines: z.array(salesLineInputSchema).min(1, 'Add at least one line item'),
+  lines: z.array(salesLineInputSchema).min(1, 'Add at least one line item').max(MAX_ROWS, MAX_ROWS_MESSAGE),
 });
 
-export const updateSalesInvoiceSchema = createSalesInvoiceSchema.partial();
+export const updateSalesInvoiceSchema = partialForUpdate(createSalesInvoiceSchema);
 
 export const createCreditNoteSchema = z.object({
   salesInvoiceId: z.string().uuid('Select an invoice'),
@@ -99,7 +104,8 @@ export const createCreditNoteSchema = z.object({
         quantity: z.coerce.number().positive('Quantity must be greater than 0').max(1_000_000),
       })
     )
-    .min(1, 'Select at least one item to credit'),
+    .min(1, 'Select at least one item to credit')
+    .max(MAX_ROWS, MAX_ROWS_MESSAGE),
 });
 
 // --- M6: Payments, Allocations & Expenses ---
@@ -115,7 +121,7 @@ export const createCustomerReceiptSchema = z.object({
   paymentMethodId: z.string().uuid('Select a payment method'),
   reference: z.string().trim().max(100).optional().default(''),
   notes: z.string().trim().max(500).optional().default(''),
-  allocations: z.array(allocationInputSchema).optional().default([]),
+  allocations: z.array(allocationInputSchema).max(MAX_ROWS, MAX_ROWS_MESSAGE).optional().default([]),
 });
 
 export const createSupplierPaymentSchema = z.object({
@@ -125,7 +131,7 @@ export const createSupplierPaymentSchema = z.object({
   paymentMethodId: z.string().uuid('Select a payment method'),
   reference: z.string().trim().max(100).optional().default(''),
   notes: z.string().trim().max(500).optional().default(''),
-  allocations: z.array(allocationInputSchema).optional().default([]),
+  allocations: z.array(allocationInputSchema).max(MAX_ROWS, MAX_ROWS_MESSAGE).optional().default([]),
 });
 
 export const createExpenseSchema = z.object({
@@ -139,7 +145,7 @@ export const createExpenseSchema = z.object({
   postImmediately: z.boolean().optional().default(false),
 });
 
-export const updateExpenseSchema = createExpenseSchema.omit({ postImmediately: true }).partial();
+export const updateExpenseSchema = partialForUpdate(createExpenseSchema.omit({ postImmediately: true }));
 
 export type StockAdjustmentInput = z.infer<typeof stockAdjustmentSchema>;
 export type CreatePurchaseOrderInput = z.infer<typeof createPurchaseOrderSchema>;
