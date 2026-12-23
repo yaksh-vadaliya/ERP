@@ -49,7 +49,7 @@ export const createRoleSchema = z.object({
     .max(40)
     .regex(/^[A-Z0-9_ -]+$/i, 'Role name may only contain letters, numbers, spaces, hyphens, and underscores'),
   description: z.string().trim().max(200).optional().default(''),
-  permissions: z.array(z.enum(permissionValues)).min(1, 'Select at least one permission'),
+  permissions: z.array(z.enum(permissionValues)).max(permissionValues.length).min(1, 'Select at least one permission'),
 });
 
 export const updateRoleSchema = z.object({
@@ -61,7 +61,7 @@ export const updateRoleSchema = z.object({
     .regex(/^[A-Z0-9_ -]+$/i)
     .optional(),
   description: z.string().trim().max(200).optional(),
-  permissions: z.array(z.enum(permissionValues)).optional(),
+  permissions: z.array(z.enum(permissionValues)).max(permissionValues.length).optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
