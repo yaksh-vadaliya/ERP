@@ -8,8 +8,9 @@ function databaseUrl(): string | undefined {
   let url = process.env.DATABASE_URL;
   if (!url) return url;
   for (const [key, value] of [
-    ['maxPoolSize', 8],
-    ['minPoolSize', 4],
+    // On Vercel many copies share the database's connection limit, and idle ones are paused.
+    ['maxPoolSize', process.env.VERCEL ? 5 : 8],
+    ['minPoolSize', process.env.VERCEL ? 0 : 4],
     ['serverSelectionTimeoutMS', 15_000],
     ['connectTimeoutMS', 15_000],
   ] as const) {

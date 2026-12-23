@@ -26,8 +26,13 @@ const envSchema = z.object({
   COOKIE_SECURE: z
     .string()
     .optional()
-    .transform((v) => v === 'true'),
+    .transform((v) => (v === undefined ? Boolean(process.env.VERCEL) : v === 'true')),
 });
 
 export const env = envSchema.parse(process.env);
+
+// Reset codes are protected with this secret, so a live site must have its own.
+if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-')) {
+  throw new Error('Set SESSION_SECRET to a long random value in production');
+}
 export const SESSION_COOKIE_NAME = 'erp_session';

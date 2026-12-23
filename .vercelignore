@@ -1,0 +1,10 @@
+.env
+.env.*
+.claude
+graphify-out
+backups
+apps/api/backups
+docs
+tests
+test-results
+playwright-report

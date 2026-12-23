@@ -4,9 +4,10 @@ import type { RequestHandler } from 'express';
  * Short-lived, in-memory cache so repeat screens don't go back to a distant
  * database. Any write through this API empties it, so people see their own
  * changes at once. Changes made directly in the database show up after the TTL.
- * It assumes a single API process; set CACHE_TTL_SECONDS=0 if you run several.
+ * It assumes a single API process, so it is off on Vercel, which runs several copies.
+ * Set CACHE_TTL_SECONDS=0 on other hosting that does the same.
  */
-const TTL_MS = Number(process.env.CACHE_TTL_SECONDS ?? (process.env.NODE_ENV === 'test' ? 0 : 30)) * 1000;
+const TTL_MS = Number(process.env.CACHE_TTL_SECONDS ?? (process.env.NODE_ENV === 'test' || process.env.VERCEL ? 0 : 30)) * 1000;
 const MAX_ENTRIES = 500;
 
 /** 'data' is emptied by every change; 'access' only by changes to users, roles or sign-ins. */

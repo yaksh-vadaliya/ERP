@@ -13,7 +13,7 @@ import { BSON, MongoClient, type ClientSession, type Db } from 'mongodb';
  * Sign-in sessions and reset links are left out: they are short-lived and should not be kept.
  * The file holds business data and password hashes, so store it somewhere private.
  */
-const SKIP = new Set(['Session', 'PasswordResetToken']);
+const SKIP = new Set(['Session', 'PasswordResetToken', 'RateLimit']);
 
 async function* lines(db: Db, session: ClientSession, counts: Record<string, number>) {
   yield JSON.stringify({ format: 'khatavo-backup', version: 1, createdAt: new Date().toISOString() }) + '\n';

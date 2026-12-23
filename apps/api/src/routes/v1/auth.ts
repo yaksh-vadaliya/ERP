@@ -10,6 +10,7 @@ import {
 } from '@erp/shared';
 import { env, SESSION_COOKIE_NAME } from '../../config/env.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { inBackground } from '../../lib/background.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, UnauthorizedError } from '../../lib/errors.js';
 import { mailEnabled } from '../../lib/mail.js';
@@ -211,10 +212,12 @@ authRouter.post(
     }
 
     // Answered before the work is done: a slower reply would reveal which addresses have an account.
-    prisma.user
-      .findUnique({ where: { email } })
-      .then((user) => (user?.isActive ? issueResetCode(user, req.ip) : undefined))
-      .catch((err: Error) => console.error('[Mail] Reset code was not sent:', err.message));
+    inBackground(
+      prisma.user
+        .findUnique({ where: { email } })
+        .then((user) => (user?.isActive ? issueResetCode(user, req.ip) : undefined)),
+      'Reset code was not sent'
+    );
 
     res.json({ data: { message: `If ${email} has an account, a 6-digit code is on its way to it.` } });
   })

@@ -17,5 +17,10 @@ await prisma.$runCommandRaw({
     },
   ],
 });
+// Sign-in attempt counters delete themselves once their time is up.
+await prisma.$runCommandRaw({
+  createIndexes: 'RateLimit',
+  indexes: [{ key: { resetAt: 1 }, name: 'RateLimit_expiry', expireAfterSeconds: 0 }],
+});
 console.log('Database indexes are ready.');
 await prisma.$disconnect();

@@ -99,8 +99,14 @@ npm run db:restore --workspace=@erp/api -- backups/khatavo_YYYY-MM-DD-HH-MM-SS.j
 - Backups contain business data and password hashes. Keep them private, and keep a copy away from the server.
 - MongoDB Atlas's free tier makes no backups, so run this daily and before every upgrade. Practise a restore into a separate database from time to time.
 
-## Hosting Notes
+## Hosting on Vercel
 
-- The sample passwords in `.env.example` cannot be used to sign in when `NODE_ENV=production`.
-- Serve the website and the API from the same site over HTTPS, and set `COOKIE_SECURE=true`.
-- The cache and the sign-in limits live in the API's memory. On hosting that runs several copies or stops between requests (such as serverless functions), set `CACHE_TTL_SECONDS=0`, move the limits to a shared store, and wait for the reset code to be sent before answering.
+`vercel.json` publishes the website and runs the API as one function at the same address, in Mumbai (`bom1`), next to the database. If the database moves, change `regions` to match.
+
+1. Import the GitHub repository in Vercel. Keep the settings it reads from `vercel.json`.
+2. Add these under **Settings > Environment Variables**: `DATABASE_URL`, `SESSION_SECRET` (long and random), `MAIL_USER`, `MAIL_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`. `npm run vercel:env` writes them to `.env.vercel`, ready to paste.
+3. Deploy, then add the site's address in Firebase under **Authentication > Settings > Authorized domains**.
+4. Atlas must allow connections from anywhere (`0.0.0.0/0`), because Vercel has no fixed address. Use a long database password.
+5. After changing `schema.prisma`, run `npm run db:setup --workspace=@erp/api` against the live database.
+
+The sample passwords in `.env.example` never work when `NODE_ENV=production`.
