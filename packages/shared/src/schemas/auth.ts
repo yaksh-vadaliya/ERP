@@ -17,6 +17,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const firebaseSignInSchema = z.object({
+  idToken: z.string().min(1).max(8192),
+});
+
 export const passwordResetRequestSchema = z.object({
   email: z.string().trim().email('Enter a valid email address').toLowerCase(),
 });

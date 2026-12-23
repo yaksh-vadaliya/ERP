@@ -55,6 +55,15 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
    ```
    Caddy automatically provisions TLS/HTTPS certificates and routes `/api/*` to the Express API and all other traffic to the static Astro web build.
 
+## Google Sign-In (Firebase, optional)
+
+Firebase confirms who someone is. The ERP still decides who may enter and what they can do, so only people already listed under **Users & Roles** can sign in, matched by email. Password sign-in keeps working.
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project on the free Spark plan and add a **Web app**.
+2. Under **Authentication > Sign-in method**, enable **Google**.
+3. Under **Authentication > Settings > Authorized domains**, add `localhost` for development and your real domain for production.
+4. Put the web app's `projectId` and `apiKey` in `apps/api/.env` as `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY`, then restart the API. Neither is a secret, and no service account key is needed.
+
 ## Database Backup & Restore
 ```bash
 chmod +x scripts/backup-db.sh scripts/restore-db.sh

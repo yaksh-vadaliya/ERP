@@ -1,5 +1,7 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
+import type { Prisma } from '@prisma/client';
 import {
+  firebaseSignInSchema,
   loginSchema,
   passwordResetConfirmSchema,
   passwordResetRequestSchema,
@@ -10,6 +12,7 @@ import { env, SESSION_COOKIE_NAME } from '../../config/env.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, UnauthorizedError } from '../../lib/errors.js';
+import { firebaseWebConfig, verifyGoogleSignIn } from '../../lib/firebase.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { prisma } from '../../lib/prisma.js';
 import { generateOpaqueToken, hashOpaqueToken } from '../../lib/tokens.js';
@@ -28,6 +31,67 @@ function buildCookieOptions(expiresAt: Date) {
   };
 }
 
+const withPermissions = {
+  role: { include: { permissions: { include: { permission: true } } } },
+} satisfies Prisma.UserInclude;
+
+type UserWithPermissions = Prisma.UserGetPayload<{ include: typeof withPermissions }>;
+
+/** Creates the session and its cookie. Call it only once the person's identity is proven. */
+async function startSession(
+  req: Request,
+  res: Response,
+  user: UserWithPermissions,
+  method: 'password' | 'google'
+): Promise<AuthenticatedUser> {
+  if (!user.isActive) {
+    throw new UnauthorizedError('Your account has been deactivated. Contact an administrator.');
+  }
+
+  const rawToken = generateOpaqueToken(32);
+  const tokenHash = hashOpaqueToken(rawToken);
+  const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 60 * 60 * 1000);
+
+  // Side by side, not in a transaction: each step would otherwise be another
+  // round trip to the database.
+  await Promise.all([
+    prisma.session.create({
+      data: {
+        userId: user.id,
+        tokenHash,
+        expiresAt,
+        userAgent: req.get('user-agent') ?? null,
+        ipAddress: req.ip ?? null,
+      },
+    }),
+    prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+      select: { id: true },
+    }),
+    recordAuditEvent({
+      actorUserId: user.id,
+      action: 'AUTH_LOGIN',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { role: user.role.name, method },
+      ipAddress: req.ip,
+    }),
+  ]);
+
+  res.cookie(SESSION_COOKIE_NAME, rawToken, buildCookieOptions(expiresAt));
+
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    roleId: user.roleId,
+    roleName: user.role.name,
+    permissions: user.role.permissions.map((rp) => rp.permission.key as PermissionKey),
+    sessionExpiresAt: expiresAt.toISOString(),
+  };
+}
+
 authRouter.post(
   '/login',
   validateBody(loginSchema),
@@ -36,15 +100,7 @@ authRouter.post(
 
     const user = await prisma.user.findUnique({
       where: { email },
-      include: {
-        role: {
-          include: {
-            permissions: {
-              include: { permission: true },
-            },
-          },
-        },
-      },
+      include: withPermissions,
     });
 
     if (!user || !(await verifyPassword(user.passwordHash, password))) {
@@ -58,54 +114,35 @@ authRouter.post(
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    if (!user.isActive) {
-      throw new UnauthorizedError('Your account has been deactivated. Contact an administrator.');
+    res.json({ data: await startSession(req, res, user, 'password') });
+  })
+);
+
+/** Tells the sign-in page whether to offer Google. */
+authRouter.get('/providers', (_req, res) => {
+  res.json({ data: { google: firebaseWebConfig } });
+});
+
+authRouter.post(
+  '/google',
+  validateBody(firebaseSignInSchema),
+  asyncHandler(async (req, res) => {
+    const email = await verifyGoogleSignIn((req.body as { idToken: string }).idToken);
+    const user = await prisma.user.findUnique({ where: { email }, include: withPermissions });
+
+    // Google proves who someone is, not that they may come in: an administrator adds them first.
+    if (!user) {
+      await recordAuditEvent({
+        action: 'AUTH_LOGIN_FAILED',
+        entityType: 'User',
+        entityId: email,
+        metadata: { email, method: 'google' },
+        ipAddress: req.ip,
+      });
+      throw new AppError(403, 'NO_ACCOUNT', `${email} is not a user here yet. Ask an administrator to add it under Users & Roles.`);
     }
 
-    const rawToken = generateOpaqueToken(32);
-    const tokenHash = hashOpaqueToken(rawToken);
-    const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 60 * 60 * 1000);
-
-    // Side by side, not in a transaction: each step would otherwise be another
-    // round trip to the database.
-    await Promise.all([
-      prisma.session.create({
-        data: {
-          userId: user.id,
-          tokenHash,
-          expiresAt,
-          userAgent: req.get('user-agent') ?? null,
-          ipAddress: req.ip ?? null,
-        },
-      }),
-      prisma.user.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date() },
-        select: { id: true },
-      }),
-      recordAuditEvent({
-        actorUserId: user.id,
-        action: 'AUTH_LOGIN',
-        entityType: 'User',
-        entityId: user.id,
-        metadata: { role: user.role.name },
-        ipAddress: req.ip,
-      }),
-    ]);
-
-    res.cookie(SESSION_COOKIE_NAME, rawToken, buildCookieOptions(expiresAt));
-
-    const payload: AuthenticatedUser = {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      roleId: user.roleId,
-      roleName: user.role.name,
-      permissions: user.role.permissions.map((rp) => rp.permission.key as PermissionKey),
-      sessionExpiresAt: expiresAt.toISOString(),
-    };
-
-    res.json({ data: payload });
+    res.json({ data: await startSession(req, res, user, 'google') });
   })
 );
 

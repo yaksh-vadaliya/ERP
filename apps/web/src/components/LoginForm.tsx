@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AuthBackground } from './AuthBackground.js';
+import { GoogleSignIn } from './GoogleSignIn.js';
 import { cacheUser } from '../lib/session.js';
 
 export function LoginForm() {
@@ -17,6 +18,11 @@ export function LoginForm() {
     if (emailRef.current?.value) setEmail(emailRef.current.value);
     if (passwordRef.current?.value) setPassword(passwordRef.current.value);
   }, []);
+
+  const enter = (user: AuthenticatedUser) => {
+    cacheUser(user);
+    window.location.replace('/');
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,8 +42,7 @@ export function LoginForm() {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      cacheUser(res.data);
-      window.location.replace('/');
+      enter(res.data);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
@@ -146,6 +151,19 @@ export function LoginForm() {
               {submitting ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
+
+          <GoogleSignIn
+            disabled={submitting}
+            onStart={() => {
+              setServerError(null);
+              setSubmitting(true);
+            }}
+            onSuccess={enter}
+            onFailure={(message) => {
+              setServerError(message);
+              setSubmitting(false);
+            }}
+          />
         </div>
       </main>
     </div>
