@@ -1,7 +1,7 @@
 # Small Business ERP (MVP) — Database ER Diagram & REST API Outline
 
 **Milestone:** M0 (Discovery & Design)  
-**Database:** PostgreSQL 16 + Prisma ORM
+**Database:** MongoDB + Prisma ORM
 
 ---
 
@@ -51,7 +51,9 @@ erDiagram
 
 ---
 
-## 2. Core Data Schema Design (PostgreSQL / Prisma)
+## 2. Core Data Schema Design (MongoDB / Prisma)
+
+Each entity is a MongoDB collection. `DECIMAL(12,2)` and `DECIMAL(12,3)` below give a field's precision: the values are stored as whole numbers (hundredths or thousandths), so totals stay exact. `FK` marks a reference to another collection.
 
 ### 2.1 Auth, RBAC & Settings
 - **`User`**: `id (uuid PK)`, `email (unique)`, `passwordHash`, `fullName`, `roleId (FK)`, `isActive`, `lastLoginAt`, `createdAt`, `updatedAt`

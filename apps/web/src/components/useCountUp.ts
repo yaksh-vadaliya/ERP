@@ -11,7 +11,8 @@ export function useCountUp(target: number, duration = 900): number {
     let frame = 0;
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      // The first frame's timestamp can be slightly before `start`.
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
       setValue(t === 1 ? target : target * (1 - (1 - t) ** 3));
       if (t < 1) frame = requestAnimationFrame(step);
     };

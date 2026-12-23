@@ -19,22 +19,15 @@ export function getStockStatus(currentStock: number, reorderLevel: number): 'OUT
 }
 
 /**
- * Locks the target product row inside an active transaction, validates non-negative stock,
- * updates Product.currentStock, and records an immutable StockMovement entry.
+ * Validates non-negative stock, updates Product.currentStock, and records an immutable
+ * StockMovement entry. If another transaction changes the product first, the update below
+ * conflicts and the whole transaction runs again (see lib/prisma.ts).
  */
 export async function applyStockMovement(tx: Prisma.TransactionClient, input: ApplyStockInput) {
-  const lockedRows = await tx.$queryRaw<
-    Array<{
-      id: string;
-      sku: string;
-      name: string;
-      currentStock: Prisma.Decimal;
-      reorderLevel: Prisma.Decimal;
-      isArchived: boolean;
-    }>
-  >`SELECT id, sku, name, "currentStock", "reorderLevel", "isArchived" FROM "Product" WHERE id = ${input.productId} FOR UPDATE`;
-
-  const product = lockedRows[0];
+  const product = await tx.product.findUnique({
+    where: { id: input.productId },
+    select: { id: true, sku: true, name: true, currentStock: true, reorderLevel: true },
+  });
   if (!product) {
     throw new NotFoundError('Product not found');
   }

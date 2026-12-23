@@ -28,7 +28,7 @@ interface PartyRecord {
   stateCode: string;
   gstin: string;
   notes: string;
-  openingBalance: Prisma.Decimal;
+  openingBalance: number;
   isArchived: boolean;
   createdAt: Date;
   updatedAt: Date;

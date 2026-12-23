@@ -1,16 +1,18 @@
+// Float fields hold whole numbers: money and percentages in hundredths, quantities in
+// thousandths. src/lib/fixedPoint.ts converts them, so always use the client from
+// src/lib/prisma.ts. Defaults here are stored values (5000 means a quantity of 5).
+
 generator client {
-  provider        = "prisma-client-js"
-  // Loads related records with one JOIN query instead of one query per relation.
-  previewFeatures = ["relationJoins"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model Role {
-  id          String           @id @default(uuid())
+  id          String           @id @default(uuid()) @map("_id")
   name        String           @unique
   description String           @default("")
   isSystem    Boolean          @default(false)
@@ -21,7 +23,7 @@ model Role {
 }
 
 model Permission {
-  id          String           @id @default(uuid())
+  id          String           @id @default(uuid()) @map("_id")
   key         String           @unique
   module      String
   description String           @default("")
@@ -29,24 +31,25 @@ model Permission {
 }
 
 model RolePermission {
+  id           String     @id @default(uuid()) @map("_id")
   roleId       String
   permissionId String
   role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
-  @@id([roleId, permissionId])
+  @@unique([roleId, permissionId])
 }
 
 model User {
-  id                  String               @id @default(uuid())
-  email               String               @unique
-  passwordHash        String
-  fullName            String
-  roleId              String
-  isActive            Boolean              @default(true)
-  lastLoginAt         DateTime?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  id                     String               @id @default(uuid()) @map("_id")
+  email                  String               @unique
+  passwordHash           String
+  fullName               String
+  roleId                 String
+  isActive               Boolean              @default(true)
+  lastLoginAt            DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
   role                   Role                 @relation(fields: [roleId], references: [id])
   sessions               Session[]
   passwordResetTokens    PasswordResetToken[]
@@ -63,7 +66,7 @@ model User {
 }
 
 model Session {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @map("_id")
   userId    String
   tokenHash String   @unique
   expiresAt DateTime
@@ -77,7 +80,7 @@ model Session {
 }
 
 model PasswordResetToken {
-  id        String    @id @default(uuid())
+  id        String    @id @default(uuid()) @map("_id")
   userId    String
   tokenHash String    @unique
   expiresAt DateTime
@@ -90,7 +93,7 @@ model PasswordResetToken {
 }
 
 model BusinessSettings {
-  id                  String   @id @default("default")
+  id                  String   @id @default("default") @map("_id")
   businessName        String   @default("My Small Business")
   legalName           String   @default("")
   gstin               String   @default("")
@@ -102,7 +105,7 @@ model BusinessSettings {
   invoiceFooter       String   @default("Thank you for your business.")
   currencyCode        String   @default("INR")
   timezone            String   @default("Asia/Kolkata")
-  defaultReorderLevel Decimal  @default(5) @db.Decimal(12, 3)
+  defaultReorderLevel Float    @default(5000)
   enableRoundOff      Boolean  @default(false)
   updatedAt           DateTime @updatedAt
 }
@@ -120,7 +123,7 @@ enum DocumentType {
 }
 
 model NumberSequence {
-  id         String       @id @default(uuid())
+  id         String       @id @default(uuid()) @map("_id")
   docType    DocumentType @unique
   prefix     String
   nextNumber Int          @default(1)
@@ -129,7 +132,7 @@ model NumberSequence {
 }
 
 model AuditEvent {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   actorUserId String?
   action      String
   entityType  String
@@ -145,7 +148,7 @@ model AuditEvent {
 }
 
 model IdempotencyRecord {
-  id             String   @id @default(uuid())
+  id             String   @id @default(uuid()) @map("_id")
   key            String   @unique
   endpoint       String
   userId         String?
@@ -157,9 +160,9 @@ model IdempotencyRecord {
 }
 
 model TaxRate {
-  id          String    @id @default(uuid())
+  id          String    @id @default(uuid()) @map("_id")
   name        String    @unique
-  ratePercent Decimal   @db.Decimal(5, 2)
+  ratePercent Float
   isDefault   Boolean   @default(false)
   isArchived  Boolean   @default(false)
   createdAt   DateTime  @default(now())
@@ -168,7 +171,7 @@ model TaxRate {
 }
 
 model PaymentMethod {
-  id               String            @id @default(uuid())
+  id               String            @id @default(uuid()) @map("_id")
   name             String            @unique
   isSystem         Boolean           @default(false)
   isArchived       Boolean           @default(false)
@@ -180,7 +183,7 @@ model PaymentMethod {
 }
 
 model Category {
-  id         String    @id @default(uuid())
+  id         String    @id @default(uuid()) @map("_id")
   name       String    @unique
   isArchived Boolean   @default(false)
   createdAt  DateTime  @default(now())
@@ -189,7 +192,7 @@ model Category {
 }
 
 model UnitOfMeasure {
-  id         String    @id @default(uuid())
+  id         String    @id @default(uuid()) @map("_id")
   name       String
   symbol     String    @unique
   isArchived Boolean   @default(false)
@@ -199,7 +202,7 @@ model UnitOfMeasure {
 }
 
 model ExpenseCategory {
-  id         String    @id @default(uuid())
+  id         String    @id @default(uuid()) @map("_id")
   name       String    @unique
   isArchived Boolean   @default(false)
   createdAt  DateTime  @default(now())
@@ -208,7 +211,7 @@ model ExpenseCategory {
 }
 
 model Customer {
-  id             String            @id @default(uuid())
+  id             String            @id @default(uuid()) @map("_id")
   code           String            @unique
   name           String
   contactPerson  String            @default("")
@@ -218,7 +221,7 @@ model Customer {
   stateCode      String            @default("")
   gstin          String            @default("")
   notes          String            @default("")
-  openingBalance Decimal           @default(0) @db.Decimal(12, 2)
+  openingBalance Float             @default(0)
   isArchived     Boolean           @default(false)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
@@ -232,7 +235,7 @@ model Customer {
 }
 
 model Supplier {
-  id             String            @id @default(uuid())
+  id             String            @id @default(uuid()) @map("_id")
   code           String            @unique
   name           String
   contactPerson  String            @default("")
@@ -242,7 +245,7 @@ model Supplier {
   stateCode      String            @default("")
   gstin          String            @default("")
   notes          String            @default("")
-  openingBalance Decimal           @default(0) @db.Decimal(12, 2)
+  openingBalance Float             @default(0)
   isArchived     Boolean           @default(false)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
@@ -256,17 +259,17 @@ model Supplier {
 }
 
 model Product {
-  id                 String              @id @default(uuid())
+  id                 String              @id @default(uuid()) @map("_id")
   sku                String              @unique
   name               String
   categoryId         String
   unitId             String
   taxRateId          String
   hsnCode            String              @default("")
-  purchaseCost       Decimal             @db.Decimal(12, 2)
-  sellingPrice       Decimal             @db.Decimal(12, 2)
-  currentStock       Decimal             @default(0) @db.Decimal(12, 3)
-  reorderLevel       Decimal             @default(5) @db.Decimal(12, 3)
+  purchaseCost       Float
+  sellingPrice       Float
+  currentStock       Float               @default(0)
+  reorderLevel       Float               @default(5000)
   isActive           Boolean             @default(true)
   isArchived         Boolean             @default(false)
   createdAt          DateTime            @default(now())
@@ -295,11 +298,11 @@ enum StockMovementType {
 }
 
 model StockMovement {
-  id            String            @id @default(uuid())
+  id            String            @id @default(uuid()) @map("_id")
   productId     String
   movementType  StockMovementType
-  quantityDelta Decimal           @db.Decimal(12, 3)
-  balanceAfter  Decimal           @db.Decimal(12, 3)
+  quantityDelta Float
+  balanceAfter  Float
   referenceType String            @default("")
   referenceId   String            @default("")
   reason        String            @default("")
@@ -322,16 +325,17 @@ enum PurchaseOrderStatus {
 }
 
 model PurchaseOrder {
-  id            String              @id @default(uuid())
+  id            String              @id @default(uuid()) @map("_id")
+  lockVersion   Int                 @default(0) // see src/lib/locks.ts
   poNumber      String              @unique
   supplierId    String
-  orderDate     DateTime            @db.Date
-  expectedDate  DateTime?           @db.Date
+  orderDate     DateTime
+  expectedDate  DateTime?
   status        PurchaseOrderStatus @default(DRAFT)
-  subtotal      Decimal             @default(0) @db.Decimal(12, 2)
-  discountTotal Decimal             @default(0) @db.Decimal(12, 2)
-  taxTotal      Decimal             @default(0) @db.Decimal(12, 2)
-  grandTotal    Decimal             @default(0) @db.Decimal(12, 2)
+  subtotal      Float               @default(0)
+  discountTotal Float               @default(0)
+  taxTotal      Float               @default(0)
+  grandTotal    Float               @default(0)
   notes         String              @default("")
   cancelReason  String              @default("")
   createdById   String
@@ -347,16 +351,16 @@ model PurchaseOrder {
 }
 
 model PurchaseOrderLine {
-  id                String             @id @default(uuid())
+  id                String             @id @default(uuid()) @map("_id")
   purchaseOrderId   String
   productId         String
-  orderedQty        Decimal            @db.Decimal(12, 3)
-  receivedQty       Decimal            @default(0) @db.Decimal(12, 3)
-  unitCost          Decimal            @db.Decimal(12, 2)
-  discountAmount    Decimal            @default(0) @db.Decimal(12, 2)
-  taxRatePercent    Decimal            @db.Decimal(5, 2)
-  taxAmount         Decimal            @db.Decimal(12, 2)
-  lineTotal         Decimal            @db.Decimal(12, 2)
+  orderedQty        Float
+  receivedQty       Float              @default(0)
+  unitCost          Float
+  discountAmount    Float              @default(0)
+  taxRatePercent    Float
+  taxAmount         Float
+  lineTotal         Float
   purchaseOrder     PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   product           Product            @relation(fields: [productId], references: [id])
   goodsReceiptLines GoodsReceiptLine[]
@@ -370,17 +374,18 @@ enum GoodsReceiptStatus {
 }
 
 model GoodsReceipt {
-  id                 String              @id @default(uuid())
+  id                 String              @id @default(uuid()) @map("_id")
+  lockVersion        Int                 @default(0) // see src/lib/locks.ts
   receiptNumber      String              @unique
   purchaseOrderId    String?
   supplierId         String
-  receiptDate        DateTime            @db.Date
+  receiptDate        DateTime
   supplierInvoiceRef String              @default("")
   status             GoodsReceiptStatus  @default(CONFIRMED)
-  subtotal           Decimal             @db.Decimal(12, 2)
-  taxTotal           Decimal             @db.Decimal(12, 2)
-  grandTotal         Decimal             @db.Decimal(12, 2)
-  paidAmount         Decimal             @default(0) @db.Decimal(12, 2)
+  subtotal           Float
+  taxTotal           Float
+  grandTotal         Float
+  paidAmount         Float               @default(0)
   notes              String              @default("")
   receivedById       String
   createdAt          DateTime            @default(now())
@@ -395,15 +400,15 @@ model GoodsReceipt {
 }
 
 model GoodsReceiptLine {
-  id                  String             @id @default(uuid())
+  id                  String             @id @default(uuid()) @map("_id")
   goodsReceiptId      String
   purchaseOrderLineId String?
   productId           String
-  receivedQty         Decimal            @db.Decimal(12, 3)
-  unitCost            Decimal            @db.Decimal(12, 2)
-  taxRatePercent      Decimal            @db.Decimal(5, 2)
-  taxAmount           Decimal            @db.Decimal(12, 2)
-  lineTotal           Decimal            @db.Decimal(12, 2)
+  receivedQty         Float
+  unitCost            Float
+  taxRatePercent      Float
+  taxAmount           Float
+  lineTotal           Float
   goodsReceipt        GoodsReceipt       @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
   purchaseOrderLine   PurchaseOrderLine? @relation(fields: [purchaseOrderLineId], references: [id])
   product             Product            @relation(fields: [productId], references: [id])
@@ -420,22 +425,23 @@ enum SalesInvoiceStatus {
 }
 
 model SalesInvoice {
-  id              String              @id @default(uuid())
-  invoiceNumber   String?             @unique
+  id              String              @id @default(uuid()) @map("_id")
+  lockVersion     Int                 @default(0) // see src/lib/locks.ts
+  invoiceNumber   String? // unique once set: see prisma/setup.ts
   customerId      String
-  invoiceDate     DateTime            @db.Date
-  dueDate         DateTime?           @db.Date
+  invoiceDate     DateTime
+  dueDate         DateTime?
   status          SalesInvoiceStatus  @default(DRAFT)
   isInterState    Boolean             @default(false)
-  subtotal        Decimal             @default(0) @db.Decimal(12, 2)
-  discountTotal   Decimal             @default(0) @db.Decimal(12, 2)
-  cgstTotal       Decimal             @default(0) @db.Decimal(12, 2)
-  sgstTotal       Decimal             @default(0) @db.Decimal(12, 2)
-  igstTotal       Decimal             @default(0) @db.Decimal(12, 2)
-  roundOff        Decimal             @default(0) @db.Decimal(12, 2)
-  grandTotal      Decimal             @default(0) @db.Decimal(12, 2)
-  paidAmount      Decimal             @default(0) @db.Decimal(12, 2)
-  creditedAmount  Decimal             @default(0) @db.Decimal(12, 2)
+  subtotal        Float               @default(0)
+  discountTotal   Float               @default(0)
+  cgstTotal       Float               @default(0)
+  sgstTotal       Float               @default(0)
+  igstTotal       Float               @default(0)
+  roundOff        Float               @default(0)
+  grandTotal      Float               @default(0)
+  paidAmount      Float               @default(0)
+  creditedAmount  Float               @default(0)
   notes           String              @default("")
   cancelledReason String              @default("")
   createdById     String
@@ -456,18 +462,18 @@ model SalesInvoice {
 }
 
 model SalesInvoiceLine {
-  id              String           @id @default(uuid())
+  id              String           @id @default(uuid()) @map("_id")
   invoiceId       String
   productId       String
   description     String           @default("")
-  quantity        Decimal          @db.Decimal(12, 3)
-  unitPrice       Decimal          @db.Decimal(12, 2)
-  discountAmount  Decimal          @default(0) @db.Decimal(12, 2)
-  taxRatePercent  Decimal          @db.Decimal(5, 2)
-  cgstAmount      Decimal          @default(0) @db.Decimal(12, 2)
-  sgstAmount      Decimal          @default(0) @db.Decimal(12, 2)
-  igstAmount      Decimal          @default(0) @db.Decimal(12, 2)
-  lineTotal       Decimal          @db.Decimal(12, 2)
+  quantity        Float
+  unitPrice       Float
+  discountAmount  Float            @default(0)
+  taxRatePercent  Float
+  cgstAmount      Float            @default(0)
+  sgstAmount      Float            @default(0)
+  igstAmount      Float            @default(0)
+  lineTotal       Float
   invoice         SalesInvoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   product         Product          @relation(fields: [productId], references: [id])
   creditNoteLines CreditNoteLine[]
@@ -476,18 +482,18 @@ model SalesInvoiceLine {
 }
 
 model CreditNote {
-  id               String           @id @default(uuid())
+  id               String           @id @default(uuid()) @map("_id")
   creditNoteNumber String           @unique
   salesInvoiceId   String
   customerId       String
-  issueDate        DateTime         @db.Date
+  issueDate        DateTime
   reason           String
   restockItems     Boolean          @default(true)
-  subtotal         Decimal          @db.Decimal(12, 2)
-  cgstTotal        Decimal          @default(0) @db.Decimal(12, 2)
-  sgstTotal        Decimal          @default(0) @db.Decimal(12, 2)
-  igstTotal        Decimal          @default(0) @db.Decimal(12, 2)
-  grandTotal       Decimal          @db.Decimal(12, 2)
+  subtotal         Float
+  cgstTotal        Float            @default(0)
+  sgstTotal        Float            @default(0)
+  igstTotal        Float            @default(0)
+  grandTotal       Float
   createdById      String
   createdAt        DateTime         @default(now())
   salesInvoice     SalesInvoice     @relation(fields: [salesInvoiceId], references: [id])
@@ -500,17 +506,17 @@ model CreditNote {
 }
 
 model CreditNoteLine {
-  id             String           @id @default(uuid())
+  id             String           @id @default(uuid()) @map("_id")
   creditNoteId   String
   invoiceLineId  String
   productId      String
-  quantity       Decimal          @db.Decimal(12, 3)
-  unitPrice      Decimal          @db.Decimal(12, 2)
-  taxRatePercent Decimal          @db.Decimal(5, 2)
-  cgstAmount     Decimal          @default(0) @db.Decimal(12, 2)
-  sgstAmount     Decimal          @default(0) @db.Decimal(12, 2)
-  igstAmount     Decimal          @default(0) @db.Decimal(12, 2)
-  lineTotal      Decimal          @db.Decimal(12, 2)
+  quantity       Float
+  unitPrice      Float
+  taxRatePercent Float
+  cgstAmount     Float            @default(0)
+  sgstAmount     Float            @default(0)
+  igstAmount     Float            @default(0)
+  lineTotal      Float
   creditNote     CreditNote       @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
   invoiceLine    SalesInvoiceLine @relation(fields: [invoiceLineId], references: [id])
   product        Product          @relation(fields: [productId], references: [id])
@@ -524,11 +530,12 @@ enum PaymentPostingStatus {
 }
 
 model CustomerReceipt {
-  id              String               @id @default(uuid())
+  id              String               @id @default(uuid()) @map("_id")
+  lockVersion     Int                  @default(0) // see src/lib/locks.ts
   receiptNumber   String               @unique
   customerId      String
-  receiptDate     DateTime             @db.Date
-  amount          Decimal              @db.Decimal(12, 2)
+  receiptDate     DateTime
+  amount          Float
   paymentMethodId String
   reference       String               @default("")
   notes           String               @default("")
@@ -546,10 +553,10 @@ model CustomerReceipt {
 }
 
 model ReceiptAllocation {
-  id              String          @id @default(uuid())
+  id              String          @id @default(uuid()) @map("_id")
   receiptId       String
   invoiceId       String
-  allocatedAmount Decimal         @db.Decimal(12, 2)
+  allocatedAmount Float
   receipt         CustomerReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
   invoice         SalesInvoice    @relation(fields: [invoiceId], references: [id])
 
@@ -558,11 +565,12 @@ model ReceiptAllocation {
 }
 
 model SupplierPayment {
-  id              String               @id @default(uuid())
+  id              String               @id @default(uuid()) @map("_id")
+  lockVersion     Int                  @default(0) // see src/lib/locks.ts
   paymentNumber   String               @unique
   supplierId      String
-  paymentDate     DateTime             @db.Date
-  amount          Decimal              @db.Decimal(12, 2)
+  paymentDate     DateTime
+  amount          Float
   paymentMethodId String
   reference       String               @default("")
   notes           String               @default("")
@@ -580,10 +588,10 @@ model SupplierPayment {
 }
 
 model PaymentAllocation {
-  id              String          @id @default(uuid())
+  id              String          @id @default(uuid()) @map("_id")
   paymentId       String
   goodsReceiptId  String
-  allocatedAmount Decimal         @db.Decimal(12, 2)
+  allocatedAmount Float
   payment         SupplierPayment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   goodsReceipt    GoodsReceipt    @relation(fields: [goodsReceiptId], references: [id])
 
@@ -598,11 +606,12 @@ enum ExpenseStatus {
 }
 
 model Expense {
-  id              String          @id @default(uuid())
+  id              String          @id @default(uuid()) @map("_id")
+  lockVersion     Int             @default(0) // see src/lib/locks.ts
   expenseNumber   String          @unique
-  expenseDate     DateTime        @db.Date
+  expenseDate     DateTime
   categoryId      String
-  amount          Decimal         @db.Decimal(12, 2)
+  amount          Float
   paymentMethodId String
   reference       String          @default("")
   description     String

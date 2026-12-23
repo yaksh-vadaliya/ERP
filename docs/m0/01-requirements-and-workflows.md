@@ -10,7 +10,7 @@
 
 | Area | Decision |
 | --- | --- |
-| **Tech Stack** | Monorepo (`apps/web`, `apps/api`, `packages/shared`); **Frontend:** Astro + React (TypeScript) + Tailwind CSS; **Backend:** Node.js + Express + TypeScript; **Database:** PostgreSQL + Prisma (via Docker Compose for local dev); **Auth:** HTTP-only secure cookie sessions + Argon2 password hashing; **Testing:** Vitest, Supertest, Playwright |
+| **Tech Stack** | Monorepo (`apps/web`, `apps/api`, `packages/shared`); **Frontend:** Astro + React (TypeScript) + Tailwind CSS; **Backend:** Node.js + Express + TypeScript; **Database:** MongoDB + Prisma (MongoDB Atlas, or Docker Compose for local dev); **Auth:** HTTP-only secure cookie sessions + Argon2 password hashing; **Testing:** Vitest, Supertest, Playwright |
 | **Business Scope** | Single business entity, single inventory location, single currency (**INR `₹`**, locale `en-IN`, timezone `Asia/Kolkata`) |
 | **Tax / GST Rules** | Per-item configurable GST tax rate. **Intra-state** (Business state == Party state, or party state unspecified) splits tax evenly into **CGST + SGST**. **Inter-state** (Business state != Party state) applies **IGST**. Tax-exclusive unit pricing with line-level discount. |
 | **Rounding Rules** | Monetary storage in `DECIMAL(12, 2)` and quantities in `DECIMAL(12, 3)`. Intermediate line calculations use exact decimal arithmetic (`decimal.js`) rounded half-up to 2 decimal places per line; optional invoice grand-total round-off field (nearest rupee or exact 2 decimals, configurable in Business Settings). |

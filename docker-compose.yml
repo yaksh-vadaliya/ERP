@@ -1,21 +1,19 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: erp_postgres
+  mongo:
+    image: mongo:8
+    container_name: erp_mongo
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: erp
-      POSTGRES_PASSWORD: erp_dev_password
-      POSTGRES_DB: erp_mvp
+    # Transactions need a replica set, even with one member.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
-      - "5432:5432"
+      - "127.0.0.1:27017:27017"
     volumes:
-      - erp_pgdata:/var/lib/postgresql/data
+      - erp_mongodata:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U erp -d erp_mvp"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"]
       interval: 5s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      retries: 10
 
 volumes:
-  erp_pgdata:
+  erp_mongodata:

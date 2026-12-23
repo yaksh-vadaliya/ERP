@@ -32,17 +32,17 @@ function serializeProduct(p: {
   unitId: string;
   taxRateId: string;
   hsnCode: string;
-  purchaseCost: Prisma.Decimal;
-  sellingPrice: Prisma.Decimal;
-  currentStock: Prisma.Decimal;
-  reorderLevel: Prisma.Decimal;
+  purchaseCost: number;
+  sellingPrice: number;
+  currentStock: number;
+  reorderLevel: number;
   isActive: boolean;
   isArchived: boolean;
   createdAt: Date;
   updatedAt: Date;
   category?: { id: string; name: string };
   unit?: { id: string; name: string; symbol: string };
-  taxRate?: { id: string; name: string; ratePercent: Prisma.Decimal };
+  taxRate?: { id: string; name: string; ratePercent: number };
 }) {
   const currentStock = Number(p.currentStock);
   const reorderLevel = Number(p.reorderLevel);

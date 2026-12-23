@@ -7,7 +7,7 @@ export const healthRouter = Router();
 healthRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$runCommandRaw({ ping: 1 });
     res.json({
       data: {
         status: 'ok',

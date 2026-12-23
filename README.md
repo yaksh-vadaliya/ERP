@@ -4,7 +4,7 @@ Browser-based ERP application for managing customers, suppliers, products, inven
 
 ## Architecture
 - **Frontend (`apps/web`)**: Astro 5 + React 19 + TypeScript + Tailwind CSS
-- **Backend (`apps/api`)**: Node.js + Express + TypeScript + Prisma + PostgreSQL 16 + Argon2id + PDFKit
+- **Backend (`apps/api`)**: Node.js + Express + TypeScript + Prisma + MongoDB + Argon2id + PDFKit
 - **Shared (`packages/shared`)**: Canonical RBAC permission keys, Zod validation schemas, Indian GST state codes, and shared TypeScript API types
 
 ## Local Development Setup
@@ -13,15 +13,15 @@ Browser-based ERP application for managing customers, suppliers, products, inven
    ```bash
    npm install
    ```
-2. **Start PostgreSQL:**
+2. **Get a MongoDB database** (it must be a replica set):
    - Via Docker: `docker compose up -d`
-   - Or local Homebrew PostgreSQL 16 on port `5433`
+   - Or a MongoDB Atlas cluster. Save its address with `./scripts/set-database-url.sh`
 3. **Configure environment (`apps/api/.env`):**
    Copy [.env.example](.env.example) to `apps/api/.env` and verify `DATABASE_URL`, `SESSION_SECRET`, and `CORS_ORIGIN`.
-4. **Migrate & seed database:**
+4. **Set up & seed database:**
    ```bash
    npm run build --workspace=@erp/shared
-   npm run prisma:migrate --workspace=@erp/api
+   npm run db:setup --workspace=@erp/api
    npm run prisma:seed --workspace=@erp/api
    ```
 5. **Start local servers:**
@@ -44,7 +44,7 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
 
 ## Production Deployment (HTTPS with Caddy)
 1. Provision a server with Docker & Docker Compose and point your DNS `A` record to it.
-2. Export `ERP_DOMAIN`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, and a 32+ char `SESSION_SECRET`.
+2. Export `ERP_DOMAIN`, `DATABASE_URL`, and a 32+ char `SESSION_SECRET`.
 3. Launch the production stack:
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
@@ -58,6 +58,7 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
 ## Database Backup & Restore
 ```bash
 chmod +x scripts/backup-db.sh scripts/restore-db.sh
+export DATABASE_URL="mongodb+srv://..."   # needs the MongoDB Database Tools
 ./scripts/backup-db.sh ./backups
-./scripts/restore-db.sh ./backups/erp_mvp_YYYYMMDD_HHMMSS.dump
+./scripts/restore-db.sh ./backups/erp_mvp_YYYYMMDD_HHMMSS.archive.gz
 ```

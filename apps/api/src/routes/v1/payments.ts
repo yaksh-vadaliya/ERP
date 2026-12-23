@@ -99,10 +99,8 @@ paymentsRouter.post(
     const input = req.body as z.infer<typeof createCustomerReceiptSchema>;
 
     await executeIdempotent(req, res, 201, async (tx) => {
-      const [customer, method] = await Promise.all([
-        tx.customer.findUnique({ where: { id: input.customerId } }),
-        tx.paymentMethod.findUnique({ where: { id: input.paymentMethodId } }),
-      ]);
+      const customer = await tx.customer.findUnique({ where: { id: input.customerId } });
+      const method = await tx.paymentMethod.findUnique({ where: { id: input.paymentMethodId } });
       if (!customer || customer.isArchived) throw new AppError(400, 'INVALID_CUSTOMER', 'Invalid or archived customer');
       if (!method || method.isArchived) throw new AppError(400, 'INVALID_METHOD', 'Invalid payment method');
 
@@ -312,10 +310,8 @@ paymentsRouter.post(
     const input = req.body as z.infer<typeof createSupplierPaymentSchema>;
 
     await executeIdempotent(req, res, 201, async (tx) => {
-      const [supplier, method] = await Promise.all([
-        tx.supplier.findUnique({ where: { id: input.supplierId } }),
-        tx.paymentMethod.findUnique({ where: { id: input.paymentMethodId } }),
-      ]);
+      const supplier = await tx.supplier.findUnique({ where: { id: input.supplierId } });
+      const method = await tx.paymentMethod.findUnique({ where: { id: input.paymentMethodId } });
       if (!supplier || supplier.isArchived) throw new AppError(400, 'INVALID_SUPPLIER', 'Invalid or archived supplier');
       if (!method || method.isArchived) throw new AppError(400, 'INVALID_METHOD', 'Invalid payment method');
 

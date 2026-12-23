@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { prisma } from './prisma.js';
 
 export interface AuditInput {
@@ -20,7 +20,7 @@ export async function recordAuditEvent(
       action: input.action,
       entityType: input.entityType,
       entityId: input.entityId,
-      metadata: (input.metadata ?? Prisma.JsonNull) as Prisma.InputJsonValue,
+      metadata: (input.metadata ?? null) as Prisma.InputJsonValue | null,
       ipAddress: input.ipAddress ?? null,
     },
   });

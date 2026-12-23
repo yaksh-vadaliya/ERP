@@ -1,9 +1,8 @@
 import 'dotenv/config';
 import argon2 from 'argon2';
-import { DocumentType, PrismaClient } from '@prisma/client';
+import { DocumentType, type PrismaClient } from '@prisma/client';
 import { DEFAULT_STAFF_PERMISSIONS, PERMISSION_CATALOG } from '@erp/shared';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma.js';
 
 export async function seedDatabase(client: PrismaClient = prisma) {
   // 1. Upsert all canonical permissions
@@ -32,10 +31,15 @@ export async function seedDatabase(client: PrismaClient = prisma) {
   });
 
   // Ensure ADMIN always has every permission
-  await client.rolePermission.createMany({
-    data: allPermissions.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
-    skipDuplicates: true,
-  });
+  const adminHas = new Set(
+    (await client.rolePermission.findMany({ where: { roleId: adminRole.id } })).map((rp) => rp.permissionId)
+  );
+  const missing = allPermissions.filter((p) => !adminHas.has(p.id));
+  if (missing.length > 0) {
+    await client.rolePermission.createMany({
+      data: missing.map((p) => ({ roleId: adminRole.id, permissionId: p.id })),
+    });
+  }
 
   // Seed STAFF defaults only if it currently has no permissions assigned
   const existingStaffPermCount = await client.rolePermission.count({ where: { roleId: staffRole.id } });
@@ -45,7 +49,6 @@ export async function seedDatabase(client: PrismaClient = prisma) {
     );
     await client.rolePermission.createMany({
       data: staffIds.map((permissionId) => ({ roleId: staffRole.id, permissionId })),
-      skipDuplicates: true,
     });
   }
 

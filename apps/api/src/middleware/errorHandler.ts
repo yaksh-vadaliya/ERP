@@ -56,10 +56,18 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // Many people changed the same records at once, and every retry lost the race.
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
+    res.status(503).json({
+      error: { code: 'BUSY', message: 'These records are being changed by someone else. Please try again.' },
+    });
+    return;
+  }
+
   // The database is down, unreachable or out of free connections.
   if (
     err instanceof Prisma.PrismaClientInitializationError ||
-    (err instanceof Prisma.PrismaClientKnownRequestError && ['P1001', 'P1002', 'P1017', 'P2024'].includes(err.code))
+    (err instanceof Prisma.PrismaClientKnownRequestError && ['P1001', 'P1002', 'P1017', 'P2010', 'P2024'].includes(err.code))
   ) {
     console.error('[Database unavailable]', err.message);
     res.status(503).json({

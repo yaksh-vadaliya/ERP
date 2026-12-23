@@ -32,10 +32,10 @@ function serializePurchaseOrder(po: {
   orderDate: Date;
   expectedDate: Date | null;
   status: PurchaseOrderStatus;
-  subtotal: Prisma.Decimal;
-  discountTotal: Prisma.Decimal;
-  taxTotal: Prisma.Decimal;
-  grandTotal: Prisma.Decimal;
+  subtotal: number;
+  discountTotal: number;
+  taxTotal: number;
+  grandTotal: number;
   notes: string;
   cancelReason: string;
   createdAt: Date;
@@ -44,13 +44,13 @@ function serializePurchaseOrder(po: {
   lines?: Array<{
     id: string;
     productId: string;
-    orderedQty: Prisma.Decimal;
-    receivedQty: Prisma.Decimal;
-    unitCost: Prisma.Decimal;
-    discountAmount: Prisma.Decimal;
-    taxRatePercent: Prisma.Decimal;
-    taxAmount: Prisma.Decimal;
-    lineTotal: Prisma.Decimal;
+    orderedQty: number;
+    receivedQty: number;
+    unitCost: number;
+    discountAmount: number;
+    taxRatePercent: number;
+    taxAmount: number;
+    lineTotal: number;
     product?: { id: string; sku: string; name: string; unit?: { symbol: string } };
   }>;
 }) {
@@ -504,7 +504,7 @@ purchasesRouter.post(
 
       if (input.purchaseOrderId) await lockRows(tx, 'PurchaseOrder', [input.purchaseOrderId]);
 
-      let po: { id: string; poNumber: string; supplierId: string; status: PurchaseOrderStatus; lines: Array<{ id: string; productId: string; orderedQty: Prisma.Decimal; receivedQty: Prisma.Decimal; discountAmount: Prisma.Decimal }> } | null = null;
+      let po: { id: string; poNumber: string; supplierId: string; status: PurchaseOrderStatus; lines: Array<{ id: string; productId: string; orderedQty: number; receivedQty: number; discountAmount: number }> } | null = null;
       if (input.purchaseOrderId) {
         po = await tx.purchaseOrder.findUnique({
           where: { id: input.purchaseOrderId },
