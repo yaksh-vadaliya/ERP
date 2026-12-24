@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
@@ -229,14 +230,14 @@ function ExpensesInner({ canManage, canPost }: { canManage: boolean; canPost: bo
             </thead>
             <tbody className="divide-y divide-line/70">
               {loading ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted">Loading expenses...</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted"><Writing label="Loading expenses" /></td></tr>
               ) : rows.length === 0 ? (
                 <tr><td colSpan={8} className="px-4 py-8 text-center text-muted">No expenses found.</td></tr>
               ) : (
                 rows.map((e) => (
                   <tr key={e.id} className="hover:bg-canvas/60 transition-colors">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{e.expenseNumber}</td>
-                    <td className="px-4 py-3 text-xs text-muted">{e.expenseDate}</td>
+                    <td className="date px-4 py-3 text-xs text-muted">{e.expenseDate}</td>
                     <td className="px-4 py-3 text-ink">{e.category.name}</td>
                     <td className="px-4 py-3 text-ink">{e.description}</td>
                     <td className="px-4 py-3 text-xs text-muted">{e.paymentMethod.name}</td>

@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS, type PermissionKey } from '@erp/shared';
@@ -304,7 +305,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-muted">
-                    Loading {pluralLabel.toLowerCase()}...
+                    <Writing label={`Loading ${pluralLabel.toLowerCase()}`} />
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
@@ -643,7 +644,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             <div className="space-y-2">
               <h3 className="text-sm font-semibold text-ink">Transaction Ledger</h3>
               {ledgerLoading ? (
-                <p className="text-xs text-muted">Loading ledger...</p>
+                <Writing label="Loading ledger" />
               ) : !ledgerData || ledgerData.entries.length === 0 ? (
                 <p className="text-xs text-muted">No posted transactions yet.</p>
               ) : (
@@ -662,7 +663,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                     <tbody className="divide-y divide-line/70">
                       {ledgerData.entries.map((e, i) => (
                         <tr key={`${e.reference}-${i}`} className="hover:bg-canvas/60">
-                          <td className="px-3 py-2 whitespace-nowrap">{e.date}</td>
+                          <td className="date px-3 py-2 whitespace-nowrap">{e.date}</td>
                           <td className="px-3 py-2">{e.type} <span className="text-muted">({e.status})</span></td>
                           <td className="px-3 py-2 font-mono">{e.reference}</td>
                           <td className="px-3 py-2 text-right">{e.debit > 0 ? formatInr(e.debit) : '—'}</td>

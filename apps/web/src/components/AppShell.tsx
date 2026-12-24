@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AssistantWidget } from './AssistantWidget.js';
 import ClickSpark from './reactbits/ClickSpark.js';
 import GradientText from './reactbits/GradientText.js';
-import { AppBackground } from './AppBackground.js';
+import { CannotOpen, LoadingScreen } from './LoadingScreen.js';
 import { ThemeToggle } from './ThemeToggle.js';
 import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
@@ -42,6 +42,7 @@ interface AppShellProps {
 export function AppShell({ pageTitle, activePath, requiredPermission, children }: AppShellProps) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [problem, setProblem] = useState<string | null>(null);
   const [drawerExpanded, setDrawerExpanded] = useState(false);
 
   const drawerRef = useRef<HTMLDialogElement>(null);
@@ -69,6 +70,8 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           window.location.replace('/login');
           return;
         }
+        // With a remembered user the screen is already open, and shows its own errors.
+        setProblem(err instanceof ApiClientError ? err.message : 'Check your internet connection, then try again.');
         setLoading(false);
       });
     return () => {
@@ -151,27 +154,13 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-canvas text-ink">
-        <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-surface border border-line shadow-sm">
-          <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
-          <p className="text-sm font-medium">Loading workspace...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
+  if (!user) return problem ? <CannotOpen message={problem} /> : <LoadingScreen />;
 
   const permittedNavItems = NAV_ITEMS.filter((item) => user.permissions.includes(item.permission));
   const isAuthorized = !requiredPermission || user.permissions.includes(requiredPermission);
 
   return (
     <div className="relative isolate min-h-screen flex bg-canvas text-ink">
-      <AppBackground />
       <a href="#main-content" className="visually-hidden skip-link">
         Skip to main content
       </a>
@@ -181,7 +170,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-primary/60">
           <img src="/logo.svg" alt="" className="h-8 w-8" />
           <a href="/" className="text-base font-semibold tracking-tight text-on-strong">
-            <GradientText colors={['#f4f3ff', '#67e8f9', '#c4b5fd']} animationSpeed={6}>Khatavo</GradientText>
+            <GradientText colors={['#f1f8f2', '#f2b33d', '#a7dcc3']} animationSpeed={6}>Khatavo</GradientText>
           </a>
         </div>
         <nav aria-label="Primary" className="flex-1 px-3 py-4 overflow-y-auto">
@@ -282,7 +271,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
       </dialog>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="notebook flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-surface/90 backdrop-blur border-b border-line px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-10">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -297,7 +286,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <h1 id="main-heading" tabIndex={-1} className="text-lg sm:text-xl font-bold tracking-tight text-ink truncate">
+            <h1 id="main-heading" tabIndex={-1} className="book-title text-xl sm:text-2xl text-ink truncate lg:pl-5">
               {pageTitle}
             </h1>
           </div>
@@ -318,8 +307,8 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-          <ClickSpark sparkColor={['#7c5cff', '#06b6d4']} sparkSize={9} sparkRadius={18}>
+        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:pl-11 max-w-7xl w-full mx-auto">
+          <ClickSpark sparkColor={['#0e6b4f', '#f2b33d']} sparkSize={9} sparkRadius={18}>
           {isAuthorized ? (
             children(user)
           ) : (

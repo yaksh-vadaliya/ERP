@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey, isFullAccessRole, roleLevel } from '@erp/shared';
@@ -301,9 +302,7 @@ function UsersAndRolesInner({ myRole }: { myRole: string }) {
               <tbody className="divide-y divide-line/70">
                 {loading ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-muted">
-                      Loading users...
-                    </td>
+                    <td colSpan={5} className="px-4 py-6 text-center text-muted"><Writing label="Loading users" /></td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>

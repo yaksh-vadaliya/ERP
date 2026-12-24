@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
@@ -430,7 +431,7 @@ function SalesInner({
               </thead>
               <tbody className="divide-y divide-line/70">
                 {loading ? (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">Loading invoices...</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted"><Writing label="Loading invoices" /></td></tr>
                 ) : invoices.length === 0 ? (
                   <tr><td colSpan={7} className="px-4 py-8 text-center text-muted">No invoices found.</td></tr>
                 ) : (
@@ -441,7 +442,7 @@ function SalesInner({
                           {inv.invoiceNumber ?? 'DRAFT'}
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted">{inv.invoiceDate}</td>
+                      <td className="date px-4 py-3 text-xs text-muted">{inv.invoiceDate}</td>
                       <td className="px-4 py-3 font-medium text-ink">{inv.customer.name}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${inv.isOverdue ? 'bg-red-100 text-red-800' : inv.status === 'PAID' ? 'bg-soft-strong text-ink' : 'bg-canvas border border-line text-muted'}`}>
@@ -495,7 +496,7 @@ function SalesInner({
                     <tr key={cn.id} className="hover:bg-canvas/60 transition-colors">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{cn.creditNoteNumber}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted">{cn.salesInvoice.invoiceNumber ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs text-muted">{cn.issueDate}</td>
+                      <td className="date px-4 py-3 text-xs text-muted">{cn.issueDate}</td>
                       <td className="px-4 py-3 font-medium text-ink">{cn.customer.name}</td>
                       <td className="px-4 py-3 text-xs text-muted">{cn.restockItems ? 'Yes' : 'No'}</td>
                       <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(cn.grandTotal)}</td>

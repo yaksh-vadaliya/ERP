@@ -12,6 +12,7 @@
   "dependencies": {
     "@astrojs/react": "^7.1.11",
     "@erp/shared": "*",
+    "@fontsource/rozha-one": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "firebase": "^13.5.1",

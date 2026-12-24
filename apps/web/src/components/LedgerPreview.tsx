@@ -16,26 +16,26 @@ export function LedgerPreview() {
     <div aria-hidden="true" className="ledger relative w-full max-w-md select-none">
       <div className="ledger-sheet ledger-under absolute inset-0" />
       <div className="ledger-sheet relative pt-5 pb-4 pr-5 pl-15">
-        <div className="flex items-baseline justify-between text-[#17153b]">
+        <div className="flex items-baseline justify-between text-[#10241d]">
           <span className="text-sm font-bold">December</span>
-          <span className="text-xs text-[#6b6890]">Page 42</span>
+          <span className="text-xs text-[#5b6f65]">Page 42</span>
         </div>
         <ul className="mt-2">
           {ENTRIES.map((entry, i) => {
             balance += entry.amount;
             return (
-              <li key={entry.name} className="ledger-line relative flex h-14 items-center gap-3 border-b border-[#c9d8f5]" style={{ '--i': i } as CSSProperties}>
-                <span className="absolute -left-13 w-10 whitespace-nowrap text-right text-[11px] text-[#6b6890]">{entry.date}</span>
+              <li key={entry.name} className="ledger-line relative flex h-14 items-center gap-3 border-b border-[#c5dccd]" style={{ '--i': i } as CSSProperties}>
+                <span className="absolute -left-13 w-10 whitespace-nowrap text-right text-[11px] text-[#5b6f65]">{entry.date}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#17153b]">{entry.name}</span>
-                  <span className="block truncate text-xs text-[#6b6890]">{entry.note}</span>
+                  <span className="block truncate text-sm font-semibold text-[#10241d]">{entry.name}</span>
+                  <span className="block truncate text-xs text-[#5b6f65]">{entry.note}</span>
                 </span>
                 <span className={`text-sm font-semibold tabular-nums ${entry.amount < 0 ? 'text-[#b4233f]' : 'text-[#0b7a5b]'}`}>{rupees(entry.amount)}</span>
               </li>
             );
           })}
         </ul>
-        <div className="ledger-line flex items-center justify-between pt-3 text-[#17153b]" style={{ '--i': ENTRIES.length } as CSSProperties}>
+        <div className="ledger-line flex items-center justify-between pt-3 text-[#10241d]" style={{ '--i': ENTRIES.length } as CSSProperties}>
           <span className="text-sm font-bold">Balance</span>
           <span className="text-lg font-bold tabular-nums">{rupees(balance)}</span>
         </div>

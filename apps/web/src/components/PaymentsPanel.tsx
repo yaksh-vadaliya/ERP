@@ -264,7 +264,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                 {receipts.map((r) => (
                   <tr key={r.id} className="hover:bg-canvas/60 transition-colors">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{r.receiptNumber}</td>
-                    <td className="px-4 py-3 text-xs text-muted">{r.receiptDate}</td>
+                    <td className="date px-4 py-3 text-xs text-muted">{r.receiptDate}</td>
                     <td className="px-4 py-3 font-medium text-ink">{r.customer.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{r.paymentMethod.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{r.reference || '—'}</td>
@@ -309,7 +309,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                 {supplierPayments.map((p) => (
                   <tr key={p.id} className="hover:bg-canvas/60 transition-colors">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{p.paymentNumber}</td>
-                    <td className="px-4 py-3 text-xs text-muted">{p.paymentDate}</td>
+                    <td className="date px-4 py-3 text-xs text-muted">{p.paymentDate}</td>
                     <td className="px-4 py-3 font-medium text-ink">{p.supplier.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{p.paymentMethod.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{p.reference || '—'}</td>

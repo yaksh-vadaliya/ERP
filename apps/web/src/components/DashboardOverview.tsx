@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useState } from 'react';
 import { PERMISSIONS, type AuthenticatedUser } from '@erp/shared';
@@ -58,7 +59,7 @@ function KpiCard({ dark, className, children }: { dark?: boolean; className: str
   return (
     <SpotlightCard
       theme={onDark ? 'dark' : 'light'}
-      spotlightColor={onDark ? '#67e8f9' : '#6d5ae6'}
+      spotlightColor={onDark ? '#f2b33d' : '#0e6b4f'}
       intensity={0.18}
       style={{ '--spotlight-card-surface': dark ? 'var(--strong)' : 'var(--card)', '--spotlight-card-border': 'var(--line)', '--spotlight-card-shadow': 'var(--card-shadow)' } as React.CSSProperties}
       className={`animate-rise rounded-2xl p-5 transition-transform hover:-translate-y-0.5 ${className}`}
@@ -138,7 +139,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
       {loading || !summary ? (
-        <p className="text-sm text-muted">Loading dashboard summary...</p>
+        <Writing label="Loading dashboard summary" />
       ) : (
         <>
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

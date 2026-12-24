@@ -8,7 +8,7 @@ export function Card({ className = '', style, ...rest }: SpotlightCardProps) {
   return (
     <SpotlightCard
       theme={dark ? 'dark' : 'light'}
-      spotlightColor={dark ? '#8b7dff' : '#6d5ae6'}
+      spotlightColor={dark ? '#4fc79b' : '#0e6b4f'}
       intensity={dark ? 0.14 : 0.08}
       spotlightSize={320}
       flare={false}

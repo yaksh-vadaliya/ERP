@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS } from '@erp/shared';
@@ -278,7 +279,7 @@ function SettingsInner() {
   };
 
   if (loading || !biz) {
-    return <p className="text-sm text-muted">Loading settings...</p>;
+    return <Writing label="Loading settings" />;
   }
 
   return (
@@ -317,7 +318,7 @@ function SettingsInner() {
       )}
 
       {tab === 'business' && (
-        <form onSubmit={handleSaveBusiness} className="rounded-2xl p-6 space-y-5">
+        <form onSubmit={handleSaveBusiness} className="rounded-2xl border border-line bg-surface shadow-[var(--card-shadow)] p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
               <label htmlFor="biz-name" className="text-sm font-medium text-ink">Business Name *</label>

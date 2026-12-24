@@ -5,42 +5,42 @@
 /* Named colours. Components use these, so light and dark only differ here. */
 :root {
   color-scheme: light;
-  --ink: #17153b;
-  --muted: #57557a;
-  --canvas: #f5f5fd;
+  --ink: #10241d;
+  --muted: #4b6056;
+  --canvas: #eef4ee;
   --surface: #ffffff;
-  --card: rgba(255, 255, 255, 0.86);
-  --card-shadow: 0 1px 2px rgba(23, 21, 59, 0.05), 0 16px 36px -22px rgba(79, 70, 229, 0.35);
-  --line: #e3e1f4;
-  --line-strong: #bdb9e4;
-  --soft: #eeecfd;
-  --soft-strong: #e2defc;
-  --primary: #5b46e5;
-  --strong: #1d1a4a;
-  --strong-hover: #2c2868;
-  --strong-deep: #141236;
-  --on-strong: #f4f3ff;
-  --on-strong-muted: #c7c4ee;
-  --accent: #22d3ee;
-  --on-accent: #06222a;
+  --card: #ffffff;
+  --card-shadow: 0 1px 2px rgba(16, 36, 29, 0.05), 0 16px 36px -22px rgba(14, 107, 79, 0.35);
+  --line: #d5e2d8;
+  --line-strong: #9ab5a5;
+  --soft: #e2ede4;
+  --soft-strong: #cee3d4;
+  --primary: #0e6b4f;
+  --strong: #0d3b2e;
+  --strong-hover: #14523f;
+  --strong-deep: #08291f;
+  --on-strong: #f1f8f2;
+  --on-strong-muted: #b5d0c1;
+  --accent: #f2b33d;
+  --on-accent: #2c1d02;
 }
 
 .dark {
   color-scheme: dark;
-  --ink: #eceaff;
-  --muted: #a7a4cc;
-  --canvas: #0a0917;
-  --surface: #15142b;
-  --card: rgba(22, 21, 45, 0.82);
+  --ink: #e6f1ea;
+  --muted: #9fb8ab;
+  --canvas: #07130e;
+  --surface: #0f1f18;
+  --card: #0f1f18;
   --card-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.8);
-  --line: #2c2a50;
-  --line-strong: #48447c;
-  --soft: #1f1d40;
-  --soft-strong: #2b2857;
-  --primary: #6d57f0;
-  --strong: #232052;
-  --strong-hover: #312d6e;
-  --strong-deep: #0e0d24;
+  --line: #1f382d;
+  --line-strong: #3f6353;
+  --soft: #162c22;
+  --soft-strong: #1f3d30;
+  --primary: #15805f;
+  --strong: #12352a;
+  --strong-hover: #1a4a3a;
+  --strong-deep: #081a13;
 
   /* Status colours, re-mapped so messages and badges stay readable. */
   --color-red-50: #2b1220;
@@ -106,11 +106,6 @@
   }
 }
 
-/* Surfaces */
-.surface-card {
-  backdrop-filter: blur(10px);
-}
-
 /* Sign-in page: a ledger sheet, with the red margin rule of a paper account book. */
 .ledger {
   rotate: -2.5deg;
@@ -119,7 +114,7 @@
 .ledger-sheet {
   border-radius: 6px;
   background: #fffdf8;
-  box-shadow: 0 30px 60px -20px rgba(4, 3, 20, 0.7);
+  box-shadow: 0 30px 60px -20px rgba(3, 20, 14, 0.55);
 }
 
 /* Its own layer, because a gradient line turns jagged when the sheet is tilted. */
@@ -136,6 +131,58 @@
   rotate: 4deg;
   translate: 10px 8px;
   filter: brightness(0.86);
+}
+
+/* Front page */
+.landing {
+  background-color: var(--canvas);
+}
+
+.book-title {
+  font-family: "Rozha One", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+/* Ruled account-book paper with the red margin. The text beside the form is spaced to sit on
+   the lines, so they are left out on narrow screens, where it wraps differently. */
+.landing-paper {
+  --margin-rule: #d9826b;
+}
+
+.dark .landing-paper {
+  --margin-rule: #8a3f2d;
+}
+
+@media (min-width: 64rem) {
+  .landing-paper {
+    background-image:
+      linear-gradient(var(--margin-rule), var(--margin-rule)),
+      repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px);
+    background-size: 1.5px 100%, 100% 100%;
+    background-position: max(1rem, calc(50vw - 36rem)) 0, 0 0;
+    background-repeat: no-repeat;
+  }
+}
+
+.landing-rules {
+  background-image: repeating-linear-gradient(transparent 0 47px, var(--line) 47px 48px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  .demo-entry {
+    animation: demo-write 0.4s ease-out;
+  }
+}
+
+@keyframes demo-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 @media (forced-colors: active) {
@@ -163,7 +210,7 @@
   z-index: 100;
   padding: 0.625rem 1rem;
   border-radius: 0.5rem;
-  background: #1d1a4a;
+  background: var(--strong);
   color: #f4f3ff;
   font-weight: 600;
   text-decoration: none;
@@ -202,7 +249,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(10, 9, 30, 0.6);
+  background: rgba(5, 20, 14, 0.62);
   backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -243,7 +290,7 @@ dialog::backdrop {
 }
 
 .Drawer::backdrop {
-  background: #0e0d24;
+  background: #081a13;
   opacity: calc(var(--drawer-backdrop) * 0.6);
 }
 
@@ -303,15 +350,67 @@ dialog::backdrop {
   }
 }
 
-/* Behind the signed-in screens: two soft glows under the dot field. */
-.app-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(42rem 30rem at 90% -5%, rgba(124, 92, 255, 0.18), transparent 70%),
-    radial-gradient(38rem 32rem at 20% 105%, rgba(6, 182, 212, 0.14), transparent 70%);
+/* Wide tables get their room back from the cell padding, and dates stay on one line. */
+@media (min-width: 64rem) {
+  .notebook .table-wrapper :is(th, td) {
+    padding-inline: 0.65rem;
+  }
+
+  .notebook .table-wrapper :is(th, td):first-child {
+    padding-inline-start: 1rem;
+  }
+}
+
+.table-wrapper td.date {
+  white-space: nowrap;
+}
+
+/* Loading */
+.appear-late {
+  animation: appear 0.2s ease-out 0.3s backwards;
+}
+
+.appear-slow {
+  animation: appear 0.3s ease-out 8s backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .writing-line {
+    transform-origin: left;
+    animation: write-line 2.4s ease-in-out calc(var(--i) * 0.35s) infinite backwards;
+  }
+}
+
+@keyframes write-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  30%, 75% { transform: scaleX(1); opacity: 1; }
+  90%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* A notebook page behind the signed-in screens: ruled lines, and the red margin where there
+   is room for it. The lines move with the page, like paper. */
+.notebook {
+  --margin-rule: #d9826b;
+  background-image: repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px);
+}
+
+.dark .notebook {
+  --margin-rule: #8a3f2d;
+}
+
+@media (min-width: 64rem) {
+  .notebook {
+    background-image:
+      linear-gradient(var(--margin-rule), var(--margin-rule)),
+      repeating-linear-gradient(transparent 0 35px, var(--line) 35px 36px);
+    background-size: 1.5px 100%, 100% 100%;
+    background-position: 1.35rem 0, 0 0;
+    background-repeat: no-repeat;
+  }
 }
 
 .sidebar {

@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
@@ -336,9 +337,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             <tbody className="divide-y divide-line/70">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-muted">
-                    Loading products...
-                  </td>
+                  <td colSpan={9} className="px-4 py-8 text-center text-muted"><Writing label="Loading products" /></td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>

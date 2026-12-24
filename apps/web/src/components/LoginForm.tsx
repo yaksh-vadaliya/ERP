@@ -2,14 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { AuthenticatedUser } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AuthError, PasswordField, authButton, authInput } from './AuthFields.js';
-import { AuthLayout } from './AuthLayout.js';
 import { GoogleSignIn } from './GoogleSignIn.js';
+import { LandingPage } from './LandingPage.js';
+import { LoadingScreen } from './LoadingScreen.js';
 import { cacheUser } from '../lib/session.js';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [entering, setEntering] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -21,6 +23,7 @@ export function LoginForm() {
 
   const enter = (user: AuthenticatedUser) => {
     cacheUser(user);
+    setEntering(true);
     window.location.replace('/');
   };
 
@@ -54,10 +57,13 @@ export function LoginForm() {
   };
 
   return (
-    <AuthLayout title="Sign in" intro="Use the email address your administrator added.">
+    <LandingPage>
+      {entering && <LoadingScreen immediate />}
+      <h2 className="text-2xl font-bold tracking-tight">Sign in</h2>
+      <p className="mt-1 text-sm text-muted">Use the email address your administrator added.</p>
       {serverError && <AuthError>{serverError}</AuthError>}
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
         <div className="erp-field flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-semibold text-ink">
             Email address
@@ -113,6 +119,6 @@ export function LoginForm() {
           setSubmitting(false);
         }}
       />
-    </AuthLayout>
+    </LandingPage>
   );
 }

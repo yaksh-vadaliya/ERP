@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
@@ -363,7 +364,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
               </thead>
               <tbody className="divide-y divide-line/70">
                 {loading ? (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">Loading purchase orders...</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted"><Writing label="Loading purchase orders" /></td></tr>
                 ) : orders.length === 0 ? (
                   <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">No purchase orders yet.</td></tr>
                 ) : (
@@ -381,7 +382,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                           {po.poNumber}
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted">{po.orderDate}</td>
+                      <td className="date px-4 py-3 text-xs text-muted">{po.orderDate}</td>
                       <td className="px-4 py-3 font-medium text-ink">{po.supplier.name}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${po.status === 'RECEIVED' ? 'bg-soft-strong text-ink' : po.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-canvas border border-line text-muted'}`}>{po.status}</span>
@@ -454,7 +455,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                     <tr key={gr.id} className="hover:bg-canvas/60 transition-colors">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">{gr.receiptNumber}</td>
                       <td className="px-4 py-3 font-mono text-xs text-muted">{gr.purchaseOrder?.poNumber ?? 'Direct'}</td>
-                      <td className="px-4 py-3 text-xs text-muted">{gr.receiptDate}</td>
+                      <td className="date px-4 py-3 text-xs text-muted">{gr.receiptDate}</td>
                       <td className="px-4 py-3 font-medium text-ink">{gr.supplier.name}</td>
                       <td className="px-4 py-3 text-xs text-muted">{gr.supplierInvoiceRef || '—'}</td>
                       <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(gr.grandTotal)}</td>

@@ -1,3 +1,4 @@
+import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
@@ -182,7 +183,7 @@ function InventoryInner({ canAdjust, canCreatePo }: { canAdjust: boolean; canCre
               </thead>
               <tbody className="divide-y divide-line/70">
                 {loading ? (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted">Loading alerts...</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted"><Writing label="Loading alerts" /></td></tr>
                 ) : alerts.length === 0 ? (
                   <tr><td colSpan={6} className="px-4 py-8 text-center text-muted font-medium">All active products are adequately stocked.</td></tr>
                 ) : (
