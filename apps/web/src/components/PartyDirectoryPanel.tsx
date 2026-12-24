@@ -639,6 +639,9 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
               <div><dt className="text-muted">Contact</dt><dd className="font-medium text-ink">{viewingParty.contactPerson || '—'}</dd></div>
               <div><dt className="text-muted">Phone</dt><dd className="font-medium text-ink">{viewingParty.phone || '—'}</dd></div>
               <div><dt className="text-muted">GSTIN / State</dt><dd className="font-medium text-ink">{viewingParty.gstin || 'Unregistered'} {viewingParty.stateCode ? `(${viewingParty.stateCode})` : ''}</dd></div>
+              <div><dt className="text-muted">Email</dt><dd className="font-medium text-ink break-words">{viewingParty.email || '—'}</dd></div>
+              <div className="col-span-2"><dt className="text-muted">Address</dt><dd className="font-medium text-ink whitespace-pre-wrap break-words">{viewingParty.address || '—'}</dd></div>
+              {viewingParty.notes && <div className="col-span-full"><dt className="text-muted">Notes</dt><dd className="font-medium text-ink whitespace-pre-wrap break-words">{viewingParty.notes}</dd></div>}
             </dl>
 
             <div className="space-y-2">

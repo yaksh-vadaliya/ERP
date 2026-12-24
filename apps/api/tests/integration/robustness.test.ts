@@ -1,7 +1,10 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// Thousands of requests, each crossing the network.
+vi.setConfig({ testTimeout: 600_000 });
 
 /** Sends damaged input to every endpoint. Whatever arrives, the answer must never be a server error. */
 describe.skipIf(!process.env.DATABASE_URL)('Robustness against bad input', () => {

@@ -59,6 +59,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
   const [orders, setOrders] = useState<PoRow[]>([]);
   const [receipts, setReceipts] = useState<GoodsReceiptRow[]>([]);
   const [pages, setPages] = useState({ orders: 1, receipts: 1 });
+  const [receiptSupplier, setReceiptSupplier] = useState('');
   const [sort, setSort] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -101,7 +102,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
       if (sort) poParams.set('sort', sort);
       const [poRes, grRes, supRes, prodRes] = await Promise.all([
         apiFetch<PoRow[]>(`/purchases/orders?${poParams.toString()}`),
-        apiFetch<GoodsReceiptRow[]>(`/purchases/receipts?limit=50&page=${pages.receipts}`),
+        apiFetch<GoodsReceiptRow[]>(`/purchases/receipts?limit=50&page=${pages.receipts}&supplierId=${receiptSupplier}`),
         apiFetchAll<SupplierOption>('/suppliers?status=active'),
         apiFetchAll<ProductOption>('/products?archived=active'),
       ]);
@@ -434,6 +435,20 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
 
       {tab === 'receipts' && (
         <Card className="rounded-2xl overflow-hidden">
+          <div className="p-4 border-b border-line">
+            <select
+              aria-label="Filter receipts by supplier"
+              value={receiptSupplier}
+              onChange={(e) => {
+                setReceiptSupplier(e.target.value);
+                setPages((prev) => ({ ...prev, receipts: 1 }));
+              }}
+              className="min-h-10 max-w-full rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink"
+            >
+              <option value="">All suppliers</option>
+              {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
           <div tabIndex={0} role="region" aria-labelledby="grn-caption" className="table-wrapper">
             <table className="w-full text-left text-sm">
               <caption id="grn-caption" className="visually-hidden">Confirmed goods receipts</caption>
@@ -501,6 +516,11 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                 <option value="DRAFT">DRAFT</option>
               </select>
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="po-notes" className="text-xs font-medium text-ink">Notes</label>
+            <textarea id="po-notes" rows={2} maxLength={1000} placeholder="Optional, for example delivery instructions" value={poForm.notes} onChange={(e) => setPoForm({ ...poForm, notes: e.target.value })} className="rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
           </div>
 
           <div className="space-y-2">
@@ -605,6 +625,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                 </tbody>
               </table>
             </div>
+            {detailPo.notes && <p className="text-xs text-muted whitespace-pre-wrap break-words">Notes: {detailPo.notes}</p>}
             <div className="flex items-center justify-between pt-2 text-sm">
               <span className="font-bold text-ink">Grand Total: {formatInr(detailPo.grandTotal)}</span>
               <div className="flex gap-2">

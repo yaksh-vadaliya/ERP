@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/dashboard.ts": {
-    "mtime": 1797799554.2556095,
-    "seen": 1797940951.004164,
-    "ast_hash": "6f46559c382b7bb981d007cd67b11c50",
+    "mtime": 1798132550.6060698,
+    "seen": 1798133510.43363,
+    "ast_hash": "3e4d8608c9c78a3bb1488028e6db5c88",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/expenses.ts": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/reports.ts": {
-    "mtime": 1797938285.124954,
-    "seen": 1797940951.004169,
-    "ast_hash": "2ebbe1ffa0f5a8d20078b1517422fcc6",
+    "mtime": 1798132550.6062477,
+    "seen": 1798133510.4336371,
+    "ast_hash": "6ef247628452cba55f1fe3e0bb276ffa",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/roles.ts": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/sales.ts": {
-    "mtime": 1798056105.4219139,
-    "seen": 1798057208.096989,
-    "ast_hash": "6f635e56a4a494a4c7b8e91c4a320e38",
+    "mtime": 1798132550.605541,
+    "seen": 1798133510.4336379,
+    "ast_hash": "af4b3d7264fdcc38fc59730bb8a47aee",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/settings.ts": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "apps/api/vitest.config.ts": {
-    "mtime": 1797938301.393405,
-    "seen": 1797940951.0041769,
-    "ast_hash": "e41efe6009312af9b560f21bb16fc753",
+    "mtime": 1798133401.7120697,
+    "seen": 1798133510.433655,
+    "ast_hash": "5bc2e02ffe1fcec5d512db3e2f56bb7c",
     "semantic_hash": ""
   },
   "apps/web/astro.config.mjs": {
@@ -342,15 +342,15 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/PartyDirectoryPanel.tsx": {
-    "mtime": 1798131427.65193,
-    "seen": 1798131496.144962,
-    "ast_hash": "4b204b51939465772bbce7bcfb533361",
+    "mtime": 1798132550.6071496,
+    "seen": 1798133510.4336681,
+    "ast_hash": "ddf6558c02e2ee1110f8d1d16bd6066a",
     "semantic_hash": ""
   },
   "apps/web/src/components/PaymentsPanel.tsx": {
-    "mtime": 1798131176.4469955,
-    "seen": 1798131378.703203,
-    "ast_hash": "e2a0870f58332f114314b4d9cb5aa4ab",
+    "mtime": 1798132550.6066236,
+    "seen": 1798133510.433669,
+    "ast_hash": "ea526c536debef21c11cfa98d745760a",
     "semantic_hash": ""
   },
   "apps/web/src/components/ProductsPanel.tsx": {
@@ -360,27 +360,27 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/PurchasesPanel.tsx": {
-    "mtime": 1798131427.6526697,
-    "seen": 1798131496.144964,
-    "ast_hash": "a7702f533f4c3bf3ce770875da7d23b0",
+    "mtime": 1798132550.6068892,
+    "seen": 1798133510.4336698,
+    "ast_hash": "49528f0530893cc09ccc2ec49712a59e",
     "semantic_hash": ""
   },
   "apps/web/src/components/ReportsPanel.tsx": {
-    "mtime": 1798131176.4482377,
-    "seen": 1798131378.7032042,
-    "ast_hash": "b0acac5a64efdd4ab206ba72e8755ccd",
+    "mtime": 1798132550.6080291,
+    "seen": 1798133510.433671,
+    "ast_hash": "837f3346cffd7c63d8b0b0eaa835b59f",
     "semantic_hash": ""
   },
   "apps/web/src/components/SalesPanel.tsx": {
-    "mtime": 1798131427.6536868,
-    "seen": 1798131496.1449652,
-    "ast_hash": "0d9e8413a21af279dff5ad966ffd5026",
+    "mtime": 1798132550.6076653,
+    "seen": 1798133510.433671,
+    "ast_hash": "4fe44e5b9d80a5c93b65f81661088874",
     "semantic_hash": ""
   },
   "apps/web/src/components/SettingsPanel.tsx": {
-    "mtime": 1798131427.6531742,
-    "seen": 1798131496.144966,
-    "ast_hash": "32a52d55f9ab4c47ca246821011e8429",
+    "mtime": 1798132550.607363,
+    "seen": 1798133510.433672,
+    "ast_hash": "8ac31e4d71fc25aa8b38da5cea487ce3",
     "semantic_hash": ""
   },
   "apps/web/src/components/UsersAndRolesPanel.tsx": {
@@ -612,21 +612,21 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798058362.2992828,
-    "seen": 1798058538.4217951,
-    "ast_hash": "87b486d15586f072c17397a96efa6840",
+    "mtime": 1798133499.4710417,
+    "seen": 1798133510.43371,
+    "ast_hash": "52cf67aa8f7f7a033023dafe29616ef9",
     "semantic_hash": ""
   },
   "docs/M8_TEST_AND_ACCEPTANCE_REPORT.md": {
-    "mtime": 1798055774.3352828,
-    "seen": 1798055777.133573,
-    "ast_hash": "e01ee4fc0470ee006c726368a1eff4ca",
+    "mtime": 1798133499.4717345,
+    "seen": 1798133510.4337122,
+    "ast_hash": "00738158d1fd521803d25023ff130c50",
     "semantic_hash": ""
   },
   "docs/USER_GUIDE.md": {
-    "mtime": 1798053735.0698118,
-    "seen": 1798053821.760426,
-    "ast_hash": "8b628c0e15096040b4854922e5215d9c",
+    "mtime": 1798133499.4715512,
+    "seen": 1798133510.4337122,
+    "ast_hash": "4733a97ee623cf1968af200464dd21c2",
     "semantic_hash": ""
   },
   "docs/m0/01-requirements-and-workflows.md": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/lib/assistant.ts": {
-    "mtime": 1797944833.1870074,
-    "seen": 1797944877.85449,
-    "ast_hash": "eafdccac31991e82732ed6121be871d8",
+    "mtime": 1798132550.6057808,
+    "seen": 1798133510.4336069,
+    "ast_hash": "29226615aff62e1535090a54366c2097",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/assistant.ts": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "apps/api/tests/integration/robustness.test.ts": {
-    "mtime": 1798054933.2694435,
-    "seen": 1798055777.133512,
-    "ast_hash": "4e21d0daa6e0ce794800d3d1698fd9cc",
+    "mtime": 1798133499.4712634,
+    "seen": 1798133510.4336472,
+    "ast_hash": "eeeb4398993c588f3546c04de04e8978",
     "semantic_hash": ""
   },
   "apps/api/tests/unit/pdf.test.ts": {
@@ -1017,6 +1017,24 @@
     "mtime": 1798131427.6116805,
     "seen": 1798131496.14496,
     "ast_hash": "498a6229a53d8500c1cd7e6f74301deb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/lib/businessDate.ts": {
+    "mtime": 1798132550.5645895,
+    "seen": 1798133510.43361,
+    "ast_hash": "f0cdeb385271bd284e591b01bd48801d",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/scope-filters.test.ts": {
+    "mtime": 1798132932.8830264,
+    "seen": 1798133510.433648,
+    "ast_hash": "8b1d391a55e69f10206ab55ad4ff286d",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/businessRules.test.ts": {
+    "mtime": 1798132550.566924,
+    "seen": 1798133510.43365,
+    "ast_hash": "124a8feb02e712369df8baa04f23c987",
     "semantic_hash": ""
   }
 }

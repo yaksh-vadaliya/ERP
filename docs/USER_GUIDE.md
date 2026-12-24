@@ -16,13 +16,13 @@
 4. To change what a role can do, open **Roles & Permissions**. Use **+ New Role** for a new kind of role, such as Accountant.
 
 ## 2. Initial Configuration (`/settings`)
-1. **Business Profile & Logo**: Set your business name, legal name, GSTIN, **Business State** (used to determine Intra-State CGST+SGST vs Inter-State IGST), address, invoice footer, default reorder level, rupee round-off rule, and optional PNG/JPEG/WebP logo.
+1. **Business Profile & Logo**: Set your business name, legal name, GSTIN, **Business State** (used to determine Intra-State CGST+SGST vs Inter-State IGST), address, invoice footer, default reorder level, rupee round-off rule, and optional PNG/JPEG/WebP logo. The currency (INR) and timezone (Asia/Kolkata) are fixed.
 2. **Numbering**: Customize prefixes and starting numbers for Invoices, POs, Goods Receipts, Credit Notes, Receipts, Payments, Expenses, Customers, and Suppliers.
 3. **Masters**: Maintain GST tax slabs, payment methods, product categories, units of measure, and expense categories.
 
 ## 3. Customers, Suppliers & Ledgers (`/customers`, `/suppliers`)
 - Create, search, edit, and archive customers or suppliers. Archiving hides inactive records from active lists without deleting transaction history.
-- Click any customer or supplier name to inspect their **Profile & Transaction Ledger** (opening balance, billed, settled/credited, running balance, and outstanding balance).
+- Click any customer or supplier name to inspect their **Profile & Transaction Ledger** (opening balance, billed, settled/credited, running balance, outstanding balance, contact details, address and notes).
 
 ## 4. Products & Inventory (`/products`, `/inventory`)
 - Maintain SKUs, HSN codes, purchase cost, selling price, GST tax rate, and minimum reorder threshold.
@@ -46,7 +46,8 @@
 ## 7. Payments, Expenses & Reports (`/payments`, `/expenses`, `/reports`)
 - Record **Customer Receipts** and **Supplier Payments**, optionally allocating them across open invoices or goods receipts. Mistakes are corrected via **Reverse** (never deleted).
 - Track **Expenses** as `DRAFT` or `POSTED` by category and payment method.
-- Use `/reports` to view Sales, Purchases, Inventory, Receivables, Payables, and Expense reports and export any table via **Export CSV**.
+- Use `/reports` to view Sales, Purchases, Inventory, Receivables, Payables, and Expense reports and export any table via **Export CSV**. Sales can be filtered by date and invoice status, purchases by date and supplier, and expenses by date and category. The export uses the same filters.
+- On `/payments` and under **Goods Receipts**, choose a customer or supplier to see only their records. Payments, invoices and purchase orders each have a **Notes** box; invoice notes are printed on the PDF.
 
 ## 8. Help, Appearance & Your Session
 - **Ask assistant** (bottom right) answers how-to questions and looks up figures such as today's sales or low stock.

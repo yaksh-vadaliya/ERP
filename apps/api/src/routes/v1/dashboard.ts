@@ -4,6 +4,7 @@ import { asyncHandler } from '../../lib/asyncHandler.js';
 import { getCustomerBalances, getSupplierBalances } from '../../lib/ledger.js';
 import { round2 } from '../../lib/money.js';
 import { prisma } from '../../lib/prisma.js';
+import { businessToday } from '../../lib/businessDate.js';
 import { getStockStatus } from '../../lib/stock.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
 
@@ -14,7 +15,7 @@ dashboardRouter.use(requireAuth, requirePermission(PERMISSIONS.DASHBOARD_VIEW));
 dashboardRouter.get(
   '/summary',
   asyncHandler(async (req, res) => {
-    const now = new Date();
+    const now = businessToday();
     const defaultFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const defaultTo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
 

@@ -10,6 +10,7 @@ import {
   inOrder,
 } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { businessToday } from '../../lib/businessDate.js';
 import { readSort } from '../../lib/sort.js';
 import { lockRows } from '../../lib/locks.js';
 import { recordAuditEvent } from '../../lib/audit.js';
@@ -31,8 +32,7 @@ salesRouter.use(requireAuth);
 function computeInvoiceDisplayStatus(status: SalesInvoiceStatus, dueDate: Date | null): boolean {
   if (!dueDate) return false;
   if (status !== SalesInvoiceStatus.ISSUED && status !== SalesInvoiceStatus.PARTIALLY_PAID) return false;
-  const todayStr = new Date().toISOString().slice(0, 10);
-  return dueDate.toISOString().slice(0, 10) < todayStr;
+  return dueDate < businessToday();
 }
 
 function serializeInvoice(inv: {
@@ -187,14 +187,12 @@ salesRouter.get(
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
     const skip = (page - 1) * limit;
 
-    const today = new Date(new Date().toISOString().slice(0, 10));
-
     const where: Prisma.SalesInvoiceWhereInput = {
       ...(customerId ? { customerId } : {}),
       ...(statusParam === 'OVERDUE'
         ? {
             status: { in: [SalesInvoiceStatus.ISSUED, SalesInvoiceStatus.PARTIALLY_PAID] },
-            dueDate: { lt: today },
+            dueDate: { lt: businessToday() },
           }
         : statusParam
           ? { status: statusParam as SalesInvoiceStatus }

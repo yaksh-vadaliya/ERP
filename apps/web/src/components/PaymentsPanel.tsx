@@ -17,6 +17,7 @@ interface ReceiptRow {
   amount: number;
   status: 'POSTED' | 'REVERSED';
   reference: string;
+  notes: string;
   customer: PartyOption;
   paymentMethod: MethodOption;
 }
@@ -28,6 +29,7 @@ interface SupplierPaymentRow {
   amount: number;
   status: 'POSTED' | 'REVERSED';
   reference: string;
+  notes: string;
   supplier: PartyOption;
   paymentMethod: MethodOption;
 }
@@ -39,6 +41,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
   const [receipts, setReceipts] = useState<ReceiptRow[]>([]);
   const [supplierPayments, setSupplierPayments] = useState<SupplierPaymentRow[]>([]);
   const [pages, setPages] = useState({ receipts: 1, supplierPayments: 1 });
+  const [partyFilter, setPartyFilter] = useState({ customerId: '', supplierId: '' });
   const [meta, setMeta] = useState<{ receipts?: PageMeta; supplierPayments?: PageMeta }>({});
   const [customers, setCustomers] = useState<PartyOption[]>([]);
   const [suppliers, setSuppliers] = useState<PartyOption[]>([]);
@@ -65,8 +68,8 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
     setErrorMsg(null);
     try {
       const [rcpRes, spRes, custRes, supRes, methRes] = await Promise.all([
-        apiFetch<ReceiptRow[]>(`/payments/receipts?limit=50&page=${pages.receipts}`),
-        apiFetch<SupplierPaymentRow[]>(`/payments/supplier-payments?limit=50&page=${pages.supplierPayments}`),
+        apiFetch<ReceiptRow[]>(`/payments/receipts?limit=50&page=${pages.receipts}&customerId=${partyFilter.customerId}`),
+        apiFetch<SupplierPaymentRow[]>(`/payments/supplier-payments?limit=50&page=${pages.supplierPayments}&supplierId=${partyFilter.supplierId}`),
         apiFetchAll<PartyOption>('/customers?status=active'),
         apiFetchAll<PartyOption>('/suppliers?status=active'),
         apiFetch<MethodOption[]>('/masters/payment-methods'),
@@ -243,6 +246,20 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
       {statusMsg && <div role="status" className="rounded-xl border border-line-strong/50 bg-soft-strong/45 px-4 py-3 text-sm font-medium text-ink">{statusMsg}</div>}
       {errorMsg && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">❌ {errorMsg}</div>}
 
+      <select
+        aria-label={tab === 'receipts' ? 'Filter by customer' : 'Filter by supplier'}
+        value={tab === 'receipts' ? partyFilter.customerId : partyFilter.supplierId}
+        onChange={(e) => {
+          const id = e.target.value;
+          setPartyFilter((prev) => (tab === 'receipts' ? { ...prev, customerId: id } : { ...prev, supplierId: id }));
+          setPages((prev) => (tab === 'receipts' ? { ...prev, receipts: 1 } : { ...prev, supplierPayments: 1 }));
+        }}
+        className="min-h-10 max-w-full rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink"
+      >
+        <option value="">{tab === 'receipts' ? 'All customers' : 'All suppliers'}</option>
+        {(tab === 'receipts' ? customers : suppliers).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+
       {tab === 'receipts' ? (
         <Card className="rounded-2xl overflow-hidden">
           <div tabIndex={0} role="region" aria-labelledby="rcp-caption" className="table-wrapper">
@@ -267,7 +284,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                     <td className="date px-4 py-3 text-xs text-muted">{r.receiptDate}</td>
                     <td className="px-4 py-3 font-medium text-ink">{r.customer.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{r.paymentMethod.name}</td>
-                    <td className="px-4 py-3 text-xs text-muted">{r.reference || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{r.reference || '—'}{r.notes && <span className="block max-w-48 break-words">{r.notes}</span>}</td>
                     <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(r.amount)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-soft-strong text-ink'}`}>
@@ -312,7 +329,7 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
                     <td className="date px-4 py-3 text-xs text-muted">{p.paymentDate}</td>
                     <td className="px-4 py-3 font-medium text-ink">{p.supplier.name}</td>
                     <td className="px-4 py-3 text-xs text-muted">{p.paymentMethod.name}</td>
-                    <td className="px-4 py-3 text-xs text-muted">{p.reference || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{p.reference || '—'}{p.notes && <span className="block max-w-48 break-words">{p.notes}</span>}</td>
                     <td className="px-4 py-3 text-right font-semibold text-ink">{formatInr(p.amount)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.status === 'REVERSED' ? 'bg-red-100 text-red-800' : 'bg-soft-strong text-ink'}`}>
@@ -386,6 +403,11 @@ function PaymentsInner({ canManage, canReverse }: { canManage: boolean; canRever
               <label htmlFor="pay-ref" className="text-xs font-medium text-ink">Reference (UTR / Cheque #)</label>
               <input id="pay-ref" type="text" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
             </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="pay-notes" className="text-xs font-medium text-ink">Notes</label>
+            <textarea id="pay-notes" rows={2} maxLength={500} placeholder="Optional" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
           </div>
 
           {openDocs.length > 0 && (

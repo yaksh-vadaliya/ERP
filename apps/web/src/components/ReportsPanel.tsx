@@ -1,14 +1,38 @@
 import { Card } from './Card.js';
 import { useEffect, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
-import { ApiClientError, apiFetch } from '../lib/api.js';
+import { Writing } from './LoadingScreen.js';
+import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import { localDate, localMonthStart } from '../lib/date.js';
 
 const API_BASE_URL = (import.meta.env.PUBLIC_API_URL as string | undefined) || 'http://localhost:4000/api/v1';
 const formatInr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
 
+interface Option {
+  id: string;
+  name: string;
+}
+
+const LABELS: Record<string, string> = {
+  invoiceNumber: 'Invoice #', invoiceDate: 'Date', customerCode: 'Customer code', customerName: 'Customer',
+  receiptNumber: 'Receipt #', poNumber: 'PO #', receiptDate: 'Date', supplierCode: 'Supplier code', supplierName: 'Supplier',
+  supplierInvoiceRef: 'Supplier invoice', taxTotal: 'Tax', grandTotal: 'Grand total', paidAmount: 'Paid', creditedAmount: 'Credited',
+  balanceDue: 'Balance due', sku: 'SKU', currentStock: 'In stock', reorderLevel: 'Minimum', purchaseCost: 'Unit cost',
+  stockValue: 'Stock value', stockStatus: 'Status', openingBalance: 'Opening balance', totalBilled: 'Billed', totalCredited: 'Credited',
+  totalPaid: 'Paid', outstandingBalance: 'Outstanding', expenseNumber: 'Expense #', expenseDate: 'Date', paymentMethod: 'Method',
+  count: 'Records', totalStockValue: 'Stock value', totalAmount: 'Total',
+};
+const label = (key: string) => LABELS[key] ?? key;
+const SELECT = 'min-h-10 max-w-full rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink';
+
 type ReportTab = 'sales' | 'purchases' | 'inventory' | 'receivables' | 'payables' | 'expenses';
+
+interface ReportData {
+  rows: Array<Record<string, unknown>>;
+  totals?: Record<string, number>;
+  byCategory?: Array<{ category: string; total: number }>;
+}
 
 function ReportsInner({ canExport }: { canExport: boolean }) {
   const monthStart = localMonthStart();
@@ -18,7 +42,12 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
   const [from, setFrom] = useState(monthStart);
   const [to, setTo] = useState(today);
   const [stockFilter, setStockFilter] = useState('ALL');
-  const [data, setData] = useState<{ rows: Array<Record<string, unknown>>; totals?: Record<string, number> } | null>(null);
+  const [status, setStatus] = useState('');
+  const [supplierId, setSupplierId] = useState('');
+  const [categoryId, setCategoryId] = useState('');
+  const [suppliers, setSuppliers] = useState<Option[]>([]);
+  const [categories, setCategories] = useState<Option[]>([]);
+  const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -28,6 +57,9 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
     if (t === 'sales' || t === 'purchases' || t === 'expenses') {
       if (from) params.set('from', from);
       if (to) params.set('to', to);
+      if (t === 'sales' && status) params.set('status', status);
+      if (t === 'purchases' && supplierId) params.set('supplierId', supplierId);
+      if (t === 'expenses' && categoryId) params.set('categoryId', categoryId);
       return `/reports/${t}?${params.toString()}`;
     }
     if (t === 'inventory') {
@@ -42,7 +74,7 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await apiFetch<{ rows: Array<Record<string, unknown>>; totals?: Record<string, number> }>(buildReportPath(t, false));
+      const res = await apiFetch<ReportData>(buildReportPath(t, false));
       setData(res.data);
     } catch (err) {
       setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to load report');
@@ -54,6 +86,12 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
   useEffect(() => {
     void loadReport(tab);
   }, [tab]);
+
+  useEffect(() => {
+    // Someone allowed to see reports may not be allowed to list suppliers; that filter is then left out.
+    apiFetchAll<Option>('/suppliers?status=all').then((res) => setSuppliers(res.data)).catch(() => undefined);
+    apiFetch<Option[]>('/masters/expense-categories').then((res) => setCategories(res.data)).catch(() => undefined);
+  }, []);
 
   const rows = data?.rows ?? [];
   const columns = rows.length > 0 ? Object.keys(rows[0]).filter((k) => k !== 'id') : [];
@@ -98,6 +136,29 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
               <input id="rep-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink bg-surface" />
             </>
           )}
+          {tab === 'sales' && (
+            <select aria-label="Invoice status" value={status} onChange={(e) => setStatus(e.target.value)} className={SELECT}>
+              <option value="">All issued invoices</option>
+              <option value="ISSUED">Issued</option>
+              <option value="PARTIALLY_PAID">Partially paid</option>
+              <option value="PAID">Paid</option>
+              <option value="OVERDUE">Overdue</option>
+              <option value="CANCELLED">Cancelled</option>
+              <option value="DRAFT">Draft</option>
+            </select>
+          )}
+          {tab === 'purchases' && suppliers.length > 0 && (
+            <select aria-label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className={SELECT}>
+              <option value="">All suppliers</option>
+              {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          )}
+          {tab === 'expenses' && categories.length > 0 && (
+            <select aria-label="Expense category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={SELECT}>
+              <option value="">All categories</option>
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          )}
           {tab === 'inventory' && (
             <select aria-label="Inventory filter" value={stockFilter} onChange={(e) => setStockFilter(e.target.value)} className="min-h-10 rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm bg-surface text-ink">
               <option value="ALL">All Items</option>
@@ -127,11 +188,25 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
         <div className="flex flex-wrap gap-4 bg-soft border border-line rounded-2xl px-4 py-3 text-xs">
           {Object.entries(data.totals).map(([k, v]) => (
             <div key={k}>
-              <span className="text-muted uppercase mr-1.5 font-medium">{k}:</span>
+              <span className="text-muted uppercase mr-1.5 font-medium">{label(k)}:</span>
               <strong className="text-ink">{k === 'count' ? v : formatInr(v)}</strong>
             </div>
           ))}
         </div>
+      )}
+
+      {tab === 'expenses' && data?.byCategory && data.byCategory.length > 0 && (
+        <Card className="rounded-2xl p-4">
+          <h2 className="text-sm font-semibold text-ink">Total by category</h2>
+          <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {data.byCategory.map((c) => (
+              <div key={c.category} className="flex justify-between gap-3 border-b border-line pb-1.5">
+                <dt className="text-muted">{c.category}</dt>
+                <dd className="font-semibold text-ink">{formatInr(c.total)}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       )}
 
       <Card className="rounded-2xl overflow-hidden">
@@ -141,13 +216,13 @@ function ReportsInner({ canExport }: { canExport: boolean }) {
             <thead className="bg-soft border-b border-line uppercase text-ink">
               <tr>
                 {columns.map((col) => (
-                  <th key={col} scope="col" className="px-4 py-3 whitespace-nowrap">{col}</th>
+                  <th key={col} scope="col" className="px-4 py-3 whitespace-nowrap">{label(col)}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line/70">
               {loading ? (
-                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-muted">Running report...</td></tr>
+                <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-muted"><Writing label="Running report" /></td></tr>
               ) : rows.length === 0 ? (
                 <tr><td colSpan={Math.max(1, columns.length)} className="px-4 py-8 text-center text-muted">No records match the selected filters.</td></tr>
               ) : (

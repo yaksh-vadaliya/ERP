@@ -542,6 +542,11 @@ function SalesInner({
             </div>
           </div>
 
+          <div className="flex flex-col gap-1">
+            <label htmlFor="inv-notes" className="text-xs font-medium text-ink">Notes</label>
+            <textarea id="inv-notes" rows={2} maxLength={1000} placeholder="Optional, printed on the invoice" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="rounded-xl border border-line-strong/50 px-3 py-1.5 text-sm text-ink" />
+          </div>
+
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase text-muted">Line Items</span>
@@ -662,6 +667,7 @@ function SalesInner({
               </table>
             </div>
 
+            {detailInv.notes && <p className="text-xs text-muted whitespace-pre-wrap break-words">Notes: {detailInv.notes}</p>}
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm pt-2">
               <div className="space-y-0.5 text-xs text-muted">
                 <p>Subtotal: {formatInr(detailInv.subtotal)} | {detailInv.isInterState ? `IGST: ${formatInr(detailInv.igstTotal)}` : `CGST: ${formatInr(detailInv.cgstTotal)} | SGST: ${formatInr(detailInv.sgstTotal)}`}</p>

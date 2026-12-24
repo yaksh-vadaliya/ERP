@@ -2,6 +2,7 @@ import { PERMISSIONS, type AssistantReply, type PermissionKey } from '@erp/share
 import { getCustomerBalances, getSupplierBalances, type PartyBalanceSummary } from './ledger.js';
 import { round2 } from './money.js';
 import { prisma } from './prisma.js';
+import { businessToday } from './businessDate.js';
 import { getStockStatus } from './stock.js';
 
 // Built-in assistant: matches common questions by keyword and answers from the
@@ -41,8 +42,7 @@ const HOW_TO: Intent[] = [
 
 /** Start and end of the period named in the question, as UTC dates. Defaults to this month. */
 function period(question: string): { from: Date; to: Date; label: string } {
-  // en-CA formats as YYYY-MM-DD in the server's local date.
-  const today = new Date(new Date().toLocaleDateString('en-CA'));
+  const today = businessToday();
   const y = today.getUTCFullYear();
   const m = today.getUTCMonth();
   if (/\btoday/.test(question)) return { from: today, to: today, label: 'today' };
@@ -120,7 +120,7 @@ const DATA: Intent[] = [
       const invoices = await prisma.salesInvoice.findMany({
         where: {
           status: { in: ['ISSUED', 'PARTIALLY_PAID'] },
-          dueDate: { lt: new Date(new Date().toISOString().slice(0, 10)) },
+          dueDate: { lt: businessToday() },
         },
         orderBy: { dueDate: 'asc' },
         include: { customer: { select: { name: true } } },

@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { Prisma, SalesInvoiceStatus } from '@prisma/client';
 import { PERMISSIONS } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { businessToday } from '../../lib/businessDate.js';
 import { ForbiddenError } from '../../lib/errors.js';
 import { getCustomerBalances, getSupplierBalances } from '../../lib/ledger.js';
 import { round2 } from '../../lib/money.js';
@@ -56,10 +57,12 @@ reportsRouter.get(
   asyncHandler(async (req, res) => {
     const from = typeof req.query.from === 'string' && req.query.from ? new Date(req.query.from) : undefined;
     const to = typeof req.query.to === 'string' && req.query.to ? new Date(req.query.to) : undefined;
-    const status = typeof req.query.status === 'string' && req.query.status ? (req.query.status as SalesInvoiceStatus) : undefined;
+    const status = typeof req.query.status === 'string' && req.query.status ? req.query.status : undefined;
 
     const where: Prisma.SalesInvoiceWhereInput = {
-      status: status ?? { in: ['ISSUED', 'PARTIALLY_PAID', 'PAID'] },
+      ...(status === 'OVERDUE'
+        ? { status: { in: ['ISSUED', 'PARTIALLY_PAID'] }, dueDate: { lt: businessToday() } }
+        : { status: (status as SalesInvoiceStatus | undefined) ?? { in: ['ISSUED', 'PARTIALLY_PAID', 'PAID'] } }),
       ...(from || to
         ? {
             invoiceDate: {

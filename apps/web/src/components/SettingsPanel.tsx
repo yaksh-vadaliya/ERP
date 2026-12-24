@@ -422,6 +422,14 @@ function SettingsInner() {
                 Round invoice grand totals to nearest ₹1
               </label>
             </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="biz-currency" className="text-sm font-medium text-ink">Currency</label>
+              <input id="biz-currency" readOnly value="Indian Rupee (INR, ₹)" className="min-h-11 rounded-xl border border-line px-3 py-2 text-sm text-muted bg-canvas" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="biz-timezone" className="text-sm font-medium text-ink">Timezone</label>
+              <input id="biz-timezone" readOnly value="India (Asia/Kolkata)" className="min-h-11 rounded-xl border border-line px-3 py-2 text-sm text-muted bg-canvas" />
+            </div>
             <div className="flex flex-col gap-2 md:col-span-2">
               <label htmlFor="biz-logo" className="text-sm font-medium text-ink">Business Logo (PNG/JPEG/WebP, max 250 KB)</label>
               <div className="flex flex-wrap items-center gap-4">

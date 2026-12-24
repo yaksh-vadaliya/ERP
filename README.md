@@ -1,9 +1,11 @@
 # Khatavo (MVP)
 
+**Live:** https://khatavo.vercel.app
+
 Browser-based ERP application for managing customers, suppliers, products, inventory, purchases, GST sales invoicing, payments, ledgers, expenses, and operational reports.
 
 ## Architecture
-- **Frontend (`apps/web`)**: Astro 5 + React 19 + TypeScript + Tailwind CSS
+- **Frontend (`apps/web`)**: Astro 7 + React 19 + TypeScript + Tailwind CSS
 - **Backend (`apps/api`)**: Node.js + Express + TypeScript + Prisma + MongoDB + Argon2id + PDFKit
 - **Shared (`packages/shared`)**: Canonical RBAC permission keys, Zod validation schemas, Indian GST state codes, and shared TypeScript API types
 

@@ -10,6 +10,9 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     fileParallelism: false,
-    testTimeout: 15000,
+    // The database is across the network, so long workflows need time. Speed itself is
+    // checked in m8-security-performance.test.ts.
+    testTimeout: 120_000,
+    hookTimeout: 60_000,
   },
 });
