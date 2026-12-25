@@ -291,7 +291,8 @@ describe.skipIf(!runDbTests)('M3-M7 End-to-End Business Workflows Integration Te
     // M7: Dashboard & CSV Reports
     const dashRes = await admin.get('/api/v1/dashboard/summary');
     expect(dashRes.status).toBe(200);
-    expect(dashRes.body.data.kpis.salesTotal).toBeGreaterThanOrEqual(708);
+    const { salesTotal, salesCredited } = dashRes.body.data.kpis;
+    expect(salesTotal + salesCredited).toBeGreaterThanOrEqual(708);
 
     const csvRes = await admin.get('/api/v1/reports/sales?format=csv');
     expect(csvRes.status).toBe(200);

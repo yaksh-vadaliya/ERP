@@ -78,6 +78,22 @@ describe.skipIf(!process.env.DATABASE_URL)('Scope: report filters, notes and ove
     expect(receipts[0].notes).toBe('Paid at the counter');
   });
 
+  it('subtracts credit notes from sales, the same way everywhere', async () => {
+    const sales = async () => {
+      const [{ kpis }, { totals }] = await Promise.all([get(`/dashboard/summary?from=${day}&to=${day}`), get(`/reports/sales?from=${day}&to=${day}`)]);
+      expect([totals.netSales, totals.creditedAmount]).toEqual([kpis.salesTotal, kpis.salesCredited]);
+      return kpis.salesTotal as number;
+    };
+    const before = await sales();
+    const made = await invoice('2099-01-01');
+    expect((await sales()) - before).toBeCloseTo(100, 2);
+    await post('/sales/credit-notes', { salesInvoiceId: made.id, issueDate: '2021-04-20', reason: 'Returned', restockItems: true, lines: [{ invoiceLineId: made.lines?.[0]?.id ?? (await get(`/sales/invoices/${made.id}`)).lines[0].id, quantity: 0.4 }] });
+    expect((await sales()) - before).toBeCloseTo(60, 2);
+    const csv = (await admin.get(`/api/v1/reports/sales?from=${day}&to=${day}&format=csv`).expect(200)).text.split('\r\n').map((l) => l.split(','));
+    const column = csv[0]!.indexOf('Net Sales');
+    expect(csv.slice(1).reduce((sum, cells) => sum + Number(cells[column]), 0)).toBeCloseTo(await sales(), 2);
+  });
+
   it('filters the purchase report and goods receipts by supplier', async () => {
     for (const supplierId of [ids.supplier, ids.otherSupplier]) {
       const po = await post('/purchases/orders', {

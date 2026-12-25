@@ -13,6 +13,7 @@ interface DashboardSummary {
   period: { from: string; to: string };
   kpis: {
     salesTotal: number;
+    salesCredited: number;
     salesCount: number;
     purchasesTotal: number;
     purchasesCount: number;
@@ -149,6 +150,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-soft-strong text-ink text-xs font-bold">₹</span>
               </div>
               <p className="mt-3 text-2xl font-bold text-ink tabular-nums"><Money value={summary.kpis.salesTotal} /></p>
+              {summary.kpis.salesCredited > 0 && <p className="mt-1 text-xs text-muted">After {formatInr(summary.kpis.salesCredited)} of credit notes</p>}
               <p className="mt-1 text-xs text-muted">Expenses: {formatInr(summary.kpis.expensesTotal)}</p>
             </KpiCard>
 

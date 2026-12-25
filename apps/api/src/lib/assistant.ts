@@ -1,5 +1,5 @@
 import { PERMISSIONS, type AssistantReply, type PermissionKey } from '@erp/shared';
-import { getCustomerBalances, getSupplierBalances, type PartyBalanceSummary } from './ledger.js';
+import { getCustomerBalances, getSales, getSupplierBalances, type PartyBalanceSummary } from './ledger.js';
 import { round2 } from './money.js';
 import { prisma } from './prisma.js';
 import { businessToday } from './businessDate.js';
@@ -161,13 +161,9 @@ const DATA: Intent[] = [
     permission: PERMISSIONS.SALES_VIEW,
     answer: async (q) => {
       const { from, to, label } = period(q);
-      const agg = await prisma.salesInvoice.aggregate({
-        where: { status: { in: ['ISSUED', 'PARTIALLY_PAID', 'PAID'] }, invoiceDate: { gte: from, lte: to } },
-        _sum: { grandTotal: true },
-        _count: { id: true },
-      });
+      const { net, credited, count } = await getSales(from, to);
       return {
-        answer: `Sales ${label}: ${rupees(Number(agg._sum.grandTotal ?? 0))} from ${agg._count.id} invoice(s).`,
+        answer: `Sales ${label}: ${rupees(net)} from ${count} invoice(s)${credited > 0 ? `, after ${rupees(credited)} of credit notes` : ''}.`,
         link: { href: '/sales', label: 'Open Sales' },
       };
     },

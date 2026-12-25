@@ -17,7 +17,7 @@ interface Option {
 const LABELS: Record<string, string> = {
   invoiceNumber: 'Invoice #', invoiceDate: 'Date', customerCode: 'Customer code', customerName: 'Customer',
   receiptNumber: 'Receipt #', poNumber: 'PO #', receiptDate: 'Date', supplierCode: 'Supplier code', supplierName: 'Supplier',
-  supplierInvoiceRef: 'Supplier invoice', taxTotal: 'Tax', grandTotal: 'Grand total', paidAmount: 'Paid', creditedAmount: 'Credited',
+  supplierInvoiceRef: 'Supplier invoice', taxTotal: 'Tax', grandTotal: 'Grand total', paidAmount: 'Paid', creditedAmount: 'Credited', netSales: 'Net sales',
   balanceDue: 'Balance due', sku: 'SKU', currentStock: 'In stock', reorderLevel: 'Minimum', purchaseCost: 'Unit cost',
   stockValue: 'Stock value', stockStatus: 'Status', openingBalance: 'Opening balance', totalBilled: 'Billed', totalCredited: 'Credited',
   totalPaid: 'Paid', outstandingBalance: 'Outstanding', expenseNumber: 'Expense #', expenseDate: 'Date', paymentMethod: 'Method',

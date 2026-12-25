@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { PERMISSIONS } from '@erp/shared';
 import { asyncHandler } from '../../lib/asyncHandler.js';
-import { getCustomerBalances, getSupplierBalances } from '../../lib/ledger.js';
+import { getCustomerBalances, getSales, getSupplierBalances } from '../../lib/ledger.js';
 import { round2 } from '../../lib/money.js';
 import { prisma } from '../../lib/prisma.js';
 import { businessToday } from '../../lib/businessDate.js';
@@ -23,7 +23,7 @@ dashboardRouter.get(
     const to = typeof req.query.to === 'string' && req.query.to ? new Date(req.query.to) : defaultTo;
 
     const [
-      salesAgg,
+      sales,
       purchasesAgg,
       expensesAgg,
       customerBalances,
@@ -34,14 +34,7 @@ dashboardRouter.get(
       recentGoodsReceipts,
       recentExpenses,
     ] = await Promise.all([
-      prisma.salesInvoice.aggregate({
-        where: {
-          status: { in: ['ISSUED', 'PARTIALLY_PAID', 'PAID'] },
-          invoiceDate: { gte: from, lte: to },
-        },
-        _sum: { grandTotal: true },
-        _count: { id: true },
-      }),
+      getSales(from, to),
       prisma.goodsReceipt.aggregate({
         where: {
           status: 'CONFIRMED',
@@ -194,8 +187,9 @@ dashboardRouter.get(
           to: to.toISOString().slice(0, 10),
         },
         kpis: {
-          salesTotal: round2(Number(salesAgg._sum.grandTotal ?? 0)),
-          salesCount: salesAgg._count.id,
+          salesTotal: sales.net,
+          salesCredited: sales.credited,
+          salesCount: sales.count,
           purchasesTotal: round2(Number(purchasesAgg._sum.grandTotal ?? 0)),
           purchasesCount: purchasesAgg._count.id,
           expensesTotal: round2(Number(expensesAgg._sum.amount ?? 0)),

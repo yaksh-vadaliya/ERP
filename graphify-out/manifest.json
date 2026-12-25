@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/lib/ledger.ts": {
-    "mtime": 1797938285.1253898,
-    "seen": 1797940951.0041559,
-    "ast_hash": "88ca694e444efdbc33187ba2aa3ddd11",
+    "mtime": 1798193621.3597078,
+    "seen": 1798193782.081173,
+    "ast_hash": "7e90f24933aabf55e5faaa7dfbedb4df",
     "semantic_hash": ""
   },
   "apps/api/src/lib/locks.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/dashboard.ts": {
-    "mtime": 1798132550.6060698,
-    "seen": 1798133510.43363,
-    "ast_hash": "3e4d8608c9c78a3bb1488028e6db5c88",
+    "mtime": 1798193621.3599832,
+    "seen": 1798193782.0811882,
+    "ast_hash": "6b691f0e8392090e60d0be12a052a93c",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/expenses.ts": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/reports.ts": {
-    "mtime": 1798132550.6062477,
-    "seen": 1798133510.4336371,
-    "ast_hash": "6ef247628452cba55f1fe3e0bb276ffa",
+    "mtime": 1798193621.360435,
+    "seen": 1798193782.081195,
+    "ast_hash": "0658c22f676f3c7b8ec35ca589a280ff",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/roles.ts": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "apps/api/tests/integration/m3-to-m7-workflows.test.ts": {
-    "mtime": 1798191841.3909168,
-    "seen": 1798192842.082273,
-    "ast_hash": "9dde280831f11794b22d49f6a6d27e23",
+    "mtime": 1798193635.3921144,
+    "seen": 1798193782.081203,
+    "ast_hash": "21e2168093539c1c23fe19ec43bae700",
     "semantic_hash": ""
   },
   "apps/api/tests/integration/m8-security-performance.test.ts": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/DashboardOverview.tsx": {
-    "mtime": 1798131427.6534522,
-    "seen": 1798131496.1449542,
-    "ast_hash": "fa7899224ac931a5b53e52853f9083f3",
+    "mtime": 1798193621.3609781,
+    "seen": 1798193782.081219,
+    "ast_hash": "60166bd170f8631a4cad87b3e9859684",
     "semantic_hash": ""
   },
   "apps/web/src/components/ExpensesPanel.tsx": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/ReportsPanel.tsx": {
-    "mtime": 1798132550.6080291,
-    "seen": 1798133510.433671,
-    "ast_hash": "837f3346cffd7c63d8b0b0eaa835b59f",
+    "mtime": 1798193621.360759,
+    "seen": 1798193782.081229,
+    "ast_hash": "c0b6c5cbe26fa1806c0af9b4ba9dd997",
     "semantic_hash": ""
   },
   "apps/web/src/components/SalesPanel.tsx": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "docs/USER_GUIDE.md": {
-    "mtime": 1798192829.8188148,
-    "seen": 1798192842.0823412,
-    "ast_hash": "befaba376c4f8ca075442751a88f08fa",
+    "mtime": 1798193621.3610945,
+    "seen": 1798193782.081274,
+    "ast_hash": "22ba5f1e80f3f03d728e1e74e4d125e2",
     "semantic_hash": ""
   },
   "docs/m0/01-requirements-and-workflows.md": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/lib/assistant.ts": {
-    "mtime": 1798132550.6057808,
-    "seen": 1798133510.4336069,
-    "ast_hash": "29226615aff62e1535090a54366c2097",
+    "mtime": 1798193621.3602104,
+    "seen": 1798193782.0811641,
+    "ast_hash": "197df97e990b73e32803afda944094cf",
     "semantic_hash": ""
   },
   "apps/api/src/routes/v1/assistant.ts": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "apps/api/tests/integration/scope-filters.test.ts": {
-    "mtime": 1798191841.391347,
-    "seen": 1798192842.082276,
-    "ast_hash": "2e305bb367e2be5ac236c88ea898b25d",
+    "mtime": 1798193621.3611767,
+    "seen": 1798193782.081206,
+    "ast_hash": "b09275be55cd4552b90782411d278b4d",
     "semantic_hash": ""
   },
   "apps/api/tests/unit/businessRules.test.ts": {

@@ -57,6 +57,7 @@ Products, purchases, invoices and PDFs leave tax out. If you register later, tic
 - Record **Customer Receipts** and **Supplier Payments**, optionally allocating them across open invoices or goods receipts. Mistakes are corrected via **Reverse** (never deleted).
 - Track **Expenses** as `DRAFT` or `POSTED` by category and payment method.
 - Use `/reports` to view Sales, Purchases, Inventory, Receivables, Payables, and Expense reports and export any table via **Export CSV**. Sales can be filtered by date and invoice status, purchases by date and supplier, and expenses by date and category. The export uses the same filters.
+- **Sales** on the dashboard, in the sales report (**Net sales**) and from the assistant is the total of finished invoices less their credit notes. A credit note lowers the sales of the day the invoice was dated, not the day it was returned.
 - On `/payments` and under **Goods Receipts**, choose a customer or supplier to see only their records. Payments, invoices and purchase orders each have a **Notes** box; invoice notes are printed on the PDF.
 
 ## 8. Help, Appearance & Your Session

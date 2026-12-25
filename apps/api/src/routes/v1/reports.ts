@@ -95,6 +95,7 @@ reportsRouter.get(
         grandTotal,
         paidAmount,
         creditedAmount,
+        netSales: inv.status === 'CANCELLED' || inv.status === 'DRAFT' ? 0 : round2(grandTotal - creditedAmount),
         balanceDue: inv.status === 'CANCELLED' ? 0 : Math.max(0, round2(grandTotal - paidAmount - creditedAmount)),
       };
     });
@@ -104,6 +105,8 @@ reportsRouter.get(
       subtotal: round2(rows.reduce((s, r) => s + r.subtotal, 0)),
       taxTotal: round2(rows.reduce((s, r) => s + r.taxTotal, 0)),
       grandTotal: round2(rows.reduce((s, r) => s + r.grandTotal, 0)),
+      creditedAmount: round2(rows.reduce((s, r) => s + r.creditedAmount, 0)),
+      netSales: round2(rows.reduce((s, r) => s + r.netSales, 0)),
       paidAmount: round2(rows.reduce((s, r) => s + r.paidAmount, 0)),
       balanceDue: round2(rows.reduce((s, r) => s + r.balanceDue, 0)),
     };
@@ -112,7 +115,7 @@ reportsRouter.get(
       req,
       res,
       'sales-report.csv',
-      ['Invoice #', 'Date', 'Customer Code', 'Customer', 'Status', 'Subtotal', 'Tax', 'Grand Total', 'Paid', 'Credited', 'Balance Due'],
+      ['Invoice #', 'Date', 'Customer Code', 'Customer', 'Status', 'Subtotal', 'Tax', 'Grand Total', 'Paid', 'Credited', 'Net Sales', 'Balance Due'],
       rows.map((r) => [
         r.invoiceNumber,
         r.invoiceDate,
@@ -124,6 +127,7 @@ reportsRouter.get(
         r.grandTotal.toFixed(2),
         r.paidAmount.toFixed(2),
         r.creditedAmount.toFixed(2),
+        r.netSales.toFixed(2),
         r.balanceDue.toFixed(2),
       ]),
       { rows, totals }
