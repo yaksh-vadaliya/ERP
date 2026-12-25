@@ -10,10 +10,10 @@ import { BSON, MongoClient, type ClientSession, type Db } from 'mongodb';
 /**
  * Saves the whole database to one compressed file.
  *   npm run db:backup --workspace=@erp/api -- [folder]
- * Sign-in sessions and reset links are left out: they are short-lived and should not be kept.
+ * Sign-in sessions and email codes are left out: they are short-lived and should not be kept.
  * The file holds business data and password hashes, so store it somewhere private.
  */
-const SKIP = new Set(['Session', 'PasswordResetToken', 'RateLimit']);
+const SKIP = new Set(['Session', 'PasswordResetToken', 'SignUpCode', 'RateLimit']);
 
 async function* lines(db: Db, session: ClientSession, counts: Record<string, number>) {
   yield JSON.stringify({ format: 'khatavo-backup', version: 1, createdAt: new Date().toISOString() }) + '\n';

@@ -250,7 +250,7 @@ function DashboardInner({ user }: { user: AuthenticatedUser }) {
 
 export function DashboardOverview() {
   return (
-    <AppShell pageTitle="Dashboard" activePath="/" requiredPermission={PERMISSIONS.DASHBOARD_VIEW}>
+    <AppShell pageTitle="Dashboard" activePath="/dashboard" requiredPermission={PERMISSIONS.DASHBOARD_VIEW}>
       {(user) => <DashboardInner user={user} />}
     </AppShell>
   );

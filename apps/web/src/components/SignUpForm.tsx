@@ -117,6 +117,9 @@ export function SignUpForm() {
               <p id="su-rules" className="text-xs text-muted">At least 8 characters, with a capital letter, a small letter, a number and a symbol.</p>
             </PasswordField>
             <button type="submit" disabled={busy} className={authButton}>{busy ? 'Sending code...' : 'Create account'}</button>
+            <p className="text-center text-xs text-muted">
+              By creating an account, you agree to the <a href="/terms" className="text-ink underline underline-offset-2">terms of use</a> and <a href="/privacy" className="text-ink underline underline-offset-2">privacy policy</a>.
+            </p>
           </form>
           <GoogleSignIn
             disabled={busy}

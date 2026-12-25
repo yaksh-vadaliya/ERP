@@ -1,0 +1,33 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { LoginForm } from '../components/LoginForm.js';
+import { QUESTIONS } from '../components/LandingPage.js';
+import { SITE } from '../lib/site.js';
+
+// Tells search engines what this is. It must only say what the page itself says.
+const about = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Khatavo',
+      url: `${SITE}/`,
+      image: `${SITE}/og.png`,
+      description: 'Invoices, stock, purchases, payments and expenses for small shops, with optional GST.',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Any, in a web browser',
+      inLanguage: 'en-IN',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: QUESTIONS.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+    },
+  ],
+};
+---
+
+<BaseLayout title="Khatavo: free billing, stock and GST software for shops" index canonical="/">
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(about).replace(/</g, '\\u003c')} />
+  <LoginForm client:load />
+</BaseLayout>

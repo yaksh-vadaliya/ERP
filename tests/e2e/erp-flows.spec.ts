@@ -12,7 +12,7 @@ test.describe('Khatavo Browser E2E Flows', () => {
     await page.getByLabel(/^Password/i).fill(STAFF_PASS);
     await page.getByRole('button', { name: 'Sign In' }).click();
 
-    await page.waitForURL('**/');
+    await page.waitForURL('**/dashboard');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
     // Staff must NOT see Admin-only navigation links
@@ -43,7 +43,7 @@ test.describe('Khatavo Browser E2E Flows', () => {
     await page.getByLabel(/Email address/i).fill(ADMIN_EMAIL);
     await page.getByLabel(/^Password/i).fill(ADMIN_PASS);
     await page.getByRole('button', { name: 'Sign In' }).click();
-    await page.waitForURL('**/');
+    await page.waitForURL('**/dashboard');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 
     // 2. Create Customer

@@ -26,5 +26,5 @@ export function cacheUser(user: AuthenticatedUser | null): void {
 /** Opens the app after signing in, or the setup page for someone without a business yet. */
 export function enterApp(user: AuthenticatedUser): void {
   cacheUser(user);
-  window.location.replace(user.business ? '/' : '/setup');
+  window.location.replace(user.business ? '/dashboard' : '/setup');
 }

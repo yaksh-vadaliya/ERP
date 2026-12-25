@@ -1,0 +1,52 @@
+# Saves the live database every night, proves the copy can be restored, and keeps it encrypted
+# for 30 days. Set it up once with scripts/setup-backups.sh. GitHub emails you if a run fails.
+name: Daily backup
+on:
+  schedule:
+    - cron: '37 20 * * *' # 2:07 am in India
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Save the live database
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "::error::Run scripts/setup-backups.sh first"; exit 1; }
+          npm run db:backup --workspace=@erp/api -- saved
+      - name: Prove it can be restored
+        env:
+          DATABASE_URL: mongodb://localhost:27017/restore_test
+        run: npm run db:restore --workspace=@erp/api -- "$(ls saved/*.gz)"
+      - name: Encrypt it
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          [ "${#BACKUP_PASSWORD}" -ge 20 ] || { echo "::error::BACKUP_PASSWORD is missing or too short"; exit 1; }
+          file="$(ls saved/*.gz)"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSWORD -in "$file" -out "$file.enc"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSWORD -in "$file.enc" | cmp - "$file"
+          rm "$file"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khatavo-backup-${{ github.run_id }}
+          path: saved/*.enc
+          retention-days: 30
+          if-no-files-found: error

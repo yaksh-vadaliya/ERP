@@ -3,20 +3,45 @@ import '@fontsource/rozha-one/latin-400.css';
 import '@fontsource/rozha-one/latin-ext-400.css';
 import '@fontsource/rozha-one/devanagari-400.css';
 import '../styles/global.css';
+import { SITE } from '../lib/site.js';
 
 interface Props {
   title: string;
+  description?: string;
+  /** True only for pages anyone may read. Everything else stays out of search engines. */
+  index?: boolean;
+  /** The main address of this page, when the same page has more than one. */
+  canonical?: string;
 }
 
-const { title } = Astro.props;
+const { title, description = 'Free online software for small shops in India: invoices, stock, purchases, payments and expenses in one place, with GST if you need it.', index = false, canonical = Astro.url.pathname } = Astro.props;
+const address = SITE + (canonical.replace(/(index)?(\.html)?\/?$/, '') || '/');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Khatavo keeps stock, GST invoices, purchases, payments and expenses for a small business in one place." />
+    <meta name="description" content={description} />
+    {index ? (
+      <>
+        <link rel="canonical" href={address} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Khatavo" />
+        <meta property="og:locale" content="en_IN" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={address} />
+        <meta property="og:image" content={`${SITE}/og.png`} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Khatavo: your whole shop in one khata" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <meta name="theme-color" content="#0d3b2e" />
     <script is:inline>
       // Before first paint, so the page never flashes the wrong theme.
@@ -30,7 +55,9 @@ const { title } = Astro.props;
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body class="min-h-screen antialiased bg-canvas text-ink">
     <slot />

@@ -11,7 +11,7 @@ const PARTS: Array<[name: string, what: string]> = [
   ['People and permissions', 'Give each person only the screens they need. Important changes are kept in a log with a name and time.'],
 ];
 
-const QUESTIONS: Array<[question: string, answer: string]> = [
+export const QUESTIONS: Array<[question: string, answer: string]> = [
   ['How do I get an account?', 'Create one with your email address or with Google, then enter your business details. It is free. If you work for a business that already uses Khatavo, ask its owner to add you instead.'],
   ['Do I need a GST number?', 'No. Choose “No” when you set up, and your invoices leave tax out. You can turn GST on later in Settings.'],
   ['Can other businesses see my records?', 'No. Each business has its own separate khata, and only the people you add can open yours.'],
@@ -29,7 +29,7 @@ export function LandingPage({ children }: { children: ReactNode }) {
       <a href="#sign-in" className="visually-hidden">Skip to sign in</a>
       <header className="border-b border-line bg-surface/90 backdrop-blur">
         <div className={`${wrap} flex h-16 items-center gap-6`}>
-          <a href="/login" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+          <a href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
             <img src="/logo.svg" alt="" width="34" height="34" />
             Khatavo
           </a>
@@ -109,6 +109,10 @@ export function LandingPage({ children }: { children: ReactNode }) {
       <footer className="bg-strong-deep text-on-strong">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8`}>
           <p className="book-title text-2xl">Khatavo</p>
+          <nav aria-label="Legal" className="flex gap-5 text-sm sm:mr-auto sm:ml-6">
+            <a href="/privacy" className="py-2 underline-offset-4 hover:underline">Privacy policy</a>
+            <a href="/terms" className="py-2 underline-offset-4 hover:underline">Terms of use</a>
+          </nav>
           <a href="/sign-up" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent hover:brightness-105">Create a free account</a>
         </div>
       </footer>

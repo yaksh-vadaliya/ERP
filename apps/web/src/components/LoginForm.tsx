@@ -5,7 +5,7 @@ import { AuthError, PasswordField, authButton, authInput } from './AuthFields.js
 import { GoogleSignIn } from './GoogleSignIn.js';
 import { LandingPage } from './LandingPage.js';
 import { LoadingScreen } from './LoadingScreen.js';
-import { enterApp } from '../lib/session.js';
+import { enterApp, readCachedUser } from '../lib/session.js';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -19,6 +19,13 @@ export function LoginForm() {
   useEffect(() => {
     if (emailRef.current?.value) setEmail(emailRef.current.value);
     if (passwordRef.current?.value) setPassword(passwordRef.current.value);
+  }, []);
+
+  // Someone who is already signed in goes straight to their khata.
+  useEffect(() => {
+    const known = readCachedUser();
+    if (known) return enterApp(known);
+    apiFetch<AuthenticatedUser>('/auth/me').then((res) => enterApp(res.data)).catch(() => undefined);
   }, []);
 
   const enter = (user: AuthenticatedUser) => {

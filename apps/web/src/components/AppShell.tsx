@@ -18,7 +18,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/', label: 'Dashboard', permission: PERMISSIONS.DASHBOARD_VIEW, iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6' },
+  { href: '/dashboard', label: 'Dashboard', permission: PERMISSIONS.DASHBOARD_VIEW, iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6' },
   { href: '/customers', label: 'Customers', permission: PERMISSIONS.CUSTOMERS_VIEW, iconPath: 'M17 20h5v-2a4 4 0 00-5-3.87M9 20H4v-2a4 4 0 015-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 3a3 3 0 10-6 0' },
   { href: '/suppliers', label: 'Suppliers', permission: PERMISSIONS.SUPPLIERS_VIEW, iconPath: 'M3 7h18M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3' },
   { href: '/products', label: 'Products', permission: PERMISSIONS.PRODUCTS_VIEW, iconPath: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
@@ -171,7 +171,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
       <aside className="hidden lg:flex lg:w-64 lg:flex-col sidebar bg-strong text-on-strong shrink-0 shadow-lg">
         <div className="h-16 flex items-center gap-2.5 px-5 border-b border-primary/60">
           <img src="/logo.svg" alt="" className="h-8 w-8" />
-          <a href="/" className="text-base font-semibold tracking-tight text-on-strong">
+          <a href="/dashboard" className="text-base font-semibold tracking-tight text-on-strong">
             <GradientText colors={['#f1f8f2', '#f2b33d', '#a7dcc3']} animationSpeed={6}>Khatavo</GradientText>
           </a>
         </div>
@@ -321,7 +321,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
                 Your current role ({roleLabel(user.roleName)}) does not have permission to view this section.
               </p>
               <a
-                href="/"
+                href="/dashboard"
                 className="mt-5 inline-flex items-center justify-center min-h-11 px-5 py-2 rounded-xl bg-primary text-on-strong text-sm font-semibold hover:bg-strong transition-colors"
               >
                 Return to Dashboard

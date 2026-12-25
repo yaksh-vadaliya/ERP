@@ -1,0 +1,36 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { CONTACT_EMAIL, OPERATOR } from '../lib/site.js';
+---
+
+<LegalLayout title="Terms of use" description="The simple rules for using Khatavo: your records, your responsibilities, and what we can and cannot promise.">
+  <p>These are the terms for using Khatavo, which is run by {OPERATOR}. By creating an account, you agree to them and to our <a href="/privacy">privacy policy</a>.</p>
+
+  <h2>Your account</h2>
+  <p>You must be at least 18 and give correct details. Keep your password private. You are responsible for what happens under your account and for the people you add to your business.</p>
+
+  <h2>Your records</h2>
+  <p>What you enter stays yours. You allow us to store and process it only to run Khatavo for you. You must have the right to enter it, including details of your customers and suppliers.</p>
+
+  <h2>Tax and accounts</h2>
+  <p>Khatavo works out totals and GST from the rates and details you enter. It does not file returns and does not give tax, legal or accounting advice. Check your invoices, rates and reports yourself or with an accountant before relying on them.</p>
+
+  <h2>Fair use</h2>
+  <p>Do not use Khatavo for anything illegal, for false invoices, to reach another business’s records, or in a way that harms the service or other people. We may suspend an account that does this, and will tell you why where we can.</p>
+
+  <h2>Price</h2>
+  <p>Khatavo is free at present. If we introduce paid plans, we will tell you beforehand, and you will not be charged unless you agree.</p>
+
+  <h2>Availability</h2>
+  <p>We work to keep Khatavo running and make a backup every day, but we cannot promise it will never stop, lose recent entries or contain a mistake. Export your reports and invoices regularly and keep your own copies.</p>
+
+  <h2>Our responsibility</h2>
+  <p>Khatavo is provided as it is. As far as the law allows, we are not responsible for lost profit, lost records, tax penalties or other indirect losses from using it. Nothing here removes rights that the law gives you.</p>
+
+  <h2>Leaving</h2>
+  <p>You can stop at any time and ask us to delete your account. If we ever close Khatavo, we will give at least 30 days’ notice where we can, so you can export your records.</p>
+
+  <h2>Changes, law and contact</h2>
+  <p>We may update these terms. We will change the date above and tell you before any important change. The laws of India apply.</p>
+  <p>Questions? Write to {OPERATOR} at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+</LegalLayout>

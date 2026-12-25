@@ -116,14 +116,24 @@ npm run db:restore --workspace=@erp/api -- backups/khatavo_YYYY-MM-DD-HH-MM-SS.j
 - Restore refuses to change a database that already has records. Add `--replace` to delete them first.
 - To restore into a new database, run `db:setup` on it first so it has the right indexes.
 - Backups contain business data and password hashes. Keep them private, and keep a copy away from the server.
-- MongoDB Atlas's free tier makes no backups, so run this daily and before every upgrade. Practise a restore into a separate database from time to time.
+- Restoring into the live database needs `CONFIRM_DATABASE=<name>` as well.
+
+### Automatic daily backups
+MongoDB Atlas's free tier makes no backups. `.github/workflows/backup.yml` makes one every night at about 2 am in India, restores it into an empty database to prove it works, encrypts it, and keeps it on GitHub for 30 days. GitHub emails you if a run fails.
+
+- **Turn it on once:** `./scripts/setup-backups.sh`. It gives GitHub the database address and a new `BACKUP_PASSWORD`, which it also saves in `apps/api/.env`. Keep a copy of that password in a password manager: without it, no backup can be opened.
+- **Use one:** download it from the repository's **Actions** tab (Daily backup, then a run, then Artifacts), unzip it, and run `./scripts/open-backup.sh <file>.enc`. Then restore the file it makes in `backups/`.
+- Run the setup again after changing the database password.
+
+## Search engines
+Only the front page, sign-up, privacy policy and terms may be indexed; pass `index` to `BaseLayout` to add a page, and list it in `apps/web/public/sitemap.xml`. The site address and contact name are in `apps/web/src/lib/site.ts`. The contact email comes from `PUBLIC_CONTACT_EMAIL`. If the address changes, also update `robots.txt` and `sitemap.xml`.
 
 ## Hosting on Vercel
 
 `vercel.json` publishes the website and runs the API as one function at the same address, in Mumbai (`bom1`), next to the database. If the database moves, change `regions` to match.
 
 1. Import the GitHub repository in Vercel. Keep the settings it reads from `vercel.json`.
-2. Add these under **Settings > Environment Variables**: `DATABASE_URL`, `SESSION_SECRET` (long and random), `MAIL_USER`, `MAIL_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`. `npm run vercel:env` writes them to `.env.vercel`, ready to paste.
+2. Add these under **Settings > Environment Variables**: `DATABASE_URL`, `SESSION_SECRET` (long and random), `MAIL_USER`, `MAIL_PASSWORD`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `PUBLIC_CONTACT_EMAIL` (shown on the privacy policy and terms). `npm run vercel:env` writes them to `.env.vercel`, ready to paste.
 3. Deploy, then add the site's address in Firebase under **Authentication > Settings > Authorized domains**.
 4. Atlas must allow connections from anywhere (`0.0.0.0/0`), because Vercel has no fixed address. Use a long database password.
 5. After changing `schema.prisma`, run `npm run db:setup --workspace=@erp/api` against the live database.
