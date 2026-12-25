@@ -33,7 +33,8 @@ interface SimpleMasterRow {
 
 interface SimpleMasterDelegate {
   findMany: (args: { where?: { isArchived?: boolean }; orderBy: { name: 'asc' } }) => Promise<SimpleMasterRow[]>;
-  findUnique: (args: { where: { id: string } | { name: string } }) => Promise<SimpleMasterRow | null>;
+  findUnique: (args: { where: { id: string } }) => Promise<SimpleMasterRow | null>;
+  findFirst: (args: { where: { name: string } }) => Promise<SimpleMasterRow | null>;
   create: (args: { data: { name: string } }) => Promise<SimpleMasterRow>;
   update: (args: { where: { id: string }; data: { name?: string; isArchived?: boolean } }) => Promise<SimpleMasterRow>;
 }
@@ -60,7 +61,7 @@ function registerSimpleMasterRoutes(path: string, entityType: string, modelKey: 
     validateBody(simpleMasterNameSchema),
     asyncHandler(async (req, res) => {
       const { name } = req.body as { name: string };
-      const dup = await getDelegate(prisma).findUnique({ where: { name } });
+      const dup = await getDelegate(prisma).findFirst({ where: { name } });
       if (dup) throw new ConflictError(`${entityType} "${name}" already exists`);
 
       const created = await prisma.$transaction(async (tx) => {
@@ -174,7 +175,7 @@ mastersRouter.post(
   validateBody(taxRateSchema),
   asyncHandler(async (req, res) => {
     const { name, ratePercent, isDefault } = req.body as z.infer<typeof taxRateSchema>;
-    const dup = await prisma.taxRate.findUnique({ where: { name } });
+    const dup = await prisma.taxRate.findFirst({ where: { name } });
     if (dup) throw new ConflictError(`Tax rate "${name}" already exists`);
 
     const created = await prisma.$transaction(async (tx) => {
@@ -287,7 +288,7 @@ mastersRouter.post(
   validateBody(unitOfMeasureSchema),
   asyncHandler(async (req, res) => {
     const { name, symbol } = req.body as z.infer<typeof unitOfMeasureSchema>;
-    const dup = await prisma.unitOfMeasure.findUnique({ where: { symbol } });
+    const dup = await prisma.unitOfMeasure.findFirst({ where: { symbol } });
     if (dup) throw new ConflictError(`Unit symbol "${symbol}" already exists`);
 
     const created = await prisma.$transaction(async (tx) => {

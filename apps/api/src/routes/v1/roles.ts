@@ -12,7 +12,7 @@ export const rolesRouter = Router();
 
 /** A custom role must not gain a protected role's level by taking its name. */
 function requireUnreservedName(name: string): void {
-  if (isFullAccessRole(name)) throw new ConflictError('This role name is reserved');
+  if (isFullAccessRole(name) || name === 'OWNER') throw new ConflictError('This role name is reserved');
 }
 
 rolesRouter.use(requireAuth, requirePermission(PERMISSIONS.USERS_MANAGE));
@@ -67,7 +67,7 @@ rolesRouter.post(
 
     const normalizedName = name.toUpperCase();
     requireUnreservedName(normalizedName);
-    const existing = await prisma.role.findUnique({ where: { name: normalizedName } });
+    const existing = await prisma.role.findFirst({ where: { name: normalizedName } });
     if (existing) {
       throw new ConflictError('A role with this name already exists');
     }

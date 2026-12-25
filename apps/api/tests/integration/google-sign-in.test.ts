@@ -30,10 +30,10 @@ describe.skipIf(!process.env.DATABASE_URL)('Google sign-in', () => {
       import('../../src/lib/prisma.js'),
       import('../../prisma/seed.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     app = createApp();
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'STAFF' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'STAFF' } });
     const base = { passwordHash: 'unused', fullName: 'Google User', roleId: role.id };
     await prisma.user.create({ data: { ...base, email } });
     await prisma.user.create({ data: { ...base, email: inactiveEmail, isActive: false } });
@@ -71,10 +71,15 @@ describe.skipIf(!process.env.DATABASE_URL)('Google sign-in', () => {
     expect(me.body.data.email).toBe(email);
   });
 
-  it('does not let in people an administrator has not added, or has deactivated', async () => {
-    const unknown = await signIn(await token({ claims: { email: 'nobody@example.com' } }));
-    expect(unknown.status).toBe(403);
-    expect(unknown.body.error.code).toBe('NO_ACCOUNT');
+  it('gives a new person an account without a business, once', async () => {
+    const claims = { email: `new-${randomUUID()}@example.com`, name: 'Asha Patel' };
+    const both = await Promise.all([signIn(await token({ claims })), signIn(await token({ claims }))]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    expect(both[0]!.body.data).toMatchObject({ fullName: 'Asha Patel', business: null, permissions: [] });
+    expect(both[1]!.body.data.id).toBe(both[0]!.body.data.id);
+  });
+
+  it('does not let in people who were deactivated', async () => {
     expect((await signIn(await token({ claims: { email: inactiveEmail } }))).status).toBe(401);
   });
 

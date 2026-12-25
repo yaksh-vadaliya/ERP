@@ -2,6 +2,7 @@ import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
+import { useGst } from '../lib/gst.js';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import { SortHeader } from './SortHeader.js';
@@ -55,6 +56,7 @@ interface GoodsReceiptRow {
 const formatInr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(v);
 
 function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boolean; canReceive: boolean; canCancel: boolean }) {
+  const gst = useGst();
   const [tab, setTab] = useState<'orders' | 'receipts'>('orders');
   const [orders, setOrders] = useState<PoRow[]>([]);
   const [receipts, setReceipts] = useState<GoodsReceiptRow[]>([]);
@@ -130,7 +132,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
               orderedQty: String(suggestedQty),
               unitCost: String(target.purchaseCost),
               discountAmount: '0',
-              taxRatePercent: String(target.taxRate.ratePercent),
+              taxRatePercent: gst ? String(target.taxRate.ratePercent) : '0',
             }],
           });
           poDialogRef.current?.showModal();
@@ -177,7 +179,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
       notes: '',
       status: 'ORDERED',
       lines: firstProd
-        ? [{ productId: firstProd.id, orderedQty: '1', unitCost: String(firstProd.purchaseCost), discountAmount: '0', taxRatePercent: String(firstProd.taxRate.ratePercent) }]
+        ? [{ productId: firstProd.id, orderedQty: '1', unitCost: String(firstProd.purchaseCost), discountAmount: '0', taxRatePercent: gst ? String(firstProd.taxRate.ratePercent) : '0' }]
         : [],
     });
     poDialogRef.current?.showModal();
@@ -197,7 +199,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
         orderedQty: String(l.orderedQty),
         unitCost: String(l.unitCost),
         discountAmount: String(l.discountAmount),
-        taxRatePercent: String(l.taxRatePercent),
+        taxRatePercent: gst ? String(l.taxRatePercent) : '0',
       })),
     });
     poDetailDialogRef.current?.close();
@@ -533,7 +535,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                   if (!p) return;
                   setPoForm({
                     ...poForm,
-                    lines: [...poForm.lines, { productId: p.id, orderedQty: '1', unitCost: String(p.purchaseCost), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }],
+                    lines: [...poForm.lines, { productId: p.id, orderedQty: '1', unitCost: String(p.purchaseCost), discountAmount: '0', taxRatePercent: gst ? String(p.taxRate.ratePercent) : '0' }],
                   });
                 }}
                 className="text-xs font-semibold text-muted hover:text-ink hover:underline"
@@ -546,7 +548,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
               <span className="col-span-2">Quantity</span>
               <span className="col-span-2">Unit cost</span>
               <span className="col-span-1">Disc.</span>
-              <span className="col-span-2">Tax %</span>
+              {gst && <span className="col-span-2">Tax %</span>}
             </div>
             {poForm.lines.map((line, idx) => (
               <div key={idx} className="grid grid-cols-12 gap-2 items-center">
@@ -559,7 +561,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                       ...poForm,
                       lines: poForm.lines.map((l, i) =>
                         i === idx
-                          ? { ...l, productId: e.target.value, unitCost: String(p?.purchaseCost ?? l.unitCost), taxRatePercent: String(p?.taxRate.ratePercent ?? l.taxRatePercent) }
+                          ? { ...l, productId: e.target.value, unitCost: String(p?.purchaseCost ?? l.unitCost), taxRatePercent: gst ? String(p?.taxRate.ratePercent ?? l.taxRatePercent) : '0' }
                           : l
                       ),
                     });
@@ -571,7 +573,7 @@ function PurchasesInner({ canManage, canReceive, canCancel }: { canManage: boole
                 <input type="number" step="0.001" min="0.001" required placeholder="Qty" value={line.orderedQty} onChange={(e) => setPoForm({ ...poForm, lines: poForm.lines.map((l, i) => (i === idx ? { ...l, orderedQty: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
                 <input type="number" step="0.01" min="0" required placeholder="Cost" value={line.unitCost} onChange={(e) => setPoForm({ ...poForm, lines: poForm.lines.map((l, i) => (i === idx ? { ...l, unitCost: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
                 <input type="number" step="0.01" min="0" aria-label={`Line ${idx + 1} discount amount`} title="Discount amount" placeholder="Disc" value={line.discountAmount} onChange={(e) => setPoForm({ ...poForm, lines: poForm.lines.map((l, i) => (i === idx ? { ...l, discountAmount: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
-                <input type="number" step="0.01" min="0" max="100" required placeholder="Tax %" value={line.taxRatePercent} onChange={(e) => setPoForm({ ...poForm, lines: poForm.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
+                {gst && <input type="number" step="0.01" min="0" max="100" required placeholder="Tax %" value={line.taxRatePercent} onChange={(e) => setPoForm({ ...poForm, lines: poForm.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />}
                 {poForm.lines.length > 1 && (
                   <button type="button" onClick={() => setPoForm({ ...poForm, lines: poForm.lines.filter((_, i) => i !== idx) })} className="col-span-1 text-xs text-red-600">✕</button>
                 )}

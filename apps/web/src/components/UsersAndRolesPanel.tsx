@@ -1,7 +1,7 @@
 import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey, isFullAccessRole, roleLevel } from '@erp/shared';
+import { PERMISSION_CATALOG, PERMISSIONS, type PermissionKey, isFullAccessRole, roleLabel, roleLevel } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 
@@ -328,7 +328,7 @@ function UsersAndRolesInner({ myRole }: { myRole: string }) {
                         >
                           {roles.filter((r) => canManage(r.name) || r.id === u.role.id).map((r) => (
                             <option key={r.id} value={r.id}>
-                              {r.name}
+                              {roleLabel(r.name)}
                             </option>
                           ))}
                         </select>
@@ -393,7 +393,7 @@ function UsersAndRolesInner({ myRole }: { myRole: string }) {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span>{role.name}</span>
+                      <span>{roleLabel(role.name)}</span>
                       <span className="text-xs text-muted">{role.userCount} users</span>
                     </div>
                     <p className="text-xs text-muted font-normal mt-0.5">{role.description}</p>
@@ -535,7 +535,7 @@ function UsersAndRolesInner({ myRole }: { myRole: string }) {
             >
               {roles.filter((r) => canManage(r.name)).map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name}
+                  {roleLabel(r.name)}
                 </option>
               ))}
             </select>

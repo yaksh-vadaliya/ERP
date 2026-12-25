@@ -27,6 +27,8 @@ export interface AuthenticatedUser {
   roleId: string;
   roleName: string;
   permissions: PermissionKey[];
+  /** Null until the person has set up a business. */
+  business: { id: string; name: string; gstRegistered: boolean } | null;
   sessionExpiresAt: string;
 }
 

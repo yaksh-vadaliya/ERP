@@ -2,12 +2,29 @@
 
 **Live:** https://khatavo.vercel.app
 
-Browser-based ERP application for managing customers, suppliers, products, inventory, purchases, GST sales invoicing, payments, ledgers, expenses, and operational reports.
+Browser-based ERP for small businesses. Anyone can sign up, set up their business and use it privately, for managing customers, suppliers, products, inventory, purchases, GST sales invoicing, payments, ledgers, expenses, and operational reports.
 
 ## Architecture
 - **Frontend (`apps/web`)**: Astro 7 + React 19 + TypeScript + Tailwind CSS
 - **Backend (`apps/api`)**: Node.js + Express + TypeScript + Prisma + MongoDB + Argon2id + PDFKit
 - **Shared (`packages/shared`)**: Canonical RBAC permission keys, Zod validation schemas, Indian GST state codes, and shared TypeScript API types
+
+## Several businesses in one database
+- Every record has a `businessId`. A signed-in request runs inside one business (`apps/api/src/lib/tenant.ts`), and the database layer (`scope.ts`, `prisma.ts`) adds that business to every query and new record. A query outside a business fails instead of returning everyone's data.
+- Only accounts, sessions, email codes and the permission list are shared. `tests/unit/scope.test.ts` fails if another model is added without a `businessId`.
+- Raw database commands are **not** limited automatically. Add `businessId` yourself, as `locks.ts` and `sequence.ts` do.
+- The version for a single business, which matches the client's scope document, is the git tag `client-mvp-v1`.
+
+### Moving an older database
+Back it up, then run `CONFIRM_DATABASE=<name> npm run db:add-businesses --workspace=@erp/api`. Everything in it becomes the first business. It is safe to run again, for example straight after deploying.
+
+## Which database am I using?
+`apps/api/.env` may point at the real database. Scripts that change a database refuse to run unless it is local, has `test` in its name, or is named in `CONFIRM_DATABASE`. Put `node scripts/with-test-db.mjs` before a command to run it on `erp_test` instead:
+
+```bash
+node scripts/with-test-db.mjs npm test
+node scripts/with-test-db.mjs npm run dev:api
+```
 
 ## Local Development Setup
 
@@ -40,8 +57,8 @@ Browser-based ERP application for managing customers, suppliers, products, inven
 ```bash
 npm run typecheck
 npm run build
-npm test        # Vitest unit + Supertest API/DB integration tests (set TEST_DATABASE_URL to a throwaway database)
-npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and dev:web running)
+npm test        # Vitest unit + Supertest API/DB integration tests (put `node scripts/with-test-db.mjs` first, or only the unit tests run)
+npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:web, and dev:api on the test database)
 ```
 
 ## Production Deployment (HTTPS with Caddy)
@@ -57,9 +74,9 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
    ```
    Caddy automatically provisions TLS/HTTPS certificates and routes `/api/*` to the Express API and all other traffic to the static Astro web build.
 
-## Password Reset Codes (free with Gmail)
+## Sign-up and Password Reset Codes (free with Gmail)
 
-**Forgot password?** emails a 6-digit code. It works for 10 minutes and 5 tries.
+Signing up by email and **Forgot password?** both send a 6-digit code. A free Gmail account sends about 500 emails a day, so use an email service once many people sign up. It works for 10 minutes and 5 tries.
 
 1. Turn on [2-Step Verification](https://myaccount.google.com/security) for the Gmail account that will send the codes.
 2. Create an [app password](https://myaccount.google.com/apppasswords) for it. Your normal Gmail password does not work here.
@@ -68,19 +85,19 @@ npm run test:e2e # Playwright Chromium browser E2E tests (requires dev:api and d
 
 For another email provider, also set `MAIL_HOST` and `MAIL_PORT`. Without these settings, an administrator resets passwords under **Users & Roles**.
 
-## Super Admin
+## Owners
 
-A `SUPER_ADMIN` has every permission, and other admins cannot deactivate them, change their role, reset their password or hand out the role. Make an existing user the first one with:
+Whoever sets up a business is its owner (`SUPER_ADMIN`). An owner has every permission, and other admins cannot deactivate them, change their role, reset their password or hand out the role. To repair a business that has lost its owner:
 
 ```bash
 npm run make-super-admin --workspace=@erp/api -- person@example.com
 ```
 
-After that, super admins can appoint others under **Users & Roles**.
+Owners can appoint others under **Users & Roles**.
 
 ## Google Sign-In (Firebase, optional)
 
-Firebase confirms who someone is. The ERP still decides who may enter and what they can do, so only people already listed under **Users & Roles** can sign in, matched by email. Password sign-in keeps working.
+Firebase confirms who someone is. A new address gets its own account and sets up a business. An address that was added under **Users & Roles** opens that business. Password sign-in keeps working.
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project on the free Spark plan and add a **Web app**.
 2. Under **Authentication > Sign-in method**, enable **Google**.

@@ -19,10 +19,10 @@ describe.skipIf(!process.env.DATABASE_URL)('Scope: report filters, notes and ove
       import('../../prisma/seed.js'),
       import('../../src/lib/password.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     const [email, password] = [`filters-${randomUUID()}@example.com`, `Aa1!${randomUUID()}`];
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'ADMIN' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'ADMIN' } });
     await prisma.user.create({ data: { email, fullName: 'Filters', roleId: role.id, passwordHash: await hashPassword(password) } });
     admin = request.agent(createApp());
     await admin.post('/api/v1/auth/login').send({ email, password }).expect(200);

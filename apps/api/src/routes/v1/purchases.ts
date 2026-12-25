@@ -15,6 +15,7 @@ import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, NotFoundError } from '../../lib/errors.js';
 import { executeIdempotent } from '../../lib/idempotency.js';
 import { calculateLineAmounts, round2, round3 } from '../../lib/money.js';
+import { getBusiness, withoutGst } from '../../lib/business.js';
 import { prisma } from '../../lib/prisma.js';
 import { allocateNextNumber } from '../../lib/sequence.js';
 import { applyStockMovement } from '../../lib/stock.js';
@@ -221,7 +222,9 @@ purchasesRouter.post(
       throw new AppError(400, 'INVALID_PRODUCT', 'One or more selected products are invalid or archived');
     }
 
-    const { computed, subtotal, discountTotal, taxTotal, grandTotal } = buildPoLines(input.lines);
+    const { computed, subtotal, discountTotal, taxTotal, grandTotal } = buildPoLines(
+      withoutGst(input.lines, (await getBusiness()).gstRegistered)
+    );
 
     const created = await prisma.$transaction(async (tx) => {
       const poNumber = await allocateNextNumber(tx, DocumentType.PURCHASE_ORDER);
@@ -297,7 +300,7 @@ purchasesRouter.patch(
       }
     }
 
-    const lineCalc = input.lines ? buildPoLines(input.lines) : null;
+    const lineCalc = input.lines ? buildPoLines(withoutGst(input.lines, (await getBusiness()).gstRegistered)) : null;
 
     const updated = await prisma.$transaction(async (tx) => {
       await lockRows(tx, 'PurchaseOrder', [id]);

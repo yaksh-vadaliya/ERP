@@ -1,6 +1,7 @@
 # Milestone M8 — Test & Technical Acceptance Report
 
 **Project:** Small Business ERP (MVP)  
+**Version:** the single-business version, git tag `client-mvp-v1`  
 **Last verified:** 24 December 2026, on MongoDB Atlas  
 **Verified Against:** Technical Scope v1.1 (Section 12) & Milestone Sheet v1.2
 

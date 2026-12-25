@@ -15,8 +15,8 @@ describe.skipIf(!process.env.DATABASE_URL)('MongoDB storage', () => {
       import('../../src/lib/prisma.js'),
       import('../../prisma/seed.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     userId = (await prisma.user.findFirstOrThrow()).id;
     customerId = (await prisma.customer.create({ data: { code: `MDB-${run}`, name: `Mongo ${run}` } })).id;
   });

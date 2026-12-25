@@ -22,7 +22,7 @@ describe.skipIf(!runDbTests)('M1 Auth, RBAC & Audit Integration Tests', () => {
     app = createApp();
     prismaClient = prisma;
     hashOpaqueTokenFn = hashOpaqueToken;
-    await seedDatabase(prisma);
+    await seedDatabase();
   });
 
   afterAll(async () => {

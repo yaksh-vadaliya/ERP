@@ -2,6 +2,7 @@ import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
+import { useGst } from '../lib/gst.js';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import { SortHeader } from './SortHeader.js';
@@ -48,6 +49,7 @@ const formatInr = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
 function ProductsInner({ canManage }: { canManage: boolean }) {
+  const gst = useGst();
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [categories, setCategories] = useState<MasterItem[]>([]);
   const [units, setUnits] = useState<UnitItem[]>([]);
@@ -137,7 +139,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
 
   const openCreateModal = () => {
     setEditing(null);
-    const defaultTax = taxRates.find((t) => t.isDefault) ?? taxRates[0];
+    const defaultTax = taxRates.find((t) => (gst ? t.isDefault : Number(t.ratePercent) === 0)) ?? taxRates[0];
     setForm({
       sku: '',
       name: '',
@@ -236,7 +238,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
             <input
               id="prod-search"
               type="search"
-              placeholder="Search SKU, product name, HSN..."
+              placeholder="Search SKU, product name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-h-11 flex-1 min-w-48 rounded-xl border border-line-strong/50 px-3.5 py-2 text-sm bg-surface text-ink"
@@ -328,7 +330,7 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 <SortHeader label="Category" field="category" sort={sort} onSort={changeSort} />
                 <SortHeader label="Cost" field="purchaseCost" sort={sort} onSort={changeSort} align="right" />
                 <SortHeader label="Price" field="sellingPrice" sort={sort} onSort={changeSort} align="right" />
-                <th scope="col" className="px-4 py-3">GST</th>
+                {gst && <th scope="col" className="px-4 py-3">GST</th>}
                 <SortHeader label="Stock (Min)" field="currentStock" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">Status</th>
                 <th scope="col" className="px-4 py-3">Actions</th>
@@ -356,16 +358,14 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                           Inactive
                         </span>
                       )}
-                      {p.hsnCode && <span className="block text-xs text-muted font-normal">HSN: {p.hsnCode}</span>}
+                      {gst && p.hsnCode && <span className="block text-xs text-muted font-normal">HSN: {p.hsnCode}</span>}
                     </td>
                     <td className="px-4 py-3 text-muted">{p.category.name}</td>
                     <td className="px-4 py-3 text-right text-ink whitespace-nowrap">{formatInr(p.purchaseCost)}</td>
                     <td className="px-4 py-3 text-right font-semibold text-ink whitespace-nowrap">
                       {formatInr(p.sellingPrice)}
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                      {p.taxRate.ratePercent}%
-                    </td>
+                    {gst && <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">{p.taxRate.ratePercent}%</td>}
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <span className="font-semibold text-ink">
                         {p.currentStock} {p.unit.symbol}
@@ -536,6 +536,8 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
               </select>
             </div>
 
+            {gst && (
+              <>
             <div className="flex flex-col gap-1">
               <label htmlFor="prod-tax" className="text-sm font-medium text-ink">
                 GST Tax Rate <span aria-hidden="true" className="text-red-600">*</span>
@@ -567,6 +569,8 @@ function ProductsInner({ canManage }: { canManage: boolean }) {
                 className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
+              </>
+            )}
 
             <div className="flex flex-col gap-1">
               <label htmlFor="prod-cost" className="text-sm font-medium text-ink">

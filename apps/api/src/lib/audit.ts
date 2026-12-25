@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from './prisma.js';
 
 export interface AuditInput {
+  /** Only needed while signing in, before a business is selected. */
+  businessId?: string | null;
   actorUserId?: string | null;
   action: string;
   entityType: string;
@@ -17,6 +19,7 @@ export async function recordAuditEvent(
   // createMany is one trip to the database; create would read the record back as well.
   await tx.auditEvent.createMany({
     data: {
+      businessId: input.businessId ?? null, // inside a business, lib/prisma.ts fills this in
       actorUserId: input.actorUserId ?? null,
       action: input.action,
       entityType: input.entityType,

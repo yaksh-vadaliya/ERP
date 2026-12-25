@@ -21,8 +21,8 @@ describe.skipIf(!process.env.DATABASE_URL)('Posting integrity', () => {
       import('../../src/lib/prisma.js'),
       import('../../prisma/seed.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     admin = request.agent(createApp());
     await admin
       .post('/api/v1/auth/login')

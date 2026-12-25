@@ -2,12 +2,17 @@ import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS } from '@erp/shared';
+import { readLogo } from '../lib/logo.js';
+import { cacheUser, readCachedUser } from '../lib/session.js';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 
 interface BusinessSettingsData {
+  id: string;
   businessName: string;
   legalName: string;
+  ownerName: string;
+  gstRegistered: boolean;
   gstin: string;
   stateCode: string;
   address: string;
@@ -198,6 +203,8 @@ function SettingsInner() {
         body: JSON.stringify(biz),
       });
       setBiz(res.data);
+      const user = readCachedUser();
+      if (user) cacheUser({ ...user, business: { id: res.data.id, name: res.data.businessName, gstRegistered: res.data.gstRegistered } });
       setStatusMsg('Business settings saved.');
     } catch (err) {
       setErrorMsg(err instanceof ApiClientError ? err.message : 'Failed to save business settings');
@@ -206,22 +213,10 @@ function SettingsInner() {
 
   const handleLogoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !biz) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setErrorMsg('Logo must be PNG, JPEG, or WebP.');
-      return;
-    }
-    if (file.size > 250 * 1024) {
-      setErrorMsg('Logo file must be 250 KB or smaller.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setBiz({ ...biz, logoUrl: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    if (!file) return;
+    readLogo(file)
+      .then((logoUrl) => setBiz((prev) => prev && { ...prev, logoUrl }))
+      .catch((err: Error) => setErrorMsg(err.message));
   };
 
   const handleSaveSequence = async (seq: SequenceRow) => {
@@ -288,7 +283,7 @@ function SettingsInner() {
         {[
           { id: 'business', label: 'Business Profile & Logo' },
           { id: 'sequences', label: 'Numbering' },
-          { id: 'tax-pay', label: 'Tax Rates & Payment Methods' },
+          { id: 'tax-pay', label: biz?.gstRegistered ? 'Tax Rates & Payment Methods' : 'Payment Methods' },
           { id: 'masters', label: 'Categories & Units' },
         ].map((item) => (
           <button
@@ -342,6 +337,20 @@ function SettingsInner() {
               />
             </div>
             <div className="flex flex-col gap-1">
+              <label htmlFor="biz-owner" className="text-sm font-medium text-ink">Owner's Name</label>
+              <input id="biz-owner" type="text" maxLength={100} value={biz.ownerName} onChange={(e) => setBiz({ ...biz, ownerName: e.target.value })} className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm text-ink" />
+            </div>
+            <div className="flex flex-col gap-2 rounded-xl border border-line bg-canvas p-4 md:col-span-2">
+              <label className="flex items-center gap-2.5 text-sm font-medium text-ink">
+                <input type="checkbox" checked={biz.gstRegistered} onChange={(e) => setBiz({ ...biz, gstRegistered: e.target.checked })} className="h-4 w-4 accent-primary" />
+                Registered for GST
+              </label>
+              <p className="text-xs text-muted">
+                {biz.gstRegistered ? 'New invoices charge GST. After turning this on, check the GST rate of each product.' : 'Tax is left out of products, purchases and new invoices. Invoices you already issued do not change.'}
+              </p>
+            </div>
+            {biz.gstRegistered && (
+            <div className="flex flex-col gap-1">
               <label htmlFor="biz-gstin" className="text-sm font-medium text-ink">GSTIN</label>
               <input
                 id="biz-gstin"
@@ -352,8 +361,9 @@ function SettingsInner() {
                 className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono uppercase text-ink"
               />
             </div>
+            )}
             <div className="flex flex-col gap-1">
-              <label htmlFor="biz-state" className="text-sm font-medium text-ink">Business State (GST Origin)</label>
+              <label htmlFor="biz-state" className="text-sm font-medium text-ink">State</label>
               <select
                 id="biz-state"
                 value={biz.stateCode}
@@ -554,6 +564,7 @@ function SettingsInner() {
 
       {tab === 'tax-pay' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {biz?.gstRegistered && (
           <Card className="rounded-2xl p-5 space-y-4">
             <h2 className="text-base font-bold text-ink">GST Tax Rates</h2>
             <form onSubmit={handleAddTaxRate} className="flex flex-wrap gap-2 items-center">
@@ -638,6 +649,7 @@ function SettingsInner() {
               ))}
             </ul>
           </Card>
+          )}
 
           <SimpleMasterCard
             title="Payment Methods"

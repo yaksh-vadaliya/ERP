@@ -69,7 +69,31 @@ const safeLogoUrl = z
   )
   .default('');
 
+const GSTIN_NEEDED = { path: ['gstin'], message: 'Enter your GSTIN, or choose that you are not registered for GST' };
+const GSTIN_STATE = { path: ['gstin'], message: 'The first 2 digits of a GSTIN are its state code, which does not match the state you chose' };
+
+/** What a new business owner fills in the first time they sign in. */
+export const setupBusinessSchema = z
+  .object({
+    businessName: z.string().trim().min(2, 'Enter your business name').max(150),
+    ownerName: z.string().trim().min(2, "Enter the owner's name").max(100),
+    phone: z.string().trim().min(6, 'Enter a phone number').max(30),
+    stateCode: z.enum(INDIAN_STATES.map((s) => s.code) as [string, ...string[]], { message: 'Choose your state' }),
+    address: z.string().trim().min(5, 'Enter your address').max(500),
+    gstRegistered: z.boolean({ message: 'Choose whether you are registered for GST' }),
+    gstin: optionalGstin,
+    email: z.string().trim().refine((v) => v === '' || z.string().email().safeParse(v).success, 'Enter a valid email address').default(''),
+    logoUrl: safeLogoUrl,
+    invoicePrefix: z.string().trim().min(1, 'Enter an invoice prefix').max(15).default('INV-'),
+  })
+  .refine((b) => !b.gstRegistered || b.gstin !== '', GSTIN_NEEDED)
+  .refine((b) => !b.gstRegistered || b.gstin === '' || b.gstin.startsWith(b.stateCode), GSTIN_STATE);
+
+export type SetupBusinessInput = z.input<typeof setupBusinessSchema>;
+
 export const updateBusinessSettingsSchema = z.object({
+  ownerName: z.string().trim().max(100).optional(),
+  gstRegistered: z.boolean().optional(),
   businessName: z.string().trim().min(2, 'Business name is required').max(150),
   legalName: z.string().trim().max(150).default(''),
   gstin: optionalGstin,

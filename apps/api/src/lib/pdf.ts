@@ -8,6 +8,8 @@ export interface InvoicePdfData {
   invoiceDate: Date;
   dueDate: Date | null;
   isInterState: boolean;
+  /** False for a business without GST: no tax columns, and it may not be called a tax invoice. */
+  gstInvoice: boolean;
   subtotal: number;
   discountTotal: number;
   cgstTotal: number;
@@ -61,7 +63,9 @@ const money = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 
 const rupees = (n: number) => `₹${money(n)}`;
 const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
 
-const COLUMNS = [
+type Column = { title: string; x: number; width: number; align: 'left' | 'right' };
+
+const GST_COLUMNS: Column[] = [
   { title: '#', x: 46, width: 18, align: 'left' },
   { title: 'Item / HSN', x: 66, width: 160, align: 'left' },
   { title: 'Qty', x: 230, width: 50, align: 'right' },
@@ -69,11 +73,21 @@ const COLUMNS = [
   { title: 'Disc', x: 350, width: 46, align: 'right' },
   { title: 'GST', x: 400, width: 66, align: 'right' },
   { title: 'Total', x: 470, width: 79, align: 'right' },
-] as const;
+];
+const PLAIN_COLUMNS: Column[] = [
+  { title: '#', x: 46, width: 18, align: 'left' },
+  { title: 'Item', x: 66, width: 210, align: 'left' },
+  { title: 'Qty', x: 280, width: 56, align: 'right' },
+  { title: 'Rate', x: 340, width: 66, align: 'right' },
+  { title: 'Disc', x: 410, width: 56, align: 'right' },
+  { title: 'Total', x: 470, width: 79, align: 'right' },
+];
 
 export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   const doc = new PDFDocument({ size: 'A4', margin: 40, bufferPages: true, info: { Title: `Invoice ${data.invoiceNumber}` } });
   registerFonts(doc);
+  const gst = data.gstInvoice;
+  const columns = gst ? GST_COLUMNS : PLAIN_COLUMNS;
 
   // Numbering prefixes are free text, so keep the file name to safe characters.
   res.setHeader('Content-Type', 'application/pdf');
@@ -97,7 +111,7 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   for (const text of [
     business.legalName,
     business.address,
-    business.gstin && `GSTIN: ${business.gstin}${business.stateCode ? ` (State ${business.stateCode})` : ''}`,
+    gst && business.gstin ? `GSTIN: ${business.gstin}${business.stateCode ? ` (State ${business.stateCode})` : ''}` : '',
     [business.phone, business.email].filter(Boolean).join(' | '),
   ]) {
     y = writeText(doc, text, businessX, y, { width: businessWidth });
@@ -105,7 +119,7 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
 
   // Invoice details
   const side = { width: RIGHT - 380, align: 'right' } as const;
-  let sideY = writeText(doc, 'TAX INVOICE', 380, 38, { ...side, size: 18, bold: true }) + 2;
+  let sideY = writeText(doc, gst ? 'TAX INVOICE' : 'INVOICE', 380, 38, { ...side, size: 18, bold: true }) + 2;
   for (const text of [
     `Invoice #: ${data.invoiceNumber}`,
     `Date: ${fmtDate(data.invoiceDate)}`,
@@ -120,10 +134,10 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   y += 12;
 
   // Customer
-  writeText(doc, `Supply type: ${data.isInterState ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}`, 350, y, { width: RIGHT - 350, align: 'right' });
+  if (gst) writeText(doc, `Supply type: ${data.isInterState ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}`, 350, y, { width: RIGHT - 350, align: 'right' });
   y = writeText(doc, 'BILL TO', LEFT, y, { width: 300, bold: true });
   y = writeText(doc, customer.name, LEFT, y, { width: 300, size: 11, bold: true });
-  for (const text of [customer.address, customer.phone && `Phone: ${customer.phone}`, customer.gstin && `GSTIN: ${customer.gstin}`]) {
+  for (const text of [customer.address, customer.phone && `Phone: ${customer.phone}`, gst && customer.gstin ? `GSTIN: ${customer.gstin}` : '']) {
     y = writeText(doc, text, LEFT, y, { width: 300 });
   }
   y += 14;
@@ -131,7 +145,7 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   // Lines. The heading repeats on every page.
   const heading = () => {
     doc.rect(LEFT, y, RIGHT - LEFT, 22).fill('#F1F5F9').fillColor(INK);
-    for (const c of COLUMNS) writeText(doc, c.title, c.x, y + 5, { width: c.width, align: c.align, size: 8.5, bold: true });
+    for (const c of columns) writeText(doc, c.title, c.x, y + 5, { width: c.width, align: c.align, size: 8.5, bold: true });
     y += 28;
   };
   const newPage = () => {
@@ -143,19 +157,19 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   data.lines.forEach((line, i) => {
     const cells = [
       String(i + 1),
-      `${line.name} (${line.sku})${line.hsnCode ? ` [HSN ${line.hsnCode}]` : ''}`,
+      `${line.name} (${line.sku})${gst && line.hsnCode ? ` [HSN ${line.hsnCode}]` : ''}`,
       `${line.quantity} ${line.unitSymbol}`,
       money(line.unitPrice),
       money(line.discountAmount),
-      `${line.taxRatePercent}% (${money(line.cgstAmount + line.sgstAmount + line.igstAmount)})`,
+      ...(gst ? [`${line.taxRatePercent}% (${money(line.cgstAmount + line.sgstAmount + line.igstAmount)})`] : []),
       money(line.lineTotal),
     ];
-    const height = Math.max(...COLUMNS.map((c, n) => textHeight(doc, cells[n]!, { width: c.width, size: 8.5 })));
+    const height = Math.max(...columns.map((c, n) => textHeight(doc, cells[n]!, { width: c.width, size: 8.5 })));
     if (y + height + 10 > PAGE_END) {
       newPage();
       heading();
     }
-    COLUMNS.forEach((c, n) => writeText(doc, cells[n]!, c.x, y, { width: c.width, align: c.align, size: 8.5 }));
+    columns.forEach((c, n) => writeText(doc, cells[n]!, c.x, y, { width: c.width, align: c.align, size: 8.5 }));
     y += height + 4;
     doc.moveTo(LEFT, y).lineTo(RIGHT, y).stroke('#E2E8F0');
     y += 6;
@@ -164,8 +178,8 @@ export function streamInvoicePdf(res: Response, data: InvoicePdfData): void {
   // Totals stay together on one page.
   const balance = data.status === 'CANCELLED' ? 0 : Math.max(0, Math.round((data.grandTotal - data.paidAmount - data.creditedAmount) * 100) / 100);
   const totals: Array<[label: string, amount: number, bold?: boolean]> = [
-    ['Taxable amount', data.subtotal],
-    ...(data.isInterState ? ([['IGST', data.igstTotal]] as Array<[string, number]>) : ([['CGST', data.cgstTotal], ['SGST', data.sgstTotal]] as Array<[string, number]>)),
+    [gst ? 'Taxable amount' : 'Subtotal', data.subtotal],
+    ...(!gst ? [] : data.isInterState ? ([['IGST', data.igstTotal]] as Array<[string, number]>) : ([['CGST', data.cgstTotal], ['SGST', data.sgstTotal]] as Array<[string, number]>)),
     ...(data.roundOff !== 0 ? ([['Round off', data.roundOff]] as Array<[string, number]>) : []),
     ['Grand total', data.grandTotal, true],
     ['Paid', data.paidAmount],

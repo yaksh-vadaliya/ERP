@@ -365,6 +365,11 @@ dialog::backdrop {
   white-space: nowrap;
 }
 
+/* The card's border and glow are layers over it. Spacing between its contents must not move them. */
+.surface-card > .absolute.inset-0 {
+  margin: 0 !important;
+}
+
 /* Loading */
 .appear-late {
   animation: appear 0.2s ease-out 0.3s backwards;

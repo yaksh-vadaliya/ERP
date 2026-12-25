@@ -2,6 +2,7 @@ import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { INDIAN_STATES, PERMISSIONS, type PermissionKey } from '@erp/shared';
+import { useGst } from '../lib/gst.js';
 import { ApiClientError, apiFetch } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import { SortHeader } from './SortHeader.js';
@@ -42,6 +43,7 @@ interface PartyLedgerData {
   }>;
 }
 
+const stateName = (code: string) => INDIAN_STATES.find((s) => s.code === code)?.name ?? '—';
 const formatInr = (value: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
 
@@ -79,6 +81,7 @@ interface InnerProps {
 }
 
 function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: InnerProps) {
+  const gst = useGst();
   const [rows, setRows] = useState<PartyRow[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'active' | 'archived' | 'all'>('active');
@@ -231,7 +234,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             <input
               id={`${kind}-search`}
               type="search"
-              placeholder={`Search ${pluralLabel.toLowerCase()} by name, code, phone, GSTIN...`}
+              placeholder={`Search ${pluralLabel.toLowerCase()} by name, code, phone${gst ? ', GSTIN' : ''}...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-h-11 flex-1 min-w-56 rounded-xl border border-line-strong/50 px-3.5 py-2 text-sm bg-surface text-ink"
@@ -295,7 +298,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 <SortHeader label="Code" field="code" sort={sort} onSort={changeSort} />
                 <SortHeader label="Name" field="name" sort={sort} onSort={changeSort} />
                 <th scope="col" className="px-4 py-3">Phone</th>
-                <th scope="col" className="px-4 py-3">GSTIN / State</th>
+                <th scope="col" className="px-4 py-3">{gst ? 'GSTIN / State' : 'State'}</th>
                 <SortHeader label="Opening Bal." field="openingBalance" sort={sort} onSort={changeSort} align="right" />
                 <th scope="col" className="px-4 py-3">Status</th>
                 <th scope="col" className="px-4 py-3">Actions</th>
@@ -332,8 +335,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                     </td>
                     <td className="px-4 py-3 text-ink whitespace-nowrap">{row.phone || '—'}</td>
                     <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                      {row.gstin || 'Unregistered'}
-                      {row.stateCode ? ` (${row.stateCode})` : ''}
+                      {gst ? `${row.gstin || 'Unregistered'}${row.stateCode ? ` (${row.stateCode})` : ''}` : stateName(row.stateCode)}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold text-ink whitespace-nowrap">
                       {formatInr(row.openingBalance)}
@@ -496,7 +498,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
 
             <div className="flex flex-col gap-1">
               <label htmlFor="party-state" className="text-sm font-medium text-ink">
-                GST State
+                State
               </label>
               <select
                 id="party-state"
@@ -513,6 +515,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
               </select>
             </div>
 
+            {gst && (
             <div className="flex flex-col gap-1">
               <label htmlFor="party-gstin" className="text-sm font-medium text-ink">
                 GSTIN (optional)
@@ -527,6 +530,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
                 className="min-h-11 rounded-xl border border-line-strong/50 px-3 py-2 text-sm font-mono uppercase text-ink"
               />
             </div>
+            )}
 
             <div className="flex flex-col gap-1">
               <label htmlFor="party-opening" className="text-sm font-medium text-ink">
@@ -638,7 +642,7 @@ function PartyDirectoryInner({ kind, singularLabel, pluralLabel, canManage }: In
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-muted">
               <div><dt className="text-muted">Contact</dt><dd className="font-medium text-ink">{viewingParty.contactPerson || '—'}</dd></div>
               <div><dt className="text-muted">Phone</dt><dd className="font-medium text-ink">{viewingParty.phone || '—'}</dd></div>
-              <div><dt className="text-muted">GSTIN / State</dt><dd className="font-medium text-ink">{viewingParty.gstin || 'Unregistered'} {viewingParty.stateCode ? `(${viewingParty.stateCode})` : ''}</dd></div>
+              <div><dt className="text-muted">{gst ? 'GSTIN / State' : 'State'}</dt><dd className="font-medium text-ink">{gst ? <>{viewingParty.gstin || 'Unregistered'} {viewingParty.stateCode ? `(${viewingParty.stateCode})` : ''}</> : stateName(viewingParty.stateCode)}</dd></div>
               <div><dt className="text-muted">Email</dt><dd className="font-medium text-ink break-words">{viewingParty.email || '—'}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Address</dt><dd className="font-medium text-ink whitespace-pre-wrap break-words">{viewingParty.address || '—'}</dd></div>
               {viewingParty.notes && <div className="col-span-full"><dt className="text-muted">Notes</dt><dd className="font-medium text-ink whitespace-pre-wrap break-words">{viewingParty.notes}</dd></div>}

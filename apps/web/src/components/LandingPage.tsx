@@ -3,7 +3,7 @@ import { LedgerDemo } from './LedgerDemo.js';
 import { ThemeToggle } from './ThemeToggle.js';
 
 const PARTS: Array<[name: string, what: string]> = [
-  ['Sales and GST invoices', 'Draft, finalize and print. CGST and SGST or IGST is worked out from the customer’s state, and the invoice is ready as a PDF.'],
+  ['Sales and invoices', 'Draft, finalize and print, with the invoice ready as a PDF. If you are registered for GST, CGST and SGST or IGST is worked out from the customer’s state.'],
   ['Stock', 'Every sale, delivery and correction is recorded with who did it. Items running low are listed before they run out.'],
   ['Purchases', 'Order from suppliers and receive goods in one go or in parts. Stock rises only by what actually arrived.'],
   ['Payments and dues', 'Take part or full payments by cash, UPI, bank or cheque, and see what each customer owes and what you owe suppliers.'],
@@ -12,7 +12,9 @@ const PARTS: Array<[name: string, what: string]> = [
 ];
 
 const QUESTIONS: Array<[question: string, answer: string]> = [
-  ['How do I get an account?', 'Your administrator adds your email address first. After that you can sign in with a password or with Google. There is no public sign-up.'],
+  ['How do I get an account?', 'Create one with your email address or with Google, then enter your business details. It is free. If you work for a business that already uses Khatavo, ask its owner to add you instead.'],
+  ['Do I need a GST number?', 'No. Choose “No” when you set up, and your invoices leave tax out. You can turn GST on later in Settings.'],
+  ['Can other businesses see my records?', 'No. Each business has its own separate khata, and only the people you add can open yours.'],
   ['Do I need to install anything?', 'No. It opens in the browser on a computer, tablet or phone.'],
   ['Can I fix a mistake on a finished invoice?', 'Yes, with a credit note or a cancellation. Finished invoices are never changed quietly, so your records always match what the customer received.'],
   ['Does it file my GST returns?', 'No. It calculates GST on your invoices and gives you reports to work from. Filing stays with you or your accountant.'],
@@ -46,7 +48,7 @@ export function LandingPage({ children }: { children: ReactNode }) {
             <div className="lg:pt-9">
               <h1 className="book-title text-[clamp(2.6rem,7vw,4.6rem)] leading-[1.05] lg:leading-[72px]">Your whole shop in one khata</h1>
               <p className="mt-5 max-w-[46ch] text-lg text-muted lg:mt-9 lg:leading-9 lg:translate-y-1">
-                Khatavo keeps stock, GST invoices, purchases, payments and expenses together, so you always know what you have, what you sold and who still owes you.
+                Khatavo keeps stock, invoices, purchases, payments and expenses together, so you always know what you have, what you sold and who still owes you.
               </p>
               <p className="mt-9 hidden leading-9 text-muted lg:block lg:translate-y-1">
                 <span lang="hi" className="book-title text-2xl text-ink">खाता</span>{' '}
@@ -107,7 +109,7 @@ export function LandingPage({ children }: { children: ReactNode }) {
       <footer className="bg-strong-deep text-on-strong">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-8`}>
           <p className="book-title text-2xl">Khatavo</p>
-          <a href="#sign-in" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent hover:brightness-105">Back to sign in</a>
+          <a href="/sign-up" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-on-accent hover:brightness-105">Create a free account</a>
         </div>
       </footer>
     </div>

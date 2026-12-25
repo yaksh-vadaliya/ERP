@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './guard.js'; // first, before anything connects
 import { prisma } from '../src/lib/prisma.js';
 
 /**
@@ -10,8 +10,8 @@ await prisma.$runCommandRaw({
   createIndexes: 'SalesInvoice',
   indexes: [
     {
-      key: { invoiceNumber: 1 },
-      name: 'SalesInvoice_invoiceNumber_unique',
+      key: { businessId: 1, invoiceNumber: 1 },
+      name: 'SalesInvoice_businessId_invoiceNumber_unique',
       unique: true,
       partialFilterExpression: { invoiceNumber: { $type: 'string' } },
     },
@@ -21,6 +21,10 @@ await prisma.$runCommandRaw({
 await prisma.$runCommandRaw({
   createIndexes: 'RateLimit',
   indexes: [{ key: { resetAt: 1 }, name: 'RateLimit_expiry', expireAfterSeconds: 0 }],
+});
+await prisma.$runCommandRaw({
+  createIndexes: 'SignUpCode',
+  indexes: [{ key: { createdAt: 1 }, name: 'SignUpCode_expiry', expireAfterSeconds: 86_400 }],
 });
 console.log('Database indexes are ready.');
 await prisma.$disconnect();

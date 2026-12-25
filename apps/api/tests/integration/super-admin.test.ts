@@ -21,8 +21,8 @@ describe.skipIf(!process.env.DATABASE_URL)('Super admin', () => {
       import('../../prisma/seed.js'),
       import('../../src/lib/password.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     // Someone who may manage users but is not an admin.
     const manage = await prisma.permission.findUniqueOrThrow({ where: { key: 'users:manage' } });
     const custom = await prisma.role.create({

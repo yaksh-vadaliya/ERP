@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
       <div role="status" className="space-y-2">
         <p>{message} It works for 10 minutes.</p>
         <p>
-          <strong className="text-ink">Nothing after a minute?</strong> Check your spam folder and the spelling above. Codes only go to people an administrator has added.
+          <strong className="text-ink">Nothing after a minute?</strong> Check your spam folder and the spelling above. Codes only go to addresses that have an account.
         </p>
       </div>
     ),

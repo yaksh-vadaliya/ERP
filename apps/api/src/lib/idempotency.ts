@@ -19,7 +19,7 @@ export async function executeIdempotent<T>(
 
   const replay = async (): Promise<boolean> => {
     if (!rawKey) return false;
-    const existing = await prisma.idempotencyRecord.findUnique({ where: { key: rawKey } });
+    const existing = await prisma.idempotencyRecord.findFirst({ where: { key: rawKey } });
     if (!existing) return false;
     if (existing.endpoint !== endpoint || existing.userId !== userId) {
       throw new ConflictError('This Idempotency-Key was already used for a different request');

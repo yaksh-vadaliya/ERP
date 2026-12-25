@@ -297,7 +297,7 @@ export function createPartyRouter(config: PartyRouterConfig): Router {
       const delegate = getDelegate(prisma) as unknown as typeof prisma.customer;
 
       if (input.code) {
-        const existingCode = await delegate.findUnique({ where: { code: input.code } });
+        const existingCode = await delegate.findFirst({ where: { code: input.code } });
         if (existingCode) {
           throw new ConflictError(`${config.entityType} code "${input.code}" already exists`);
         }
@@ -354,7 +354,7 @@ export function createPartyRouter(config: PartyRouterConfig): Router {
       if (!existing) throw new NotFoundError(`${config.entityType} not found`);
 
       if (input.code && input.code !== existing.code) {
-        const dup = await delegate.findUnique({ where: { code: input.code } });
+        const dup = await delegate.findFirst({ where: { code: input.code } });
         if (dup) throw new ConflictError(`${config.entityType} code "${input.code}" already exists`);
       }
 

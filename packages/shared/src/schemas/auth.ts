@@ -31,6 +31,17 @@ export const passwordResetConfirmSchema = z.object({
   newPassword: passwordPolicySchema,
 });
 
+export const signUpRequestSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+});
+
+export const signUpConfirmSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address').toLowerCase(),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
+  fullName: z.string().trim().min(2, 'Enter your name').max(100),
+  password: passwordPolicySchema,
+});
+
 export const createUserSchema = z.object({
   email: z.string().trim().email('Enter a valid email address').toLowerCase(),
   fullName: z.string().trim().min(2, 'Full name is required').max(100),

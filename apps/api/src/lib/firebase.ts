@@ -19,8 +19,8 @@ const googleKeys = createRemoteJWKSet(
 
 const MAX_SIGN_IN_AGE_SECONDS = 5 * 60;
 
-/** Checks a Firebase ID token and returns the Google email address it proves. */
-export async function verifyGoogleSignIn(idToken: string): Promise<string> {
+/** Checks a Firebase ID token and returns the Google email address it proves, and the person's name. */
+export async function verifyGoogleSignIn(idToken: string): Promise<{ email: string; name: string }> {
   if (!firebaseWebConfig) throw new AppError(404, 'GOOGLE_SIGN_IN_OFF', 'Google sign-in is not set up');
   const { projectId } = firebaseWebConfig;
 
@@ -62,5 +62,5 @@ export async function verifyGoogleSignIn(idToken: string): Promise<string> {
   ) {
     throw new UnauthorizedError('Google sign-in could not be verified. Please try again.');
   }
-  return claims.email.trim().toLowerCase();
+  return { email: claims.email.trim().toLowerCase(), name: typeof claims.name === 'string' ? claims.name.trim().slice(0, 100) : '' };
 }

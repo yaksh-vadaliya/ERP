@@ -18,7 +18,7 @@ describe.skipIf(!runDbTests)('M8 Security, RBAC Matrix & Performance (< 2s) Veri
     ]);
     app = createApp();
     prismaClient = prisma;
-    await seedDatabase(prisma);
+    await seedDatabase();
   });
 
   afterAll(async () => {

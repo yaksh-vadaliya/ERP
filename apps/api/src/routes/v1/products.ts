@@ -11,6 +11,7 @@ import { asyncHandler } from '../../lib/asyncHandler.js';
 import { readSort } from '../../lib/sort.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors.js';
+import { getBusiness } from '../../lib/business.js';
 import { prisma } from '../../lib/prisma.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -163,11 +164,11 @@ productsRouter.post(
     const input = req.body as z.infer<typeof createProductSchema>;
 
     const [existingSku, category, unit, taxRate, settings] = await Promise.all([
-      prisma.product.findUnique({ where: { sku: input.sku } }),
+      prisma.product.findFirst({ where: { sku: input.sku } }),
       prisma.category.findUnique({ where: { id: input.categoryId } }),
       prisma.unitOfMeasure.findUnique({ where: { id: input.unitId } }),
       prisma.taxRate.findUnique({ where: { id: input.taxRateId } }),
-      prisma.businessSettings.findUnique({ where: { id: 'default' } }),
+      getBusiness(),
     ]);
 
     if (existingSku) throw new ConflictError(`SKU "${input.sku}" already exists`);
@@ -175,7 +176,7 @@ productsRouter.post(
     if (!unit || unit.isArchived) throw new AppError(400, 'INVALID_MASTER', 'Selected unit is invalid or archived');
     if (!taxRate || taxRate.isArchived) throw new AppError(400, 'INVALID_MASTER', 'Selected tax rate is invalid or archived');
 
-    const reorderLevel = input.reorderLevel ?? Number(settings?.defaultReorderLevel ?? 5);
+    const reorderLevel = input.reorderLevel ?? Number(settings.defaultReorderLevel);
 
     const created = await prisma.$transaction(async (tx) => {
       const product = await tx.product.create({
@@ -229,7 +230,7 @@ productsRouter.patch(
     if (!existing) throw new NotFoundError('Product not found');
 
     if (input.sku && input.sku !== existing.sku) {
-      const dup = await prisma.product.findUnique({ where: { sku: input.sku } });
+      const dup = await prisma.product.findFirst({ where: { sku: input.sku } });
       if (dup) throw new ConflictError(`SKU "${input.sku}" already exists`);
     }
 

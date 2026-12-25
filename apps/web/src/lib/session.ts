@@ -22,3 +22,9 @@ export function cacheUser(user: AuthenticatedUser | null): void {
     // Storage can be unavailable; the app then just waits for /auth/me.
   }
 }
+
+/** Opens the app after signing in, or the setup page for someone without a business yet. */
+export function enterApp(user: AuthenticatedUser): void {
+  cacheUser(user);
+  window.location.replace(user.business ? '/' : '/setup');
+}

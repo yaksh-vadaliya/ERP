@@ -11,6 +11,17 @@
       "port": 4000
     },
     {
+      "name": "api-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/with-test-db.mjs",
+        "npm",
+        "run",
+        "dev:api"
+      ],
+      "port": 4000
+    },
+    {
       "name": "web",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

@@ -10,11 +10,11 @@ import type { RequestHandler } from 'express';
 const TTL_MS = Number(process.env.CACHE_TTL_SECONDS ?? (process.env.NODE_ENV === 'test' || process.env.VERCEL ? 0 : 30)) * 1000;
 const MAX_ENTRIES = 500;
 
-/** 'data' is emptied by every change; 'access' only by changes to users, roles or sign-ins. */
+/** 'data' is emptied by every change; 'access' only by changes to users, roles, sign-ins or settings. */
 type Kind = 'data' | 'access';
 const generation: Record<Kind, number> = { data: 0, access: 0 };
 const stores: Array<{ kind: Kind; entries: Map<string, unknown> }> = [];
-const CHANGES_ACCESS = /^\/api\/v1\/(users|roles|auth)(\/|$)/;
+const CHANGES_ACCESS = /^\/api\/v1\/(users|roles|auth|settings)(\/|$)/;
 
 export function clearCaches(kinds: Kind[] = ['data', 'access']): void {
   kinds.forEach((kind) => (generation[kind] += 1));
@@ -43,7 +43,9 @@ export function createCache<T>(ttlMs = TTL_MS, kind: Kind = 'data') {
 /** Empties the caches before and after every request that can change data. */
 export const invalidateOnWrite: RequestHandler = (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS' && !req.path.startsWith('/api/v1/assistant')) {
-    const clear = () => clearCaches(CHANGES_ACCESS.test(req.path.toLowerCase()) ? ['data', 'access'] : ['data']);
+    // Decided now: by the time the response closes, Express has cut the router's part off req.path.
+    const kinds: Kind[] = CHANGES_ACCESS.test(req.path.toLowerCase()) ? ['data', 'access'] : ['data'];
+    const clear = () => clearCaches(kinds);
     clear();
     res.on('close', clear);
   }

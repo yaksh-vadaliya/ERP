@@ -6,6 +6,7 @@ import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import { prisma } from '../../lib/prisma.js';
+import { asSystem } from '../../lib/tenant.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
 
@@ -82,9 +83,11 @@ usersRouter.post(
       isActive: boolean;
     };
 
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await asSystem(() => prisma.user.findUnique({ where: { email } })); // an email can belong to one business only
     if (existing) {
-      throw new ConflictError('A user with this email already exists');
+      throw new ConflictError(
+        existing.businessId === req.auth!.businessId ? 'A user with this email already exists' : 'This email already has its own Khatavo account. Use a different one.'
+      );
     }
 
     const role = await prisma.role.findUnique({ where: { id: roleId } });
@@ -120,7 +123,7 @@ usersRouter.post(
           action: 'USER_CREATED',
           entityType: 'User',
           entityId: user.id,
-          metadata: { email: user.email, roleName: user.role.name, isActive: user.isActive },
+          metadata: { email: user.email, roleName: role.name, isActive: user.isActive },
           ipAddress: req.ip,
         },
         tx
@@ -149,7 +152,7 @@ usersRouter.patch(
     if (!target) {
       throw new NotFoundError('User not found');
     }
-    requireLevel(req.auth!.roleName, target.role.name);
+    requireLevel(req.auth!.roleName, target.role?.name ?? '');
 
     if (id === req.auth!.userId && isActive === false) {
       throw new AppError(400, 'SELF_DEACTIVATION_BLOCKED', 'You cannot deactivate your own active account');
@@ -204,8 +207,8 @@ usersRouter.patch(
           entityId: user.id,
           metadata: {
             fullNameUpdated: fullName !== undefined,
-            roleId: user.role.id,
-            roleName: user.role.name,
+            roleId: user.role?.id,
+            roleName: user.role?.name,
             isActive: user.isActive,
             passwordReset: password !== undefined,
           },

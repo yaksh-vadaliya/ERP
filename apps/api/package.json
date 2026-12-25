@@ -13,9 +13,10 @@
     "mail:check": "tsx prisma/check-mail.ts",
     "db:backup": "tsx prisma/backup.ts",
     "db:restore": "tsx prisma/restore.ts",
+    "db:add-businesses": "tsx prisma/add-businesses.ts && npm run db:setup",
     "make-super-admin": "tsx prisma/make-super-admin.ts",
     "test": "vitest run",
-    "db:setup": "prisma db push --skip-generate && tsx prisma/setup.ts"
+    "db:setup": "tsx prisma/guard.ts && prisma db push --skip-generate && tsx prisma/setup.ts"
   },
   "dependencies": {
     "@erp/shared": "*",

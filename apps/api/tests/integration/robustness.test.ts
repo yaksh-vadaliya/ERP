@@ -25,9 +25,9 @@ describe.skipIf(!process.env.DATABASE_URL)('Robustness against bad input', () =>
       import('../../prisma/seed.js'),
       import('../../src/lib/password.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'SUPER_ADMIN' } });
+    prisma = db.prismaFor('default');
+    await seedDatabase();
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'SUPER_ADMIN' } });
     const password = `Aa1!${randomUUID()}`;
     const user = await prisma.user.create({
       data: { email: `robust-${run}@example.com`, fullName: 'Robust', roleId: role.id, passwordHash: await hashPassword(password) },
@@ -40,7 +40,7 @@ describe.skipIf(!process.env.DATABASE_URL)('Robustness against bad input', () =>
     ref.tax = (await prisma.taxRate.findFirstOrThrow({ where: { isArchived: false } })).id;
     ref.method = (await prisma.paymentMethod.findFirstOrThrow({ where: { isArchived: false } })).id;
     ref.expenseCategory = (await prisma.expenseCategory.findFirstOrThrow({ where: { isArchived: false } })).id;
-    ref.staff = (await prisma.role.findUniqueOrThrow({ where: { name: 'STAFF' } })).id;
+    ref.staff = (await prisma.role.findFirstOrThrow({ where: { name: 'STAFF' } })).id;
     ref.user = user.id;
     ref.customer = (await post('/customers', { name: `Robust ${run}` })).id;
     ref.supplier = (await post('/suppliers', { name: `Robust ${run}` })).id;

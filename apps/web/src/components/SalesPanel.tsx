@@ -2,6 +2,7 @@ import { Writing } from './LoadingScreen.js';
 import { Card } from './Card.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PERMISSIONS } from '@erp/shared';
+import { useGst } from '../lib/gst.js';
 import { ApiClientError, apiFetch, apiFetchAll } from '../lib/api.js';
 import { AppShell } from './AppShell.js';
 import { SortHeader } from './SortHeader.js';
@@ -45,6 +46,7 @@ interface InvoiceRow {
   isInterState: boolean;
   subtotal: number;
   discountTotal: number;
+  gstInvoice: boolean;
   cgstTotal: number;
   sgstTotal: number;
   igstTotal: number;
@@ -83,6 +85,7 @@ function SalesInner({
   canCancel: boolean;
   canCreditNote: boolean;
 }) {
+  const gst = useGst();
   const [tab, setTab] = useState<'invoices' | 'credit-notes'>('invoices');
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [creditNotes, setCreditNotes] = useState<CreditNoteRow[]>([]);
@@ -192,7 +195,7 @@ function SalesInner({
       invoiceDate: today,
       dueDate: '',
       notes: '',
-      lines: p ? [{ productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }] : [],
+      lines: p ? [{ productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: gst ? String(p.taxRate.ratePercent) : '0' }] : [],
     });
     builderDialogRef.current?.showModal();
   };
@@ -213,7 +216,7 @@ function SalesInner({
           quantity: String(l.quantity),
           unitPrice: String(l.unitPrice),
           discountAmount: String(l.discountAmount),
-          taxRatePercent: String(l.taxRatePercent),
+          taxRatePercent: gst ? String(l.taxRatePercent) : '0',
         })),
       });
       detailDialogRef.current?.close();
@@ -516,7 +519,7 @@ function SalesInner({
           <div className="flex items-center justify-between border-b border-line pb-3">
             <div>
               <h2 id="inv-builder-title" className="text-lg font-bold text-ink">{editingId ? 'Edit Draft Invoice' : 'New Draft Invoice'}</h2>
-              <p className="text-xs text-muted">Tax Mode: {isInterStatePreview ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}</p>
+              {gst && <p className="text-xs text-muted">Tax Mode: {isInterStatePreview ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'}</p>}
             </div>
             <button type="button" onClick={() => builderDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
           </div>
@@ -557,7 +560,7 @@ function SalesInner({
                   if (!p) return;
                   setForm({
                     ...form,
-                    lines: [...form.lines, { productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: String(p.taxRate.ratePercent) }],
+                    lines: [...form.lines, { productId: p.id, quantity: '1', unitPrice: String(p.sellingPrice), discountAmount: '0', taxRatePercent: gst ? String(p.taxRate.ratePercent) : '0' }],
                   });
                 }}
                 className="text-xs font-semibold text-muted hover:text-ink hover:underline"
@@ -576,7 +579,7 @@ function SalesInner({
                       ...form,
                       lines: form.lines.map((l, i) =>
                         i === idx
-                          ? { ...l, productId: e.target.value, unitPrice: String(p?.sellingPrice ?? l.unitPrice), taxRatePercent: String(p?.taxRate.ratePercent ?? l.taxRatePercent) }
+                          ? { ...l, productId: e.target.value, unitPrice: String(p?.sellingPrice ?? l.unitPrice), taxRatePercent: gst ? String(p?.taxRate.ratePercent ?? l.taxRatePercent) : '0' }
                           : l
                       ),
                     });
@@ -592,7 +595,7 @@ function SalesInner({
                 <input type="number" step="0.001" min="0.001" required placeholder="Qty" value={line.quantity} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, quantity: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
                 <input type="number" step="0.01" min="0" required placeholder="Price" value={line.unitPrice} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, unitPrice: e.target.value } : l)) })} className="col-span-2 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
                 <input type="number" step="0.01" min="0" placeholder="Disc" value={line.discountAmount} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, discountAmount: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
-                <input type="number" step="0.01" min="0" max="100" required placeholder="GST%" value={line.taxRatePercent} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />
+                {gst && <input type="number" step="0.01" min="0" max="100" required placeholder="GST%" value={line.taxRatePercent} onChange={(e) => setForm({ ...form, lines: form.lines.map((l, i) => (i === idx ? { ...l, taxRatePercent: e.target.value } : l)) })} className="col-span-1 min-h-10 rounded-lg border border-line-strong/50 px-2 py-1 text-xs text-ink" />}
                 {form.lines.length > 1 && (
                   <button type="button" onClick={() => setForm({ ...form, lines: form.lines.filter((_, i) => i !== idx) })} className="col-span-1 text-xs text-red-600">✕</button>
                 )}
@@ -603,7 +606,7 @@ function SalesInner({
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-3 text-sm">
             <div className="text-xs text-muted space-x-4">
               <span>Subtotal: <strong className="text-ink">{formatInr(previewTotals.subtotal)}</strong></span>
-              <span>GST: <strong className="text-ink">{formatInr(previewTotals.tax)}</strong></span>
+              {gst && <span>GST: <strong className="text-ink">{formatInr(previewTotals.tax)}</strong></span>}
               <span>Est. Total: <strong className="text-ink">{formatInr(previewTotals.grand)}</strong></span>
             </div>
             <div className="flex gap-2">
@@ -626,7 +629,7 @@ function SalesInner({
                   {detailInv.invoiceNumber ?? 'DRAFT INVOICE'} — {detailInv.customer.name}
                 </h2>
                 <p className="text-xs text-muted">
-                  Date: {detailInv.invoiceDate} | Status: {detailInv.status} | Supply: {detailInv.isInterState ? 'IGST' : 'CGST + SGST'}
+                  Date: {detailInv.invoiceDate} | Status: {detailInv.status}{detailInv.gstInvoice && ` | Supply: ${detailInv.isInterState ? 'IGST' : 'CGST + SGST'}`}
                 </p>
               </div>
               <button type="button" onClick={() => detailDialogRef.current?.close()} aria-label="Close" className="min-w-9 min-h-9 rounded-lg text-muted hover:bg-canvas">✕</button>
@@ -649,7 +652,7 @@ function SalesInner({
                     <th className="px-3 py-2">Item</th>
                     <th className="px-3 py-2 text-right">Qty</th>
                     <th className="px-3 py-2 text-right">Rate</th>
-                    <th className="px-3 py-2 text-right">GST %</th>
+                    {detailInv.gstInvoice && <th className="px-3 py-2 text-right">GST %</th>}
                     <th className="px-3 py-2 text-right">Total</th>
                   </tr>
                 </thead>
@@ -659,7 +662,7 @@ function SalesInner({
                       <td className="px-3 py-2 text-ink">{l.product.sku} — {l.product.name}</td>
                       <td className="px-3 py-2 text-right">{l.quantity}</td>
                       <td className="px-3 py-2 text-right">{formatInr(l.unitPrice)}</td>
-                      <td className="px-3 py-2 text-right">{l.taxRatePercent}%</td>
+                      {detailInv.gstInvoice && <td className="px-3 py-2 text-right">{l.taxRatePercent}%</td>}
                       <td className="px-3 py-2 text-right font-semibold text-ink">{formatInr(l.lineTotal)}</td>
                     </tr>
                   ))}
@@ -670,7 +673,7 @@ function SalesInner({
             {detailInv.notes && <p className="text-xs text-muted whitespace-pre-wrap break-words">Notes: {detailInv.notes}</p>}
             <div className="flex flex-wrap items-center justify-between gap-4 text-sm pt-2">
               <div className="space-y-0.5 text-xs text-muted">
-                <p>Subtotal: {formatInr(detailInv.subtotal)} | {detailInv.isInterState ? `IGST: ${formatInr(detailInv.igstTotal)}` : `CGST: ${formatInr(detailInv.cgstTotal)} | SGST: ${formatInr(detailInv.sgstTotal)}`}</p>
+                <p>Subtotal: {formatInr(detailInv.subtotal)}{detailInv.gstInvoice && ' | '}{!detailInv.gstInvoice ? '' : detailInv.isInterState ? `IGST: ${formatInr(detailInv.igstTotal)}` : `CGST: ${formatInr(detailInv.cgstTotal)} | SGST: ${formatInr(detailInv.sgstTotal)}`}</p>
                 <p className="text-sm font-bold text-ink">Grand Total: {formatInr(detailInv.grandTotal)} | Balance Due: {formatInr(detailInv.balanceDue)}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -737,7 +740,7 @@ function SalesInner({
 
 export function SalesPanel() {
   return (
-    <AppShell pageTitle="Sales & GST Invoicing" activePath="/sales" requiredPermission={PERMISSIONS.SALES_VIEW}>
+    <AppShell pageTitle="Sales & Invoices" activePath="/sales" requiredPermission={PERMISSIONS.SALES_VIEW}>
       {(user) => (
         <SalesInner
           canManage={user.permissions.includes(PERMISSIONS.SALES_MANAGE)}

@@ -6,6 +6,7 @@ import { asyncHandler } from '../../lib/asyncHandler.js';
 import { recordAuditEvent } from '../../lib/audit.js';
 import { AppError, NotFoundError } from '../../lib/errors.js';
 import { lowestFreeNumber } from '../../lib/sequence.js';
+import { getBusiness } from '../../lib/business.js';
 import { prisma } from '../../lib/prisma.js';
 import { requireAuth, requirePermission } from '../../middleware/auth.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -17,10 +18,7 @@ settingsRouter.use(requireAuth);
 settingsRouter.get(
   '/business',
   asyncHandler(async (_req, res) => {
-    // Read first: an upsert costs several round trips, and the row almost always exists.
-    const settings =
-      (await prisma.businessSettings.findUnique({ where: { id: 'default' } })) ??
-      (await prisma.businessSettings.upsert({ where: { id: 'default' }, update: {}, create: { id: 'default' } }));
+    const settings = await getBusiness();
 
     res.json({
       data: {
@@ -39,11 +37,11 @@ settingsRouter.patch(
     const body = req.body as z.infer<typeof updateBusinessSettingsSchema>;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const settings = await tx.businessSettings.upsert({
-        where: { id: 'default' },
-        update: body,
-        create: { id: 'default', ...body },
-      });
+      const before = await getBusiness(tx);
+      if (body.gstRegistered && !before.gstRegistered && !body.gstin) {
+        throw new AppError(400, 'GSTIN_REQUIRED', 'Enter your GSTIN to turn on GST');
+      }
+      const settings = await tx.businessSettings.update({ where: { id: before.id }, data: body });
 
       await recordAuditEvent(
         {
@@ -53,6 +51,7 @@ settingsRouter.patch(
           entityId: settings.id,
           metadata: {
             businessName: settings.businessName,
+            gstRegistered: settings.gstRegistered,
             gstin: settings.gstin,
             stateCode: settings.stateCode,
             enableRoundOff: settings.enableRoundOff,
@@ -94,7 +93,7 @@ settingsRouter.patch(
     const docType = z.nativeEnum(DocumentType).parse(req.params.docType);
     const body = req.body as z.infer<typeof updateNumberSequenceSchema>;
 
-    const existing = await prisma.numberSequence.findUnique({ where: { docType } });
+    const existing = await prisma.numberSequence.findFirst({ where: { docType } });
     if (!existing) {
       throw new NotFoundError('Number sequence not found');
     }
@@ -106,7 +105,7 @@ settingsRouter.patch(
 
     const updated = await prisma.$transaction(async (tx) => {
       const seq = await tx.numberSequence.update({
-        where: { docType },
+        where: { id: existing.id },
         data: body,
       });
 

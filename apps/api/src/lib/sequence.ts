@@ -1,4 +1,5 @@
 import { DocumentType, type Prisma, type PrismaClient } from '@prisma/client';
+import { currentBusinessId } from './tenant.js';
 
 /**
  * Atomically allocates and increments the next formatted sequential number
@@ -12,7 +13,7 @@ export async function allocateNextNumber(
     // One trip instead of three. Like any write here, it is undone if the transaction fails.
     const { value } = (await (tx as PrismaClient).$runCommandRaw({
       findAndModify: 'NumberSequence',
-      query: { docType },
+      query: { docType, businessId: currentBusinessId() }, // raw commands are not limited by lib/prisma.ts
       update: { $inc: { nextNumber: 1 } },
     })) as { value: { prefix: string; nextNumber: number; padding: number } | null };
     if (!value) throw new Error(`No number sequence for ${docType}`);

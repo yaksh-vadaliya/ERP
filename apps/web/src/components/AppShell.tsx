@@ -5,9 +5,10 @@ import ClickSpark from './reactbits/ClickSpark.js';
 import GradientText from './reactbits/GradientText.js';
 import { CannotOpen, LoadingScreen } from './LoadingScreen.js';
 import { ThemeToggle } from './ThemeToggle.js';
-import { PERMISSIONS, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
+import { PERMISSIONS, roleLabel, type AuthenticatedUser, type PermissionKey } from '@erp/shared';
 import { ApiClientError, apiFetch } from '../lib/api.js';
-import { cacheUser, readCachedUser } from '../lib/session.js';
+import { GstContext } from '../lib/gst.js';
+import { cacheUser, enterApp, readCachedUser } from '../lib/session.js';
 
 interface NavItem {
   href: string;
@@ -52,13 +53,14 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
   useEffect(() => {
     let active = true;
     const cached = readCachedUser();
-    if (cached) {
+    if (cached?.business) {
       setUser(cached);
       setLoading(false);
     }
     apiFetch<AuthenticatedUser>('/auth/me')
       .then((res) => {
         if (!active) return;
+        if (!res.data.business) return enterApp(res.data);
         cacheUser(res.data);
         setUser(res.data);
         setLoading(false);
@@ -206,10 +208,11 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           </ul>
         </nav>
         <div className="p-4 m-3 rounded-xl bg-strong-deep border border-primary/50 text-xs">
+          <p className="mb-2 truncate border-b border-primary/50 pb-2 text-sm font-semibold text-accent">{user.business?.name}</p>
           <p className="font-semibold text-on-strong truncate">{user.fullName}</p>
           <p className="truncate text-on-strong-muted/80 mt-0.5">{user.email}</p>
           <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-accent text-on-accent font-semibold">
-            {user.roleName}
+            {roleLabel(user.roleName)}
           </span>
         </div>
       </aside>
@@ -294,7 +297,7 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col items-end text-xs">
               <span className="font-semibold text-ink">{user.fullName}</span>
-              <span className="text-muted font-medium">{user.roleName}</span>
+              <span className="text-muted font-medium">{roleLabel(user.roleName)}</span>
             </div>
             <ThemeToggle />
             <button
@@ -310,12 +313,12 @@ export function AppShell({ pageTitle, activePath, requiredPermission, children }
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:pl-11 max-w-7xl w-full mx-auto">
           <ClickSpark sparkColor={['#0e6b4f', '#f2b33d']} sparkSize={9} sparkRadius={18}>
           {isAuthorized ? (
-            children(user)
+            <GstContext.Provider value={user.business?.gstRegistered ?? true}>{children(user)}</GstContext.Provider>
           ) : (
             <Card className="rounded-2xl p-8 max-w-lg mx-auto text-center">
               <h2 className="text-lg font-bold text-ink">Access Restricted</h2>
               <p className="mt-2 text-sm text-muted">
-                Your current role ({user.roleName}) does not have permission to view this section.
+                Your current role ({roleLabel(user.roleName)}) does not have permission to view this section.
               </p>
               <a
                 href="/"

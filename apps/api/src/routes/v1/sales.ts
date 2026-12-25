@@ -18,6 +18,7 @@ import { AppError, NotFoundError } from '../../lib/errors.js';
 import { executeIdempotent } from '../../lib/idempotency.js';
 import { calculateLineAmounts, computeRoundOff, round2, round3 } from '../../lib/money.js';
 import { streamInvoicePdf } from '../../lib/pdf.js';
+import { getBusiness, withoutGst } from '../../lib/business.js';
 import { prisma } from '../../lib/prisma.js';
 import { allocateNextNumber } from '../../lib/sequence.js';
 import { applyStockMovement } from '../../lib/stock.js';
@@ -334,7 +335,7 @@ salesRouter.post(
 
     const [customer, settings] = await Promise.all([
       prisma.customer.findUnique({ where: { id: input.customerId } }),
-      prisma.businessSettings.findUnique({ where: { id: 'default' } }),
+      getBusiness(),
     ]);
 
     if (!customer || customer.isArchived) {
@@ -344,10 +345,11 @@ salesRouter.post(
     requireDatesInOrder(input.invoiceDate, input.dueDate);
     await requireSellableProducts(input.lines);
 
+    const gstInvoice = settings.gstRegistered;
     const isInterState = Boolean(
-      settings?.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
+      gstInvoice && settings.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
     );
-    const calc = buildInvoiceTotals(input.lines, isInterState, settings?.enableRoundOff ?? false);
+    const calc = buildInvoiceTotals(withoutGst(input.lines, gstInvoice), isInterState, settings.enableRoundOff);
 
     const created = await prisma.$transaction(async (tx) => {
       const inv = await tx.salesInvoice.create({
@@ -357,6 +359,7 @@ salesRouter.post(
           dueDate: input.dueDate ? new Date(input.dueDate) : null,
           status: SalesInvoiceStatus.DRAFT,
           isInterState,
+          gstInvoice,
           subtotal: calc.subtotal,
           discountTotal: calc.discountTotal,
           cgstTotal: calc.cgstTotal,
@@ -414,7 +417,7 @@ salesRouter.patch(
     const customerId = input.customerId ?? existing.customerId;
     const [customer, settings] = await Promise.all([
       prisma.customer.findUnique({ where: { id: customerId } }),
-      prisma.businessSettings.findUnique({ where: { id: 'default' } }),
+      getBusiness(),
     ]);
     if (!customer || customer.isArchived) {
       throw new AppError(400, 'INVALID_CUSTOMER', 'Selected customer is invalid or archived');
@@ -426,8 +429,9 @@ salesRouter.patch(
     );
     if (input.lines) await requireSellableProducts(input.lines);
 
+    const gstInvoice = settings.gstRegistered;
     const isInterState = Boolean(
-      settings?.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
+      gstInvoice && settings.stateCode && customer.stateCode && settings.stateCode !== customer.stateCode
     );
 
     const linesToCalc =
@@ -441,7 +445,7 @@ salesRouter.patch(
         taxRatePercent: Number(l.taxRatePercent),
       }));
 
-    const calc = buildInvoiceTotals(linesToCalc, isInterState, settings?.enableRoundOff ?? false);
+    const calc = buildInvoiceTotals(withoutGst(linesToCalc, gstInvoice), isInterState, settings.enableRoundOff);
 
     const updated = await prisma.$transaction(async (tx) => {
       await lockRows(tx, 'SalesInvoice', [id]);
@@ -458,6 +462,7 @@ salesRouter.patch(
           ...(input.dueDate !== undefined ? { dueDate: input.dueDate ? new Date(input.dueDate) : null } : {}),
           ...(input.notes !== undefined ? { notes: input.notes } : {}),
           isInterState,
+          gstInvoice,
           subtotal: calc.subtotal,
           discountTotal: calc.discountTotal,
           cgstTotal: calc.cgstTotal,
@@ -531,6 +536,11 @@ salesRouter.post(
         if (line.product.isArchived || !line.product.isActive) {
           throw new AppError(400, 'INVALID_PRODUCT', `Product ${line.product.sku} is inactive or archived`);
         }
+      }
+
+      // GST was switched on or off after this draft was saved, so its totals are out of date.
+      if (invoice.gstInvoice !== (await getBusiness(tx)).gstRegistered) {
+        throw new AppError(400, 'GST_CHANGED', 'Your GST setting changed after this draft was saved. Edit the draft, check the tax and save it again.');
       }
 
       const invoiceNumber = await allocateNextNumber(tx, DocumentType.INVOICE);
@@ -654,7 +664,7 @@ salesRouter.get(
           },
         },
       }),
-      prisma.businessSettings.upsert({ where: { id: 'default' }, update: {}, create: { id: 'default' } }),
+      getBusiness(),
     ]);
 
     if (!invoice) throw new NotFoundError('Sales invoice not found');
@@ -668,6 +678,7 @@ salesRouter.get(
       invoiceDate: invoice.invoiceDate,
       dueDate: invoice.dueDate,
       isInterState: invoice.isInterState,
+      gstInvoice: invoice.gstInvoice,
       subtotal: Number(invoice.subtotal),
       discountTotal: Number(invoice.discountTotal),
       cgstTotal: Number(invoice.cgstTotal),

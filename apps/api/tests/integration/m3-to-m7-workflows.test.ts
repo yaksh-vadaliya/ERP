@@ -18,7 +18,7 @@ describe.skipIf(!runDbTests)('M3-M7 End-to-End Business Workflows Integration Te
     ]);
     app = createApp();
     prismaClient = prisma;
-    await seedDatabase(prisma);
+    await seedDatabase();
   });
 
   afterAll(async () => {

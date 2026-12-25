@@ -90,6 +90,9 @@ export const DEFAULT_STAFF_PERMISSIONS: PermissionKey[] = [
 export const SUPER_ADMIN_ROLE = 'SUPER_ADMIN';
 
 /** These roles always keep every permission. */
+/** What people see for a role. The person who sets up a business is its owner. */
+export const roleLabel = (roleName: string): string => (roleName === SUPER_ADMIN_ROLE ? 'OWNER' : roleName);
+
 export const isFullAccessRole = (roleName: string): boolean => roleName === 'ADMIN' || roleName === SUPER_ADMIN_ROLE;
 
 /** People can only manage users at or below their own level, and only give out roles up to it. */

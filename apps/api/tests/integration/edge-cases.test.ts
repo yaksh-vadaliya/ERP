@@ -53,8 +53,8 @@ describe.skipIf(!process.env.DATABASE_URL)('Edge cases', () => {
       import('../../prisma/seed.js'),
       import('../../src/lib/password.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     app = createApp();
     passwordHash = await hashPassword(password);
     for (const role of await prisma.role.findMany({ where: { isSystem: true } })) master[role.name] = role.id;

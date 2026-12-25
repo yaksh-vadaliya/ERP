@@ -1,11 +1,21 @@
 # Khatavo — User Guide
 
+## Starting a new business
+1. On the front page, click **Create a free account**. Enter your name, email and a password, then the 6-digit code we email you. Or click **Continue with Google**, which needs no code.
+2. Fill in **Set up your business**: business name, owner's name, phone, address and state. Choose whether you are registered for GST; only **Yes** asks for a GSTIN. Your logo, business email and invoice prefix are optional.
+3. Your khata opens, empty and ready. You are its **Owner**. Add the people who work with you under **Users & Roles**.
+
+Each business is separate. Nobody in another business can see yours. One email address belongs to one business.
+
+### Without GST
+Products, purchases, invoices and PDFs leave tax out. If you register later, tick **Registered for GST** in Settings, enter your GSTIN, and set the GST rate of each product. Drafts saved before the change must be opened and saved again before you finalize them. Invoices you already issued stay as they are.
+
 ## 1. Signing In & Roles
 - Open the app and sign in with your email and password.
-- Or click **Continue with Google**, if your administrator has turned it on. It works only for an email address that is already listed under Users & Roles.
-- **Forgot password?** emails you a 6-digit code. Type it in with your new password within 10 minutes. After 5 wrong tries, ask for a new code. If codes are not available, ask an administrator to use **Reset Password** under Users & Roles.
+- Or click **Continue with Google**, if it is shown. Use the email address your account has.
+- **Forgot password?** emails you a 6-digit code. Type it in with your new password within 10 minutes. After 5 wrong tries, ask for a new code. If you work for someone else's business, you can also ask an administrator to use **Reset Password** under Users & Roles.
 - After 10 wrong passwords, sign-in for that account is paused for 15 minutes from your address.
-- **Super Admin** accounts can do everything. Other administrators cannot change or deactivate them.
+- The **Owner** can do everything. Other administrators cannot change or deactivate them.
 - **Administrator** accounts can manage Users & Roles (`/users`), Business Settings (`/settings`), and view Audit Logs (`/audit-logs`).
 - **Staff** accounts only see and access modules allowed by their assigned role permissions.
 
@@ -16,7 +26,7 @@
 4. To change what a role can do, open **Roles & Permissions**. Use **+ New Role** for a new kind of role, such as Accountant.
 
 ## 2. Initial Configuration (`/settings`)
-1. **Business Profile & Logo**: Set your business name, legal name, GSTIN, **Business State** (used to determine Intra-State CGST+SGST vs Inter-State IGST), address, invoice footer, default reorder level, rupee round-off rule, and optional PNG/JPEG/WebP logo. The currency (INR) and timezone (Asia/Kolkata) are fixed.
+1. **Business Profile & Logo**: Set your business name, legal name, GSTIN, **State** (used to choose between CGST+SGST and IGST), whether you are **Registered for GST**, address, invoice footer, default reorder level, rupee round-off rule, and optional PNG/JPEG/WebP logo. The currency (INR) and timezone (Asia/Kolkata) are fixed.
 2. **Numbering**: Customize prefixes and starting numbers for Invoices, POs, Goods Receipts, Credit Notes, Receipts, Payments, Expenses, Customers, and Suppliers.
 3. **Masters**: Maintain GST tax slabs, payment methods, product categories, units of measure, and expense categories.
 
@@ -57,7 +67,9 @@
 ## 9. Common Messages
 | Message | What to do |
 | --- | --- |
-| "... is not a user here yet" | Ask an administrator to add your Google address under Users & Roles |
+| "Set up your business first" | Finish the setup page, then open the screen again |
+| "Your GST setting changed after this draft was saved" | Edit the draft, check the tax, save it, then finalize |
+| "This email already has its own Khatavo account" | That person already signed up. Add them with a different email address |
 | "Too many attempts" | Wait 15 minutes, or ask an administrator to reset your password |
 | "Insufficient stock" | Receive the goods or correct the stock, then finalize the invoice again |
 | "Cannot reach the database right now" | Try again in a minute. If it continues, tell your administrator |

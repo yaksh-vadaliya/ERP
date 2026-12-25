@@ -10,7 +10,8 @@ describe.skipIf(!process.env.DATABASE_URL)('Assistant', () => {
 
   beforeAll(async () => {
     app = (await import('../../src/app.js')).createApp();
-    answer = (await import('../../src/lib/assistant.js')).answerQuestion;
+    const [{ answerQuestion }, { inBusiness }] = await Promise.all([import('../../src/lib/assistant.js'), import('../../src/lib/tenant.js')]);
+    answer = (question, permissions) => inBusiness('default', () => answerQuestion(question, permissions));
   });
 
   it('requires a signed-in user', async () => {

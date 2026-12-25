@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './guard.js'; // first, before anything connects
 import { createReadStream } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';

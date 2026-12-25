@@ -5,7 +5,7 @@ import { AuthError, PasswordField, authButton, authInput } from './AuthFields.js
 import { GoogleSignIn } from './GoogleSignIn.js';
 import { LandingPage } from './LandingPage.js';
 import { LoadingScreen } from './LoadingScreen.js';
-import { cacheUser } from '../lib/session.js';
+import { enterApp } from '../lib/session.js';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -22,9 +22,8 @@ export function LoginForm() {
   }, []);
 
   const enter = (user: AuthenticatedUser) => {
-    cacheUser(user);
     setEntering(true);
-    window.location.replace('/');
+    enterApp(user);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -60,7 +59,9 @@ export function LoginForm() {
     <LandingPage>
       {entering && <LoadingScreen immediate />}
       <h2 className="text-2xl font-bold tracking-tight">Sign in</h2>
-      <p className="mt-1 text-sm text-muted">Use the email address your administrator added.</p>
+      <p className="mt-1 text-sm text-muted">
+        New here? <a href="/sign-up" className="font-semibold text-ink underline underline-offset-4">Create a free account</a>
+      </p>
       {serverError && <AuthError>{serverError}</AuthError>}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>

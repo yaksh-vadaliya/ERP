@@ -18,7 +18,7 @@ describe.skipIf(!runDbTests)('M2 Settings, Masters, Parties & Products Integrati
     ]);
     app = createApp();
     prismaClient = prisma;
-    await seedDatabase(prisma);
+    await seedDatabase();
   });
 
   afterAll(async () => {

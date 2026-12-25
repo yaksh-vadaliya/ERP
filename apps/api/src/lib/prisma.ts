@@ -1,5 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { decodeResult, encodeArgs } from './fixedPoint.js';
+import { SCOPED_MODELS, scopeArgs } from './scope.js';
+import { currentContext } from './tenant.js';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
@@ -49,18 +51,30 @@ async function withRetry<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-function createClient(): PrismaClient {
-  const base = new PrismaClient({
+function createConnection(): PrismaClient {
+  return new PrismaClient({
     datasourceUrl: databaseUrl(),
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
     // Posting runs many queries in one transaction. The 5s default is too short
     // when the database is far away.
     transactionOptions: { maxWait: 10_000, timeout: 20_000 },
-  }).$extends({
+  });
+}
+
+/** `fixed` ties a client to one business. Without it, the business comes from the current request. */
+function createClient(connection: PrismaClient, fixed?: string): PrismaClient {
+  const limit = (model: string, operation: string, args: unknown): unknown => {
+    if (!SCOPED_MODELS.has(model)) return args;
+    const context = fixed ? { businessId: fixed } : currentContext();
+    if (!context) throw new Error(`${model}.${operation} was used outside a business`);
+    return context === 'system' ? args : scopeArgs(model, operation, args, context.businessId);
+  };
+
+  const base = connection.$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query }) {
-          return decodeResult(await query(encodeArgs(args) as typeof args)) as never;
+        async $allOperations({ model, operation, args, query }) {
+          return decodeResult(await query(encodeArgs(limit(model, operation, args)) as typeof args)) as never;
         },
       },
     },
@@ -77,8 +91,13 @@ function createClient(): PrismaClient {
   return client as unknown as PrismaClient;
 }
 
-export const prisma = globalForPrisma.prisma ?? createClient();
+const connection = globalForPrisma.prisma ?? createConnection();
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.prisma = connection;
 }
+
+export const prisma = createClient(connection);
+
+/** A client for one business, for scripts and tests that run outside a request. */
+export const prismaFor = (businessId: string): PrismaClient => createClient(connection, businessId);

@@ -50,10 +50,10 @@ describe.skipIf(!process.env.DATABASE_URL)('Scope: lists, reset email and sign-i
       import('../../prisma/seed.js'),
       import('../../src/lib/password.js'),
     ]);
-    prisma = db.prisma;
-    await seedDatabase(prisma);
+    prisma = db.prismaFor('default');
+    await seedDatabase();
     app = createApp();
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'ADMIN' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'ADMIN' } });
     await prisma.user.create({ data: { email, fullName: 'Reset Me', roleId: role.id, passwordHash: await hashPassword(password) } });
     admin = request.agent(app);
     await admin.post('/api/v1/auth/login').send({ email, password }).expect(200);
@@ -94,7 +94,7 @@ describe.skipIf(!process.env.DATABASE_URL)('Scope: lists, reset email and sign-i
     return received.at(-1)!.match(/reset code is (\d{6})/)![1]!;
   };
   const person = async () => {
-    const role = await prisma.role.findUniqueOrThrow({ where: { name: 'STAFF' } });
+    const role = await prisma.role.findFirstOrThrow({ where: { name: 'STAFF' } });
     return prisma.user.create({ data: { email: `code-${randomUUID()}@example.com`, fullName: 'Code', roleId: role.id, passwordHash: 'x' } });
   };
   const newPassword = `Bb2@${randomUUID()}`;
@@ -154,5 +154,51 @@ describe.skipIf(!process.env.DATABASE_URL)('Scope: lists, reset email and sign-i
     expect(blocked.status).toBe(429);
     expect(blocked.body.error.code).toBe('TOO_MANY_ATTEMPTS');
     expect((await request(app).post('/api/v1/auth/login').send({ email: 'other@example.com', password: 'wrong' })).status).toBe(401);
+  });
+
+  const askSignUp = (address: string) => request(app).post('/api/v1/auth/sign-up/request').send({ email: address });
+  const signUp = (body: object) => request(app).post('/api/v1/auth/sign-up/confirm').send({ fullName: 'New Owner', password: newPassword, ...body });
+  const mailFor = async (address: string) => {
+    const before = received.length;
+    await askSignUp(address).expect(200);
+    await expect.poll(() => received.length, { timeout: 15_000 }).toBe(before + 1);
+    expect(received.at(-1)).toContain(`To: ${address}`);
+    return received.at(-1)!;
+  };
+  const codeIn = (mail: string) => mail.match(/sign-up code is (\d{6})/)![1]!;
+
+  it('makes an account only for someone who can read the email, and only once per code', async () => {
+    const address = `new-${randomUUID()}@example.com`;
+    const old = codeIn(await mailFor(address));
+    const code = codeIn(await mailFor(address));
+    if (old !== code) await signUp({ email: address, code: old }).expect(400);
+    await signUp({ email: `other-${address}`, code }).expect(400);
+    await signUp({ email: address, code, password: 'weak' }).expect(400);
+    const results = await Promise.all([signUp({ email: address, code }), signUp({ email: address, code })]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 400]);
+    const made = results.find((r) => r.status === 201)!;
+    expect(made.body.data).toMatchObject({ email: address, business: null, permissions: [] });
+    expect(made.headers['set-cookie']![0]).toContain('HttpOnly');
+  });
+
+  it('stops sign-up codes after five wrong tries, and when they expire', async () => {
+    const address = `tries-${randomUUID()}@example.com`;
+    const code = codeIn(await mailFor(address));
+    const wrong = code === '000000' ? '000001' : '000000';
+    await Promise.all(Array.from({ length: 5 }, () => signUp({ email: address, code: wrong }).expect(400)));
+    await signUp({ email: address, code }).expect(400);
+    const late = `late-${randomUUID()}@example.com`;
+    const lateCode = codeIn(await mailFor(late));
+    await prisma.signUpCode.updateMany({ where: { email: late }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await signUp({ email: late, code: lateCode }).expect(400);
+  });
+
+  it('tells only the inbox when an address already has an account', async () => {
+    const free = await askSignUp(`free-${randomUUID()}@example.com`);
+    await expect.poll(() => received.at(-1), { timeout: 15_000 }).toContain('free-');
+    const mail = await mailFor(email);
+    expect(mail).toContain('already has an account');
+    expect(mail).not.toMatch(/code is \d{6}/);
+    expect(Object.keys(free.body.data)).toEqual(['message']);
   });
 });
